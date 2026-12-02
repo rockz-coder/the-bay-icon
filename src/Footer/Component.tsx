@@ -35,7 +35,7 @@ export async function Footer() {
   const navItems = footerData?.navItems || []
 
   return (
-    <footer className="relative mt-auto overflow-hidden bg-ge-ink font-body text-[#D9D6CC]">
+    <footer className="relative mt-auto overflow-hidden bg-ge-navy font-body text-[#D9D6CC]">
       <div className="ge-wrap pt-[88px]">
         {/* ---------- Newsletter band ---------- */}
         {newsletter?.enabled !== false && (
@@ -165,7 +165,7 @@ export async function Footer() {
       )}
 
       {/* ---------- Bottom bar ---------- */}
-      <div className="relative border-t border-[rgba(217,214,204,.16)] bg-ge-ink">
+      <div className="relative border-t border-[rgba(217,214,204,.16)] bg-ge-navy">
         <div className="ge-wrap flex flex-wrap items-center justify-between gap-3 py-[22px] text-[13px] text-[#A9A79F]">
           {copyright && <p className="m-0">{copyright}</p>}
           <div className="flex flex-wrap items-center gap-[22px]">

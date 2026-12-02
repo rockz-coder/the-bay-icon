@@ -89,9 +89,9 @@ const TILE_SIZE: Record<string, string> = {
   big: 'sm:col-span-2 row-span-2',
 }
 const TILE_COLOR: Record<string, { box: string; text: string; icon: string }> = {
-  white: { box: 'border border-ge-line bg-white', text: 'text-ge-muted', icon: '#B4472A' },
-  sand: { box: 'bg-ge-gold-soft', text: 'text-[#3B3A33]', icon: '#0C3B40' },
-  navy: { box: 'bg-ge-ink text-white', text: 'text-[#C7C5BD]', icon: '#E2704F' },
+  white: { box: 'border border-ge-line bg-white', text: 'text-ge-muted', icon: '#8c6b1d' },
+  sand: { box: 'bg-ge-gold-soft', text: 'text-[#3B3A33]', icon: '#1f2263' },
+  navy: { box: 'bg-ge-ink text-white', text: 'text-[#C7C5BD]', icon: '#c9a24f' },
 }
 
 export const BentoBlock: React.FC<GeBentoBlock> = ({ heading, text, tiles }) => {
@@ -130,7 +130,7 @@ export const BentoBlock: React.FC<GeBentoBlock> = ({ heading, text, tiles }) => 
                   resource={img}
                   size="(max-width: 860px) 100vw, 50vw"
                 />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,59,64,0)_40%,rgba(12,59,64,.85))]" />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,25,64,0)_40%,rgba(22,25,64,.85))]" />
                 <div className="absolute inset-x-6 bottom-6">
                   <h3
                     className={cn(
@@ -183,7 +183,7 @@ export const VideoBannerBlock: React.FC<GeVideoBlock> = (block) => {
   return (
     <section className="relative flex min-h-[560px] items-end overflow-hidden bg-ge-ink text-white md:min-h-[680px]">
       {img && <Media fill imgClassName="object-cover" resource={img} size="100vw" />}
-      <div className="absolute inset-0 bg-[rgba(12,59,64,.55)]" />
+      <div className="absolute inset-0 bg-[rgba(22,25,64,.55)]" />
       {block.videoUrl && <VideoPlay title={block.heading || 'Video'} url={block.videoUrl} />}
       <div className="ge-wrap relative flex w-full flex-wrap items-end justify-between gap-7 pb-12 md:pb-16">
         <div className="max-w-[640px]">
@@ -397,7 +397,7 @@ export const VisitFormBlock: React.FC<GeVisitFormBlock> = async (block) => {
                     className="shrink-0"
                     fill="none"
                     height="22"
-                    stroke="#E2704F"
+                    stroke="#c9a24f"
                     strokeWidth="2"
                     viewBox="0 0 24 24"
                     width="22"

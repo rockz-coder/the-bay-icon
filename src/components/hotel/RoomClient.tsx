@@ -121,7 +121,7 @@ export const ReserveCard: React.FC<{
   const sqft = Math.round((sizeSqft * split) / 100)
 
   return (
-    <div className="flex flex-col gap-5 rounded-[30px] border border-ge-line bg-white p-6 shadow-[0_30px_60px_-40px_rgba(12,59,64,.45)]" id="reserve">
+    <div className="flex flex-col gap-5 rounded-[30px] border border-ge-line bg-white p-6 shadow-[0_30px_60px_-40px_rgba(22,25,64,.45)]" id="reserve">
       <div>
         <p className="m-0 text-[12px] font-bold uppercase tracking-[.14em] text-ge-muted">
           {SHARE_LABEL[split] || `${split}% share`} · {sqft} sft

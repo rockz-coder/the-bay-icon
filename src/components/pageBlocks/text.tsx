@@ -88,7 +88,7 @@ export const BG: Record<string, string> = {
   paper: 'bg-ge-paper',
   white: 'border-t border-ge-line bg-white',
   grey: 'bg-ge-paper-2',
-  navy: 'bg-ge-ink text-white',
+  navy: 'bg-ge-navy text-white',
 }
 
 /** Big section heading sizes from the design (56 px desktop). */

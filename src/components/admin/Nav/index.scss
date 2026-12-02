@@ -1,6 +1,6 @@
 // Goldeneye: admin sidebar (navy, grouped) — design A2 AdminSidebar
 .nav.nav {
-  background: #0c3b40;
+  background: #1f2263;
   border-right: 0;
   color: #c7c5bd;
 }
@@ -40,7 +40,7 @@
     font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #e2704f;
+    color: #c9a24f;
     font-weight: 700;
   }
 
@@ -85,11 +85,11 @@
       color: #fff;
     }
     &.is-active {
-      background: #14525a;
+      background: #2b2e78;
       color: #fff;
       font-weight: 700;
       .ge-nav__dot {
-        background: #e2704f;
+        background: #c9a24f;
       }
     }
   }
@@ -109,15 +109,15 @@
     height: 20px;
     padding: 0 6px;
     border-radius: 99px;
-    background: #14525a;
+    background: #2b2e78;
     color: #fff;
     font-size: 11.5px;
     font-weight: 700;
     display: grid;
     place-items: center;
     &.is-gold {
-      background: #e2704f;
-      color: #0c3b40;
+      background: #c9a24f;
+      color: #1f2263;
     }
   }
 
@@ -146,8 +146,8 @@
     height: 38px;
     flex-shrink: 0;
     border-radius: 99px;
-    background: #e2704f;
-    color: #0c3b40;
+    background: #c9a24f;
+    color: #1f2263;
     display: grid;
     place-items: center;
     font-family: var(--font-display);

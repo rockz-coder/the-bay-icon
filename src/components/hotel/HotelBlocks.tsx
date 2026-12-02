@@ -61,8 +61,9 @@ export const HotelHeroBlock: React.FC<GeHotelHeroBlock> = async (block) => {
   const showCard = block.card?.show !== false
 
   return (
-    <section className="ge-wrap pb-6 pt-3 md:pt-5">
-      <div className="relative isolate flex min-h-[620px] flex-col justify-end overflow-hidden rounded-[32px] bg-ge-ink text-white md:min-h-[720px] md:rounded-[44px]">
+    // Bay Icon: full-width photo hero (navy + gold design), thin gold line under it
+    <section className="border-b-4 border-ge-brass">
+      <div className="relative isolate flex min-h-[640px] flex-col justify-end overflow-hidden bg-ge-navy text-white md:min-h-[760px]">
         {image && (
           <Media
             className="absolute inset-0 -z-10"
@@ -75,12 +76,12 @@ export const HotelHeroBlock: React.FC<GeHotelHeroBlock> = async (block) => {
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(12,59,64,.92)_0%,rgba(12,59,64,.7)_38%,rgba(12,59,64,.1)_70%),linear-gradient(0deg,rgba(12,59,64,.65),transparent_45%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(22,25,64,.92)_0%,rgba(22,25,64,.7)_38%,rgba(22,25,64,.1)_70%),linear-gradient(0deg,rgba(22,25,64,.65),transparent_45%)]"
         />
-        <div className="flex flex-wrap items-end justify-between gap-8 p-6 sm:p-10 md:p-14">
+        <div className="ge-wrap flex flex-wrap items-end justify-between gap-8 pb-12 pt-24 md:pb-[88px]">
           <div className="ge-rise max-w-[720px]">
-            <Eyebrow className="text-ge-gold" text={block.eyebrow} />
-            <h1 className="ge-disp m-0 text-[48px] leading-[.98] sm:text-[64px] lg:text-[92px]">
+            <Eyebrow className="text-ge-gold-light" text={block.eyebrow} />
+            <h1 className="ge-disp m-0 text-[48px] leading-[.98] sm:text-[64px] lg:text-[96px]">
               <HeadingText goldClass={ACCENT_DARK} text={block.heading} />
             </h1>
             {block.text && (
@@ -92,37 +93,37 @@ export const HotelHeroBlock: React.FC<GeHotelHeroBlock> = async (block) => {
           </div>
 
           {showCard && rooms.length > 0 && (
-            <div className="w-full max-w-[360px] rounded-[28px] bg-white/95 p-6 text-ge-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] backdrop-blur">
-              <p className="m-0 flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[.14em] text-ge-muted">
-                <span className="ge-pulse h-2.5 w-2.5 rounded-full bg-ge-gold" />
+            <div className="w-full rounded-[26px] border-t-4 border-ge-brass bg-white p-7 text-ge-ink sm:w-[390px] sm:shrink-0 shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)]">
+              <p className="m-0 flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-[.16em] text-ge-gold-ink">
+                <span className="h-2.5 w-2.5 rounded-full bg-ge-ok shadow-[0_0_0_5px_rgba(31,107,74,.15)]" />
                 {block.card?.title || 'Now selling'}
               </p>
-              <p className="ge-disp m-0 mt-3 text-[30px] leading-tight">
+              <p className="ge-disp m-0 mt-3 text-[32px] leading-tight text-ge-navy-2">
                 {total.toLocaleString('en-IN')} rooms · {rooms.length} types
               </p>
               <dl className="m-0 mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ge-line pt-5">
                 <div>
                   <dt className="text-[12.5px] font-semibold text-ge-muted">Rooms available</dt>
-                  <dd className="m-0 text-[20px] font-bold tabular-nums">{available.toLocaleString('en-IN')}</dd>
+                  <dd className="ge-disp m-0 mt-0.5 text-[24px] tabular-nums">{available.toLocaleString('en-IN')}</dd>
                 </div>
                 <div>
                   <dt className="text-[12.5px] font-semibold text-ge-muted">Whole room from</dt>
-                  <dd className="m-0 text-[20px] font-bold">
+                  <dd className="ge-disp m-0 mt-0.5 text-[24px]">
                     {prices.length ? formatTaka(Math.min(...prices)) : 'On request'}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[12.5px] font-semibold text-ge-muted">Or own from</dt>
-                  <dd className="m-0 text-[20px] font-bold">{share.minSqft} sft</dd>
+                  <dd className="ge-disp m-0 mt-0.5 text-[24px]">{share.minSqft} sft</dd>
                 </div>
                 <div>
                   <dt className="text-[12.5px] font-semibold text-ge-muted">Completion</dt>
-                  <dd className="m-0 text-[20px] font-bold">{share.handover || '—'}</dd>
+                  <dd className="ge-disp m-0 mt-0.5 text-[24px]">{share.handover || '—'}</dd>
                 </div>
               </dl>
               {block.card?.linkLabel && block.card?.linkUrl && (
                 <Link
-                  className="ge-btn mt-5 inline-flex h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-ge-ink font-semibold text-white no-underline"
+                  className="ge-btn mt-6 inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-ge-navy-2 font-semibold text-white no-underline"
                   href={block.card.linkUrl}
                 >
                   {block.card.linkLabel} <Arrow />
@@ -384,7 +385,7 @@ export const GalleryBlock: React.FC<GeGalleryBlock> = ({ eyebrow, heading, image
               className={cn(
                 'ge-zoom relative m-0 overflow-hidden rounded-[26px] bg-ge-sea',
                 i === 0 && 'col-span-2 row-span-2',
-                i === 3 && list.length > 4 && 'md:col-span-2',
+                i === 3 && list.length === 4 && 'md:col-span-2', // Bay Icon: 4 photos → last one wide; 5 photos fill two rows
               )}
               key={item.id || i}
             >

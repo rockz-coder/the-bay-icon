@@ -31,9 +31,9 @@ export const SHARE_LABEL: Record<number, string> = {
   25: 'Quarter share',
 }
 
-/** Coral, italic words in serif headings: "*word*". */
-export const ACCENT = 'italic text-ge-gold-ink'
-export const ACCENT_DARK = 'italic text-ge-gold'
+/** Gold, italic words in serif headings: "*word*". */
+export const ACCENT = 'italic text-ge-brass'
+export const ACCENT_DARK = 'italic text-ge-gold-light'
 
 export const h2 = 'ge-disp m-0 text-[38px] leading-[1.02] md:text-[52px] lg:text-[58px]'
 
@@ -47,9 +47,9 @@ export const SectionHead: React.FC<{
 }> = ({ eyebrow, heading, text, dark, className, children }) => (
   <div className={cn('flex flex-wrap items-end justify-between gap-x-12 gap-y-6', className)}>
     <div className="max-w-[720px]">
-      <Eyebrow className={dark ? 'text-ge-gold' : undefined} text={eyebrow} />
+      <Eyebrow className={dark ? 'text-ge-gold-light' : undefined} text={eyebrow} />
       {heading && (
-        <h2 className={h2}>
+        <h2 className={cn(h2, !dark && 'text-ge-navy-2')}>
           <HeadingText goldClass={dark ? ACCENT_DARK : ACCENT} text={heading} />
         </h2>
       )}
@@ -115,7 +115,7 @@ export const RoomCardView: React.FC<{ room: RoomCard; className?: string; priori
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <h3 className="ge-disp m-0 text-[27px] leading-[1.1]">{room.title}</h3>
+        <h3 className="ge-disp m-0 text-[27px] leading-[1.1] text-ge-navy-2">{room.title}</h3>
         {room.tagline && <p className="m-0 text-[15px] leading-[1.5] text-ge-muted">{room.tagline}</p>}
         <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
           <span className="rounded-full bg-ge-paper-2 px-3 py-1">{BED_LABEL[room.bedType]}</span>
@@ -127,11 +127,11 @@ export const RoomCardView: React.FC<{ room: RoomCard; className?: string; priori
             <p className="m-0 text-[12px] font-bold uppercase tracking-[.12em] text-ge-muted">
               Whole room
             </p>
-            <p className="ge-disp m-0 text-[24px]">
+            <p className="ge-disp m-0 text-[24px] text-ge-brass">
               {room.price ? formatTaka(room.price) : 'Price on request'}
             </p>
           </div>
-          <span className="ge-btn grid h-11 w-11 place-items-center rounded-full bg-ge-ink text-white transition-colors group-hover:bg-ge-cta">
+          <span className="ge-btn grid h-11 w-11 place-items-center rounded-full bg-ge-navy-2 text-white transition-colors group-hover:bg-ge-cta">
             <Arrow />
           </span>
         </div>
@@ -153,7 +153,7 @@ export const TierCardArt: React.FC<{
       'relative aspect-[1152/682] w-full overflow-hidden rounded-[18px] shadow-[0_24px_48px_-24px_rgba(0,0,0,.55)]',
       className,
     )}
-    style={{ background: color || '#14525a' }}
+    style={{ background: color || '#2b2e78' }}
   >
     {image ? (
       <Media fill imgClassName="object-cover" resource={image} size={size} />

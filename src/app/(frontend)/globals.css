@@ -237,20 +237,21 @@ html[data-theme='light'] {
      ge-paper = foam background            ge-paper-2 = sand
 ------------------------------------------------------------------- */
 @theme {
-  --color-ge-ink: #0c3b40;
-  --color-ge-navy: #114a50;
-  --color-ge-navy-2: #1a5c63;
-  --color-ge-gold: #e2704f;
-  --color-ge-gold-soft: #f7dccf;
-  --color-ge-gold-ink: #b4472a;
-  --color-ge-paper: #fbf8f2;
-  --color-ge-paper-2: #f3ebdd;
-  --color-ge-line: #e6ddcc;
-  --color-ge-muted: #3e5c60;
-  --color-ge-sea: #cfe0df;
-  --color-ge-brass: #b08a3a;
+  --color-ge-ink: #1f2263;
+  --color-ge-navy: #161940;
+  --color-ge-navy-2: #2b2e78;
+  --color-ge-gold: #c9a24f;
+  --color-ge-gold-soft: #f3ead3;
+  --color-ge-gold-ink: #8c6b1d;
+  --color-ge-gold-light: #d6b66a; /* Bay Icon: gold on dark backgrounds */
+  --color-ge-paper: #fbf8f1;
+  --color-ge-paper-2: #f2ece0;
+  --color-ge-line: #e4dccb;
+  --color-ge-muted: #5b5f80;
+  --color-ge-sea: #dcdcec;
+  --color-ge-brass: #a8822c;
   /* deeper coral for buttons with white text (readable) */
-  --color-ge-cta: #c2512f;
+  --color-ge-cta: #8f6d1d;
   --color-ge-ok: #1f6b4a;
   --color-ge-ok-bg: #e3f1e9;
   --color-ge-warn: #8f4e10;
@@ -320,7 +321,7 @@ html[data-theme='light'] {
   }
   .ge-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 28px 56px -30px rgba(12, 59, 64, 0.45);
+    box-shadow: 0 28px 56px -30px rgba(22,25,64, 0.45);
   }
   .ge-zoom {
     overflow: hidden;
@@ -390,10 +391,10 @@ html[data-theme='light'] {
 /* Goldeneye: pulsing ring (master plan hotspot, "only N remain" dot) — design: .pulse */
 @keyframes ge-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(226, 112, 79, 0.55);
+    box-shadow: 0 0 0 0 rgba(201,162,79, 0.55);
   }
   100% {
-    box-shadow: 0 0 0 14px rgba(226, 112, 79, 0);
+    box-shadow: 0 0 0 14px rgba(201,162,79, 0);
   }
 }
 @layer components {
@@ -437,4 +438,9 @@ html[data-theme='light'] {
   .ge-marquee {
     animation: none !important;
   }
+}
+
+/* Bay Icon: gold buttons get a soft metallic gradient (white text stays readable) */
+.bg-ge-cta {
+  background-image: linear-gradient(180deg, #a07c28 0%, #86651a 100%);
 }

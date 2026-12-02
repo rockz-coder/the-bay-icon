@@ -71,7 +71,7 @@ export const VideoPlay: React.FC<{ url: string; title: string }> = ({ url, title
 
   const button = (
     <span className="ge-btn ge-pulse absolute left-1/2 top-[42%] -ml-14 -mt-14 grid size-28 place-items-center rounded-full bg-white">
-      <svg aria-hidden="true" fill="#0C3B40" height="34" viewBox="0 0 24 24" width="34">
+      <svg aria-hidden="true" fill="#1f2263" height="34" viewBox="0 0 24 24" width="34">
         <path d="M8 5v14l11-7z" />
       </svg>
     </span>
@@ -98,7 +98,7 @@ export const VideoPlay: React.FC<{ url: string; title: string }> = ({ url, title
         <div
           aria-label={title}
           aria-modal="true"
-          className="fixed inset-0 z-[95] grid place-items-center bg-[rgba(12,59,64,.85)] p-4"
+          className="fixed inset-0 z-[95] grid place-items-center bg-[rgba(22,25,64,.85)] p-4"
           onClick={() => setOpen(false)}
           role="dialog"
         >
@@ -347,7 +347,7 @@ export const TestimonialsSwitcher: React.FC<{ heading?: string | null; items: Te
           <svg aria-hidden="true" height="44" viewBox="0 0 56 44" width="56">
             <path
               d="M0 44V26C0 11 8 2 22 0l2 6c-8 2-12 8-12 16h10v22zm32 0V26c0-15 8-24 22-26l2 6c-8 2-12 8-12 16h10v22z"
-              fill="#E2704F"
+              fill="#c9a24f"
             />
           </svg>
           <blockquote

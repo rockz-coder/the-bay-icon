@@ -36,6 +36,6 @@ Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property web
 - From the brochure: room names, counts, sizes, beds, membership levels and benefits, amenities, facts, offices. **Demo (owner must replace):** price per sft, nightly rates, room views, room numbers/status, location distances.
 
 ## Design
-- Hotel look: teal / sand / coral. Tokens in `src/app/(frontend)/globals.css` (class names stay `ge-*`: `--color-ge-ink` teal, `--color-ge-gold` coral, `--color-ge-cta` coral button, `--color-ge-paper` sand).
+- Hotel look: **logo colours — navy + gold** (Phase 2; draft image in git-ignored `project-sources/home-blue-gold/`). Tokens in `src/app/(frontend)/globals.css` (class names stay `ge-*`): `ink` #1f2263 text, `navy` #161940 dark sections, `navy-2` #2b2e78 logo blue (headings, buttons, numbers strip), `gold` #c9a24f, `gold-light` #d6b66a (gold on dark), `gold-ink` #8c6b1d (small gold text on light), `brass` #a8822c (italic heading words, prices), `cta` #8f6d1d gold button with white text, `paper` ivory #fbf8f1.
 - Fonts: DM Serif Display (display, `ge-disp`), Manrope (body), Hind Siliguri (Bangla) via `next/font/google`.
 - Logo: `src/components/BayIconLogo` (files in `public/brand/`).

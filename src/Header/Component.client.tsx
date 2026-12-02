@@ -61,7 +61,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
     >
       {/* ---------- Top bar ---------- */}
       {topBar?.enabled !== false && (
-        <div className="bg-ge-ink text-[13px] text-[#E9E6DD]">
+        <div className="bg-ge-navy text-[13px] text-[#E9E6DD]">
           <div className="ge-wrap flex items-center justify-between gap-4 py-[9px]">
             <p className="m-0 flex min-w-0 items-center gap-2.5">
               {topBar?.offerBadge && (
@@ -143,7 +143,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
           'border-b',
           overlay
             ? 'border-white/20 bg-transparent'
-            : 'border-ge-line bg-[rgba(251,248,242,.92)] backdrop-blur-[14px] backdrop-saturate-[1.4]',
+            : 'border-ge-line bg-white',
         )}
       >
         <div className="ge-wrap flex h-20 items-center justify-between gap-6">
@@ -158,7 +158,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
               <Link
                 className={cn(
                   'ge-btn hidden h-[46px] items-center gap-2.5 whitespace-nowrap rounded-full px-5 text-[14.5px] font-semibold no-underline min-[861px]:inline-flex',
-                  overlay ? 'bg-white text-ge-ink' : 'bg-ge-ink text-white',
+                  overlay ? 'bg-white text-ge-ink' : 'bg-ge-navy-2 text-white',
                 )}
                 href={cta.url}
               >

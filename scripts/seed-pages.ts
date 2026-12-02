@@ -59,6 +59,19 @@ const ctaVisit = (images: Images) => ({
 /* Home                                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Numbers strip under the home hero (logo-blue bar with gold numbers). */
+export const homeStats = {
+  blockType: 'geStats',
+  style: 'dark',
+  items: [
+    { value: '522', label: 'Rooms & suites' },
+    { value: 'B+G+13', label: 'Floors at Sugandha Point' },
+    { value: '15–25', suffix: '%', label: 'Projected yearly revenue' },
+    { value: '80 ft', label: 'Front road — start of Marine Drive' },
+    { value: '5★', label: 'Luxury hotel & resort' },
+  ],
+}
+
 const homePage = (images: Images) => ({
   title: 'Home',
   slug: 'home',
@@ -80,6 +93,7 @@ const homePage = (images: Images) => ({
       image: images.buildingHero,
       card: { show: true, title: 'Now selling', linkLabel: 'Reserve a room', linkUrl: '/rooms' },
     },
+    homeStats,
     {
       blockType: 'geRoomTypes',
       eyebrow: 'Rooms & suites',
