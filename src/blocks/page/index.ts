@@ -151,7 +151,7 @@ export const GeTimelineBlock: Block = {
   labels: { singular: 'Timeline', plural: 'Timelines' },
   fields: [
     eyebrowField('Our story'),
-    headingField('From one building in Mirpur to five addresses across Dhaka.'),
+    headingField('From a plot at Sugandha Point to a 5-star hotel.'),
     {
       name: 'items',
       type: 'array',
@@ -523,7 +523,7 @@ export const GePortfolioBlock: Block = {
           type: 'row',
           fields: [
             plainText('name', 'Name', { width: '50%', placeholder: 'Bay Icon' }),
-            plainText('location', 'Area', { width: '50%', placeholder: 'Mirpur 10' }),
+            plainText('location', 'Area', { width: '50%', placeholder: 'Sugandha Point' }),
           ],
         },
         {
