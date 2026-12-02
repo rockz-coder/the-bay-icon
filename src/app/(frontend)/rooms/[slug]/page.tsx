@@ -103,7 +103,10 @@ export default async function RoomPage({ params }: Args) {
   const gallery = (doc.gallery || [])
     .map((g) => ({ media: g.image && typeof g.image === 'object' ? (g.image as MediaType) : null, caption: g.caption }))
     .filter((g) => g.media)
-  const photos = [card.image, ...gallery.map((g) => g.media)].filter(Boolean) as MediaType[]
+  // Main photo first, then the gallery — each picture only once
+  const photos = [card.image, ...gallery.map((g) => g.media)]
+    .filter(Boolean)
+    .filter((m, i, list) => list.findIndex((x) => x?.id === m?.id) === i) as MediaType[]
   const units: Unit[] = (doc.units || []).map((u, i) => ({
     id: u.id || String(i),
     code: u.code,
