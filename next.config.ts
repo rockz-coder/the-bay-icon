@@ -11,7 +11,17 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
 
+// Bay Icon: demo copies (address on vercel.app, or local) tell search engines not to list them.
+// Real domain in NEXT_PUBLIC_SERVER_URL = normal indexing.
+const SITE_ADDRESS = process.env.NEXT_PUBLIC_SERVER_URL || NEXT_PUBLIC_SERVER_URL
+const isDemoSite = /\.vercel\.app|localhost|127\.0\.0\.1/i.test(SITE_ADDRESS)
+
 const nextConfig: NextConfig = {
+  // Bay Icon: "noindex" header on every page of a demo copy
+  async headers() {
+    if (!isDemoSite) return []
+    return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+  },
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
   // See: https://github.com/vercel/next.js/issues/86431
   sassOptions: {

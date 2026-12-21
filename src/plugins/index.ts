@@ -3,6 +3,8 @@ import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
+// Bay Icon: uploaded files go to Vercel Blob when BLOB_READ_WRITE_TOKEN is set (Vercel cannot keep files on disk)
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
@@ -25,6 +27,16 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 }
 
 export const plugins: Plugin[] = [
+  // Bay Icon: Media files in Vercel Blob. Without the token files stay in public/media (local only).
+  // alwaysInsertFields keeps the database the same with or without the token.
+  vercelBlobStorage({
+    enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    alwaysInsertFields: true,
+    collections: { media: true },
+    token: process.env.BLOB_READ_WRITE_TOKEN,
+    // uploads go straight from the browser to Blob (Vercel limits server requests to 4.5 MB)
+    clientUploads: true,
+  }),
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {

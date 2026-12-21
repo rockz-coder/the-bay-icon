@@ -47,6 +47,7 @@ import { LoginHeading as LoginHeading_066c562e10ad4e70ff0de1a39f9b91f6 } from '@
 import { AdminFonts as AdminFonts_4cb30b7174cd76ed71439990c466bbfc } from '@/components/admin/AdminFonts'
 import { BayIconDashboard as BayIconDashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -98,5 +99,6 @@ export const importMap = {
   "@/components/admin/Brand#LoginHeading": LoginHeading_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/AdminFonts#AdminFonts": AdminFonts_4cb30b7174cd76ed71439990c466bbfc,
   "@/components/admin/Dashboard#BayIconDashboard": BayIconDashboard_0e7b23c75ea046975e1784ba01f82886,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

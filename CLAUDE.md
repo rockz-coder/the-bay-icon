@@ -8,7 +8,8 @@ Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property web
 - Work in phases. After each phase: stop, commit, tag `phase-N`, wait for "go on".
 - Report in short, easy English: what was built, where to click in the admin, what was assumed. The owner is a WordPress developer.
 - **Keep everything from the default template** (Pages, Posts, Media, Categories, Users, Header/Footer, plugins, folder layout). Only ADD. Mark changes inside template files with a `// Bay Icon:` comment (older ones say `// Goldeneye:`).
-- **No extra packages** without asking.
+- **No extra packages** without asking. Also allowed: `@payloadcms/storage-vercel-blob` (Vercel deploy; Media in Blob when `BLOB_READ_WRITE_TOKEN` is set, `npm run media:to-blob` copies `public/media` there).
+- Demo on Vercel: https://the-bay-icon.vercel.app (project `the-bay-icon`, Blob store `the-bay-icon-blob`, region Singapore). Every push to `main` redeploys. On a `*.vercel.app` or local address every page sends `X-Robots-Tag: noindex` (`next.config.ts`). The live site does not change database tables by itself: run schema changes from local `npm run dev` first (same Neon database).
 - Single website. Localization: `en` (default) and `bn`, fallback to `en`. All human-readable text fields `localized: true`. Numbers, images, status and codes are not localized. Bangla front end not built yet.
 - TypeScript. After changing collections/fields/admin components run `npm run generate:types` and `npm run generate:importmap`; `npm run build` must pass, `npm run lint` must have no errors.
 - Windows, npm. Node `^22.23.5 || ^24.22.3` (Payload requirement).
