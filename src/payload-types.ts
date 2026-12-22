@@ -828,6 +828,10 @@ export interface Form {
  * via the `definition` "GeHotelHeroBlock".
  */
 export interface GeHotelHeroBlock {
+  /**
+   * Ticked = income calculator next to a tall photo. Its button uses the link of the card below. Unticked = the classic hero (large photo with the text on top).
+   */
+  newDesign?: boolean | null;
   eyebrow?: string | null;
   /**
    * New line = new line on the website. Put a word between *stars* to colour it coral, e.g. "earning one word: *trust.*"
@@ -2241,6 +2245,7 @@ export interface FormBlockSelect<T extends boolean = true> {
  * via the `definition` "GeHotelHeroBlock_select".
  */
 export interface GeHotelHeroBlockSelect<T extends boolean = true> {
+  newDesign?: T;
   eyebrow?: T;
   heading?: T;
   text?: T;

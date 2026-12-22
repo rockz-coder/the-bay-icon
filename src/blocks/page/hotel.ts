@@ -13,6 +13,16 @@ export const GeHotelHeroBlock: Block = {
   interfaceName: 'GeHotelHeroBlock',
   labels: { singular: 'Hotel hero (photo + live numbers)', plural: 'Hotel heroes' },
   fields: [
+    // Bay Icon: new hero design (HomeHeroNew.tsx); unticked = the classic hero
+    {
+      name: 'newDesign',
+      type: 'checkbox',
+      label: 'Use the new hero design',
+      admin: {
+        description:
+          'Ticked = income calculator next to a tall photo. Its button uses the link of the card below. Unticked = the classic hero (large photo with the text on top).',
+      },
+    },
     eyebrowField('Bay Icon · Sugandha Point, Cox’s Bazar'),
     headingField('Own a room by the\n*world’s longest beach.*', true),
     textField(

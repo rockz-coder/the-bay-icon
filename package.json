@@ -22,6 +22,7 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "seed": "node --env-file=.env --import tsx scripts/seed.ts",
     "seed:remove": "node --env-file=.env --import tsx scripts/seed-remove.ts",
+    "hero:new": "node --env-file=.env --import tsx scripts/new-hero.ts",
     "media:to-blob": "node --env-file=.env --import tsx scripts/media-to-blob.ts"
   },
   "dependencies": {

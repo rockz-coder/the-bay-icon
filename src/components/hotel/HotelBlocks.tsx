@@ -27,6 +27,7 @@ import { cn } from '@/utilities/ui'
 import { Arrow, ButtonRow } from '../pageBlocks/buttons'
 import { BG, Eyebrow, HeadingText, Paragraphs, asMedia } from '../pageBlocks/text'
 import { IncomeCalculator, RoomBrowser, SqftCalculator } from './HotelClient'
+import { HotelHeroNew } from './HotelHeroNew'
 import { ACCENT, ACCENT_DARK, SectionHead, TierCardArt, h2 } from './shared'
 
 /* Bay Icon: hotel page blocks (server side: live data + static parts). */
@@ -52,7 +53,11 @@ const MoreLink: React.FC<{ label?: string | null; url?: string | null; dark?: bo
 
 /* ------------------------------ Hero ------------------------------ */
 
-export const HotelHeroBlock: React.FC<GeHotelHeroBlock> = async (block) => {
+/** Bay Icon: "Use the new hero design" in the admin decides which hero is shown. */
+export const HotelHeroBlock: React.FC<GeHotelHeroBlock> = (block) =>
+  block.newDesign ? <HotelHeroNew {...block} /> : <HotelHeroClassic {...block} />
+
+const HotelHeroClassic: React.FC<GeHotelHeroBlock> = async (block) => {
   const image = asMedia(block.image)
   const [rooms, share] = await Promise.all([getRoomCards(), getShareSettings()])
   const total = rooms.reduce((s, r) => s + r.totalRooms, 0)
