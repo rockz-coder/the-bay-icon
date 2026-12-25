@@ -256,6 +256,10 @@ export interface Page {
   };
   publishedAt?: string | null;
   /**
+   * Only for home pages. The sections, texts, photos and prices stay the same; this changes how they look.
+   */
+  homeDesign?: ('standard' | 'day') | null;
+  /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
@@ -2149,6 +2153,7 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
       };
   publishedAt?: T;
+  homeDesign?: T;
   generateSlug?: T;
   slug?: T;
   demo?: T;

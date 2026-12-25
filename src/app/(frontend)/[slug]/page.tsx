@@ -8,6 +8,7 @@ import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { HomeDay } from '@/components/homeDay' // Bay Icon: home design
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -80,7 +81,8 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} />
+      {/* Bay Icon: a home page can use the complete design "One day at the hotel" */}
+      {page.homeDesign === 'day' ? <HomeDay blocks={layout} /> : <RenderBlocks blocks={layout} />}
     </article>
   )
 }

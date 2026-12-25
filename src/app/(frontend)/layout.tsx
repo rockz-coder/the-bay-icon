@@ -15,6 +15,7 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
+import './home-day.css' // Bay Icon: home design "One day at the hotel"
 import { getServerSideURL } from '@/utilities/getURL'
 
 // Bay Icon fonts (hotel design): DM Serif Display headings, Manrope text. Loaded by Next.js.
