@@ -66,6 +66,11 @@ const run = async () => {
       })
     ).docs[0]
 
+  // after `npm run home:switch` this page is the Home page itself
+  if ((await find('home'))?.homeDesign === 'day') {
+    console.log('This page is the Home page now, nothing to add.')
+    process.exit(0)
+  }
   const old = await find('home-2')
   if (old) {
     if (publish && old._status !== 'published') {
