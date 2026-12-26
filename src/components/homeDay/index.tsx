@@ -32,23 +32,18 @@ type LayoutBlock = Page['layout'][number]
 type Block<T extends LayoutBlock['blockType']> = Extract<LayoutBlock, { blockType: T }>
 const HL = 'bd-hl'
 
-/** hour = time of day, shot = where the camera stands (SHOTS in world.js), line = said on arrival */
-const DAY: Partial<Record<LayoutBlock['blockType'], { hour: number; shot: number; line?: string }>> = {
+/** hour = time of day, shot = where the camera stands (SHOTS in world.js) */
+const DAY: Partial<Record<LayoutBlock['blockType'], { hour: number; shot: number }>> = {
   geHotelHero: { hour: 6.2, shot: 0 },
-  geRoomTypes: { hour: 9, shot: 1, line: 'The curtains open. Tea is on the balcony.' },
-  geSqftShare: { hour: 12, shot: 2, line: 'Every umbrella on the beach is up.' },
-  geIncome: { hour: 16, shot: 3, line: 'The wind turns. Time for kites.' },
-  geMembership: { hour: 17.7, shot: 4, line: 'Everybody stops to look.' },
-  geGallery: { hour: 19, shot: 5, line: 'Window by window, the hotel wakes up again.' },
-  geHighlights: { hour: 20, shot: 6, line: 'Dinner upstairs, palms downstairs.' },
-  geLocation: { hour: 20.8, shot: 7, line: 'From up here you see the whole coast.' },
-  geCtaBand: { hour: 22, shot: 8, line: 'One light for every wish.' },
+  geRoomTypes: { hour: 9, shot: 1 },
+  geSqftShare: { hour: 12, shot: 2 },
+  geIncome: { hour: 16, shot: 3 },
+  geMembership: { hour: 17.7, shot: 4 },
+  geGallery: { hour: 19, shot: 5 },
+  geHighlights: { hour: 20, shot: 6 },
+  geLocation: { hour: 20.8, shot: 7 },
+  geCtaBand: { hour: 22, shot: 8 },
 }
-const timeOf = (hour: number) => {
-  const h = Math.floor(hour)
-  return [`${h % 12 || 12}:${String(Math.round((hour - h) * 60)).padStart(2, '0')}`, h < 12 ? 'am' : 'pm']
-}
-
 const Head: React.FC<{ heading?: string | null; text?: string | null }> = ({ heading, text }) => (
   <div className="bd-head rv">
     {heading && (
@@ -319,7 +314,6 @@ export const HomeDay: React.FC<{ blocks: LayoutBlock[] }> = async ({ blocks }) =
               <RenderBlocks blocks={[block]} />
             </div>
           )
-        const [time, half] = timeOf(at.hour)
         return (
           <section
             className={`bd-s bd-${block.blockType} ${at.hour >= 17 ? 'dark' : 'light'}`}
@@ -327,16 +321,8 @@ export const HomeDay: React.FC<{ blocks: LayoutBlock[] }> = async ({ blocks }) =
             data-shot={at.shot}
             key={key}
           >
-            {at.line && (
-              <div className="bd-hour">
-                <p>
-                  <b>
-                    {time} <small>{half}</small>
-                  </b>
-                  {at.line}
-                </p>
-              </div>
-            )}
+            {/* free view while the camera flies to this section */}
+            {at.shot > 0 && <div aria-hidden="true" className="bd-flight" />}
             {inside}
           </section>
         )

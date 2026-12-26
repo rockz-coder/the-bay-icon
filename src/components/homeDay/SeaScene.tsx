@@ -87,7 +87,7 @@ export const SeaScene: React.FC = () => {
         const at = { h: Number(p.dataset.hour), v: Number(p.dataset.shot) }
         const top = r.top + s
         // The camera arrives a little after the section begins and leaves when it is read
-        const a = i === 0 ? 0 : top + height * 0.12
+        const a = i === 0 ? 0 : top + height * 0.08
         const b = i === parts.length - 1 ? 1e9 : Math.max(a, top + r.height - height * (i === 0 ? 0.9 : 0.5))
         return [
           { y: a, ...at },

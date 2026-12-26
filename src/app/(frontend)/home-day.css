@@ -383,47 +383,9 @@ body:has(.bd) .ge-footer {
   box-shadow: 0 2px 10px rgb(20 20 60 / 0.4);
 }
 
-/* ---- the hour: the page stands still and the world is seen ---- */
-.bd-hour {
-  height: 112svh;
-  padding: 0 var(--pad);
-}
-.bd-hour p {
-  position: sticky;
-  top: 17svh;
-  max-width: 1500px;
-  margin: 0 auto;
-  font-size: clamp(19px, 1.7vw, 27px);
-  font-weight: 600;
-  line-height: 1.35;
-}
-.bd-hour b {
-  display: block;
-  font-family: var(--disp);
-  font-size: clamp(84px, 14vw, 230px);
-  font-weight: 400;
-  line-height: 0.88;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.bd-hour small {
-  font-size: 0.34em;
-  letter-spacing: 0;
-}
-.bd-s.dark .bd-hour p {
-  text-shadow: 0 2px 26px rgb(20 12 50 / 0.55);
-}
-.bd-geCtaBand .bd-hour p {
-  top: 30svh;
-}
-/* there the sea, or the open sky, is on the right */
-.bd-geSqftShare .bd-hour p,
-.bd-geHighlights .bd-hour p {
-  text-align: right;
-}
-.bd-geSqftShare .bd-hour p {
-  color: #fff;
-  text-shadow: 0 2px 30px rgb(6 74 100 / 0.75), 0 0 6px rgb(6 74 100 / 0.4);
+/* ---- free view between two sections, while the camera flies ---- */
+.bd-flight {
+  height: 78svh;
 }
 
 /* ---- heads and cards ---- */
@@ -1256,11 +1218,8 @@ body:has(.bd) .ge-footer {
   .bd-own dd {
     font-size: 21px;
   }
-  .bd-hour {
-    height: 100svh;
-  }
-  .bd-geCtaBand .bd-hour p {
-    top: 17svh;
+  .bd-flight {
+    height: 66svh;
   }
   .bd-rooms,
   .bd-share,
