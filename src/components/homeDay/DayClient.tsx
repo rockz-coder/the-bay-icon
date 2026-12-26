@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Media } from '@/components/Media'
 import type { Media as MediaType } from '@/payload-types'
@@ -9,7 +9,7 @@ import { formatTaka } from '@/lib/format'
 import { tierFor } from '@/lib/hotel/tiers'
 
 import { SHARE_LABEL, TierCardArt } from '../hotel/shared'
-import { lightWindows } from './SeaScene'
+import { lightWindows, sendLantern, showView } from './SeaScene'
 
 /* Bay Icon: the parts of the home design "One day at the hotel" that react to the visitor. */
 
@@ -129,6 +129,7 @@ export type RoomLine = {
   slug: string
   title: string
   sizeSqft: number
+  look: string
   view: string
   bed: string
   price: number | null
@@ -136,54 +137,63 @@ export type RoomLine = {
   image: MediaType | null
 }
 
-export const RoomWindow: React.FC<{ rooms: RoomLine[]; children?: React.ReactNode }> = ({
-  rooms,
-  children,
-}) => {
-  const [i, setI] = useState(0)
-  const room = rooms[i] || rooms[0]
+export const RoomViews: React.FC<{
+  rooms: RoomLine[]
+  head: React.ReactNode
+  children?: React.ReactNode
+}> = ({ rooms, head, children }) => {
+  // The day starts with a sea view when there is one
+  const [i, setI] = useState(() => Math.max(0, rooms.findIndex((r) => r.look === 'sea')))
+  const room = rooms[i]
+  const look = room?.look
+  const list = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (look) showView(look)
+  }, [look])
+  useEffect(() => {
+    // On a phone the list moves sideways: keep the chosen room in it
+    const chosen = list.current?.children[i] as HTMLElement | undefined
+    if (chosen) list.current?.scrollTo({ left: chosen.offsetLeft - 60, behavior: 'smooth' })
+  }, [i])
   if (!room) return null
   return (
     <div className="bd-rooms">
-      <div className="bd-window">
-        {room.image && (
-          <Media fill imgClassName="bd-cover" resource={room.image} size="(max-width: 900px) 100vw, 46vw" />
-        )}
-        <p>
-          {room.title}
-          <span>
-            {room.bed} · {room.view}
-          </span>
+      <div className="bd-rooms-l">
+        {head}
+        <p aria-live="polite" className="bd-view" key={room.view}>
+          {room.view}
+          <span>from the balcony of your {room.title}</span>
         </p>
       </div>
-      <div>
-        <ul className="bd-list">
+      <div className="bd-card rv">
+        <div className="bd-room">
+          <div>
+            {room.image && (
+              <Media fill imgClassName="bd-cover" resource={room.image} size="(max-width: 900px) 92vw, 280px" />
+            )}
+          </div>
+          <div>
+            <h3>{room.title}</h3>
+            <p>
+              {room.sizeSqft} sft, {room.bed}
+            </p>
+            <p className="bd-mid">{room.price ? formatTaka(room.price) : 'On request'}</p>
+            <p>{room.available > 0 ? `${room.available} left` : 'Sold out'}</p>
+            <Link className="bd-link" href={`/rooms/${room.slug}`}>
+              See this room
+            </Link>
+          </div>
+        </div>
+        <div aria-label="Rooms" className="bd-list" ref={list} role="group">
           {rooms.map((r, j) => (
-            <li key={r.slug}>
-              <Link
-                className={i === j ? 'on' : undefined}
-                href={`/rooms/${r.slug}`}
-                onFocus={() => setI(j)}
-                onMouseEnter={() => setI(j)}
-              >
-                <b>{r.title}</b>
-                <span className="bd-tiles" title={`${r.sizeSqft} sft`}>
-                  {Array.from({ length: Math.ceil(r.sizeSqft / 50) }, (_, k) => (
-                    <i
-                      key={k}
-                      style={{ '--w': Math.min(1, r.sizeSqft / 50 - k) } as React.CSSProperties}
-                    />
-                  ))}
-                  <em>{r.sizeSqft} sft</em>
-                </span>
-                <span className="bd-price">
-                  {r.price ? formatTaka(r.price) : 'On request'}
-                  <small>{r.available > 0 ? `${r.available} left` : 'Sold out'}</small>
-                </span>
-              </Link>
-            </li>
+            <button aria-pressed={i === j} key={r.slug} onClick={() => setI(j)} type="button">
+              <b>{r.title}</b>
+              <span>
+                {r.sizeSqft} sft<em>{r.view}</em>
+              </span>
+            </button>
           ))}
-        </ul>
+        </div>
         {children}
       </div>
     </div>
@@ -245,7 +255,8 @@ export const ShareRoom: React.FC<{
   buttonLabel: string
   buttonUrl: string
   note: string | null
-}> = ({ rooms, minSqft, down, months, buttonLabel, buttonUrl, note }) => {
+  head: React.ReactNode
+}> = ({ rooms, minSqft, down, months, buttonLabel, buttonUrl, note, head }) => {
   const [r, setR] = useState(0)
   const [split, setSplit] = useState(50)
   const room = rooms[r]
@@ -260,14 +271,17 @@ export const ShareRoom: React.FC<{
   const first = price ? (price * down) / 100 : null
   return (
     <div className="bd-share">
-      <figure>
-        <Plan part={now.part / 100} />
+      <figure className="rv">
+        <div className="bd-towel">
+          <Plan part={now.part / 100} />
+        </div>
         <figcaption>
           The gold part is yours: {num(Math.round((room.sizeSqft * now.part) / 100))} of {room.sizeSqft} sft. The
           drawing is an example.
         </figcaption>
       </figure>
-      <div className="bd-share-b">
+      <div className="bd-card bd-share-b rv">
+        {head}
         <label htmlFor="bd-room">Room</label>
         <select id="bd-room" onChange={(e) => setR(Number(e.target.value))} value={r}>
           {rooms.map((x, i) => (
@@ -311,6 +325,7 @@ export const ShareRoom: React.FC<{
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 // Winter fills first in Cox's Bazar. Only for the drawing; the sum uses the slider.
+const FLAGS = ['#e5383b', '#ffb703', '#1d7fd1', '#0fa3a3', '#f3722c', '#e84a8a']
 const SEASON = [0.96, 0.9, 0.72, 0.5, 0.36, 0.22, 0.18, 0.2, 0.3, 0.6, 0.84, 1]
 
 export const NightsYear: React.FC<{
@@ -344,13 +359,24 @@ export const NightsYear: React.FC<{
         {MONTHS.map((m, i) => (
           <div key={m}>
             <span>{m}</span>
-            {Array.from({ length: DAYS[i] }, (_, d) => (
-              <i className={order.get(`${i}-${d}`)! < booked ? 'on' : undefined} key={d} />
-            ))}
+            <p style={{ animationDelay: `${-i * 0.73}s` }}>
+              {Array.from({ length: DAYS[i] }, (_, d) => (
+                <i
+                  className={order.get(`${i}-${d}`)! < booked ? 'on' : undefined}
+                  key={d}
+                  style={
+                    {
+                      '--c': FLAGS[(d + i) % FLAGS.length],
+                      '--y': Math.sin((Math.PI * (d + 0.5)) / DAYS[i]).toFixed(3),
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </p>
           </div>
         ))}
       </div>
-      <div className="bd-year-b">
+      <div className="bd-card bd-year-b rv">
         <div>
           <label htmlFor="bd-iroom">Room</label>
           <select
@@ -404,8 +430,8 @@ export const NightsYear: React.FC<{
             Owners receive {ownerShare}% of the room income. The hotel keeps the rest for running costs.
           </p>
         </div>
+        {note && <p className="bd-small">{note}</p>}
       </div>
-      {note && <p className="bd-small">{note}</p>}
     </div>
   )
 }
@@ -434,25 +460,31 @@ export const ClubCards: React.FC<{ tiers: ClubCard[]; children?: React.ReactNode
   if (!t) return null
   return (
     <div className="bd-club">
-      <div className="bd-fan" role="group" aria-label="Club levels">
-        {tiers.map((x, j) => (
-          <button
-            aria-pressed={i === j}
-            key={x.id}
-            onClick={() => setI(j)}
-            onMouseEnter={() => setI(j)}
-            style={{ '--i': j } as React.CSSProperties}
-            type="button"
-          >
-            <TierCardArt color={x.color} image={x.cardImage} name={x.name} size="340px" />
-            <span>
+      <div className="bd-hand">
+        <div className="bd-fan">
+          {tiers.map((x, j) => (
+            <button
+              aria-label={x.name}
+              aria-pressed={i === j}
+              key={x.id}
+              onClick={() => setI(j)}
+              style={{ '--i': j - (tiers.length - 1) / 2 } as React.CSSProperties}
+              type="button"
+            >
+              <TierCardArt color={x.color} image={x.cardImage} name={x.name} size="340px" />
+            </button>
+          ))}
+        </div>
+        <div aria-label="Club levels" className="bd-levels" role="group">
+          {tiers.map((x, j) => (
+            <button aria-pressed={i === j} key={x.id} onClick={() => setI(j)} type="button">
               {x.name}
               <small>{num(x.minSqft)} sft</small>
-            </span>
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
       </div>
-      <div aria-live="polite" className="bd-club-b">
+      <div aria-live="polite" className="bd-card bd-club-b">
         <h3>{t.name}</h3>
         <p>
           Own {num(t.minSqft)} sft. {t.tagline}
@@ -475,5 +507,24 @@ export const ClubCards: React.FC<{ tiers: ClubCard[]; children?: React.ReactNode
         {children}
       </div>
     </div>
+  )
+}
+
+/* ---------------- 10 pm: a lantern ---------------- */
+
+export const Lantern: React.FC = () => {
+  const [n, setN] = useState(0)
+  return (
+    <button
+      className="bd-lantern"
+      onClick={() => {
+        sendLantern()
+        setN((x) => x + 1)
+      }}
+      type="button"
+    >
+      <i aria-hidden="true" />
+      {n === 0 ? 'Send up a lantern' : n === 1 ? 'There it goes. One more?' : `${n} lanterns are yours. One more?`}
+    </button>
   )
 }

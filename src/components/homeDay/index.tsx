@@ -17,31 +17,36 @@ import { linkHref, telHref } from '@/utilities/linkHref'
 import { BED_LABEL, VIEW_LABEL } from '../hotel/shared'
 import { type ButtonItem, linkProps } from '../pageBlocks/buttons'
 import { HeadingText, Paragraphs, asMedia } from '../pageBlocks/text'
-import { ClubCards, NightsYear, OwnBar, RoomWindow, ShareRoom } from './DayClient'
+import { ClubCards, Lantern, NightsYear, OwnBar, RoomViews, ShareRoom } from './DayClient'
 import { DayHeader } from './DayHeader'
 import { SeaScene } from './SeaScene'
 
 /*
  * Bay Icon: home design "One day at the hotel" (Pages → sidebar "Home page design").
- * The page is one day: sunrise at the top, night at the end. The sea, the sky and the hotel
- * are drawn by ./sea.ts; every section says its own hour. It uses the same sections and the
- * same live numbers as the classic home page. Styles: src/app/(frontend)/home-day.css.
+ * The page is one day: sunrise at the top, night at the end. Behind it is a living 3D world of the
+ * hotel and the beach (./world.js); every section has its own hour and its own place in it. It uses
+ * the same sections and live numbers as the classic home page. Styles: home-day.css.
  */
 
 type LayoutBlock = Page['layout'][number]
 type Block<T extends LayoutBlock['blockType']> = Extract<LayoutBlock, { blockType: T }>
 const HL = 'bd-hl'
 
-const HOURS: Partial<Record<LayoutBlock['blockType'], number>> = {
-  geHotelHero: 6.2,
-  geRoomTypes: 9,
-  geSqftShare: 12,
-  geIncome: 16,
-  geMembership: 18.8,
-  geGallery: 19.6,
-  geHighlights: 20.2,
-  geLocation: 20.8,
-  geCtaBand: 22,
+/** hour = time of day, shot = where the camera stands (SHOTS in world.js), line = said on arrival */
+const DAY: Partial<Record<LayoutBlock['blockType'], { hour: number; shot: number; line?: string }>> = {
+  geHotelHero: { hour: 6.2, shot: 0 },
+  geRoomTypes: { hour: 9, shot: 1, line: 'The curtains open. Tea is on the balcony.' },
+  geSqftShare: { hour: 12, shot: 2, line: 'Every umbrella on the beach is up.' },
+  geIncome: { hour: 16, shot: 3, line: 'The wind turns. Time for kites.' },
+  geMembership: { hour: 17.7, shot: 4, line: 'Everybody stops to look.' },
+  geGallery: { hour: 19, shot: 5, line: 'Window by window, the hotel wakes up again.' },
+  geHighlights: { hour: 20, shot: 6, line: 'Dinner upstairs, palms downstairs.' },
+  geLocation: { hour: 20.8, shot: 7, line: 'From up here you see the whole coast.' },
+  geCtaBand: { hour: 22, shot: 8, line: 'One light for every wish.' },
+}
+const timeOf = (hour: number) => {
+  const h = Math.floor(hour)
+  return [`${h % 12 || 12}:${String(Math.round((hour - h) * 60)).padStart(2, '0')}`, h < 12 ? 'am' : 'pm']
 }
 
 const Head: React.FC<{ heading?: string | null; text?: string | null }> = ({ heading, text }) => (
@@ -107,6 +112,7 @@ const Rooms: React.FC<{ block: Block<'geRoomTypes'> }> = async ({ block }) => {
     slug: r.slug,
     title: r.title,
     sizeSqft: r.sizeSqft,
+    look: r.view,
     view: VIEW_LABEL[r.view],
     bed: BED_LABEL[r.bedType],
     price: r.price,
@@ -115,10 +121,9 @@ const Rooms: React.FC<{ block: Block<'geRoomTypes'> }> = async ({ block }) => {
   }))
   return (
     <div className="bd-wrap">
-      <Head heading={block.heading} text={block.text} />
-      <RoomWindow rooms={rooms}>
+      <RoomViews head={<Head heading={block.heading} text={block.text} />} rooms={rooms}>
         <More label={block.linkLabel} url={block.linkUrl} />
-      </RoomWindow>
+      </RoomViews>
     </div>
   )
 }
@@ -127,8 +132,8 @@ const Share: React.FC<{ block: Block<'geSqftShare'> }> = async ({ block }) => {
   const [rooms, share] = await Promise.all([getRoomCards(), getShareSettings()])
   return (
     <div className="bd-wrap">
-      <Head heading={block.heading} text={block.text} />
       <ShareRoom
+        head={<Head heading={block.heading} text={block.text} />}
         buttonLabel={block.buttonLabel || 'Send me the details'}
         buttonUrl="/own-by-sqft"
         down={share.downPaymentPercent}
@@ -200,7 +205,7 @@ const Evening: React.FC<{ block: Block<'geGallery'> }> = ({ block }) => (
       {(block.images || []).map((x, i) => {
         const image = asMedia(x.image)
         return image ? (
-          <li key={x.id || i}>
+          <li className="rv" key={x.id || i}>
             <Media imgClassName="bd-strip-img" resource={image} size="(max-width: 700px) 84vw, 760px" />
             {x.caption && <p>{x.caption}</p>}
           </li>
@@ -215,12 +220,12 @@ const Hotel: React.FC<{ block: Block<'geHighlights'> }> = async ({ block }) => {
   const image = asMedia(block.image)
   return (
     <div className="bd-wrap bd-hotel">
-      {image && (
-        <div className="bd-hotel-p">
-          <Media fill imgClassName="bd-cover" resource={image} size="(max-width: 900px) 100vw, 42vw" />
-        </div>
-      )}
-      <div>
+      <div className="bd-card rv">
+        {image && (
+          <div className="bd-hotel-p">
+            <Media fill imgClassName="bd-cover" resource={image} size="(max-width: 900px) 100vw, 620px" />
+          </div>
+        )}
         <Head heading={block.heading} text={block.text} />
         <dl className="bd-facts">
           {(settings.facts || []).map((f, i) => (
@@ -238,7 +243,7 @@ const Hotel: React.FC<{ block: Block<'geHighlights'> }> = async ({ block }) => {
 const Place: React.FC<{ block: Block<'geLocation'> }> = ({ block }) => {
   const places = block.places || []
   return (
-    <div className="bd-wrap">
+    <div className="bd-wrap bd-place">
       <Head heading={block.heading} text={block.text} />
       <ol className="bd-road rv" style={{ '--n': places.length } as React.CSSProperties}>
         {places.map((p, i) => (
@@ -269,7 +274,7 @@ export const HomeDay: React.FC<{ blocks: LayoutBlock[] }> = async ({ blocks }) =
       <DayHeader cta={header?.cta} links={links} phone={phone} />
       {blocks.map((block, i) => {
         const key = block.id || i
-        const hour = HOURS[block.blockType]
+        const at = DAY[block.blockType]
         const inside = (() => {
           switch (block.blockType) {
             case 'geHotelHero':
@@ -300,6 +305,7 @@ export const HomeDay: React.FC<{ blocks: LayoutBlock[] }> = async ({ blocks }) =
                       <Go item={l} key={l.id || j} />
                     ))}
                   </div>
+                  <Lantern />
                 </div>
               )
             default:
@@ -307,19 +313,30 @@ export const HomeDay: React.FC<{ blocks: LayoutBlock[] }> = async ({ blocks }) =
           }
         })()
         // Any other section keeps its normal look
-        if (!inside)
+        if (!inside || !at)
           return (
             <div className="bd-plain" key={key}>
               <RenderBlocks blocks={[block]} />
             </div>
           )
+        const [time, half] = timeOf(at.hour)
         return (
           <section
-            className={`bd-s bd-${block.blockType}`}
-            data-hour={hour}
-            data-sea={block.blockType === 'geCtaBand' ? '' : undefined}
+            className={`bd-s bd-${block.blockType} ${at.hour >= 17 ? 'dark' : 'light'}`}
+            data-hour={at.hour}
+            data-shot={at.shot}
             key={key}
           >
+            {at.line && (
+              <div className="bd-hour">
+                <p>
+                  <b>
+                    {time} <small>{half}</small>
+                  </b>
+                  {at.line}
+                </p>
+              </div>
+            )}
             {inside}
           </section>
         )
