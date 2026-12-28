@@ -130,6 +130,7 @@ export const Pages: CollectionConfig<'pages'> = {
       defaultValue: 'day',
       options: [
         { label: 'New: the 3D coast, sunrise to night', value: 'day' },
+        { label: 'Home only: the pearl of the bay (3D)', value: 'pearl' },
         { label: 'Classic sections', value: 'standard' },
       ],
       admin: {

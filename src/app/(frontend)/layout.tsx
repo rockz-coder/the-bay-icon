@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
-import { DM_Serif_Display, Hind_Siliguri, Manrope } from 'next/font/google'
+import { Albert_Sans, DM_Serif_Display, Hind_Siliguri, Manrope, Marcellus } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -18,6 +18,7 @@ import { draftMode } from 'next/headers'
 import './globals.css'
 import './home-day.css' // Bay Icon: design "One day at the hotel"
 import './day-pages.css' // Bay Icon: inner pages of the same design
+import './home-pearl.css' // Bay Icon: home design "The pearl of the bay"
 import { getServerSideURL } from '@/utilities/getURL'
 
 // Bay Icon fonts (hotel design): DM Serif Display headings, Manrope text. Loaded by Next.js.
@@ -40,6 +41,21 @@ const hind = Hind_Siliguri({
   variable: '--font-hind',
   display: 'swap',
 })
+// Only for the home design "The pearl of the bay": loaded when that page is open
+const marcellus = Marcellus({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-marcellus',
+  display: 'swap',
+  preload: false,
+})
+const albert = Albert_Sans({
+  subsets: ['latin'],
+  weight: 'variable',
+  variable: '--font-albert',
+  display: 'swap',
+  preload: false,
+})
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
@@ -52,6 +68,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         serif.variable,
         manrope.variable,
         hind.variable,
+        marcellus.variable,
+        albert.variable,
       )}
       lang="en"
       suppressHydrationWarning

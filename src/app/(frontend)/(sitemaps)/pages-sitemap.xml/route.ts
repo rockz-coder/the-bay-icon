@@ -25,6 +25,7 @@ const getPagesSitemap = unstable_cache(
       },
       select: {
         slug: true,
+        homeDesign: true,
         updatedAt: true,
       },
     })
@@ -45,6 +46,8 @@ const getPagesSitemap = unstable_cache(
     const sitemap = results.docs
       ? results.docs
           .filter((page) => Boolean(page?.slug))
+          // Bay Icon: a second home page to compare designs is not for Google
+          .filter((page) => page.homeDesign !== 'pearl' || page.slug === 'home')
           .map((page) => {
             return {
               loc: page?.slug === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${page?.slug}`,

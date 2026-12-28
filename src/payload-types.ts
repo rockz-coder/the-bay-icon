@@ -264,7 +264,7 @@ export interface Page {
   /**
    * The sections, texts, photos and prices stay the same; this changes how they look.
    */
-  homeDesign?: ('day' | 'standard') | null;
+  homeDesign?: ('day' | 'pearl' | 'standard') | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */

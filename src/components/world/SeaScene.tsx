@@ -22,7 +22,7 @@ const THREE_JS = {
     'sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==',
 }
 let three: Promise<void> | null = null
-const loadThree = () =>
+export const loadThree = () =>
   (three ??= new Promise<void>((ok, no) => {
     const s = document.createElement('script')
     Object.assign(s, { ...THREE_JS, crossOrigin: 'anonymous', async: true })
@@ -84,6 +84,7 @@ export const SeaScene: React.FC = () => {
     let begun = false
     let stops: Stop[] = []
     let moving: { el: HTMLElement; from: number; way: number; p: number }[] = []
+    let tone: number | null = null // set by a page with its own 3D (homePearl)
     let plain = 10 // hour of a page without the 3D world
     let width = 0
     let height = 0
@@ -125,7 +126,7 @@ export const SeaScene: React.FC = () => {
           ? { el, from: top, way: r.height - height, p: -1 }
           : { el, from: top - height * 0.86, way: Math.max(1, height * 0.5 + r.height * 0.4), p: -1 }
       })
-      plain = Number(root.querySelector<HTMLElement>('[data-hour]')?.dataset.hour) || 10
+      plain = tone ?? (Number(root.querySelector<HTMLElement>('[data-hour]')?.dataset.hour) || 10)
       root.classList.toggle('flat', !stops.length)
       root.querySelectorAll('.rv:not(.on)').forEach((e) => seen.observe(e))
       if (stops.length && !begun) {
@@ -161,6 +162,14 @@ export const SeaScene: React.FC = () => {
     let shown = ''
     let hour = -1
     let v = 0
+    window.addEventListener(
+      'bd-tone',
+      (e) => {
+        tone = (e as CustomEvent<number | null>).detail
+        plain = tone ?? 10
+      },
+      { signal },
+    )
     window.addEventListener('bd-lit', (e) => (want = (e as CustomEvent<number>).detail), { signal })
     window.addEventListener('bd-zone', (e) => world?.zone((e as CustomEvent<number>).detail), { signal })
     window.addEventListener(

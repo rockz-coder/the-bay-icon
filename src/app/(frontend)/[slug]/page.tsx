@@ -9,6 +9,7 @@ import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { DayPage } from '@/components/homeDay' // Bay Icon: page design
+import { PearlPage } from '@/components/homePearl' // Bay Icon: second home design
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -76,7 +77,15 @@ export default async function Page({ params: paramsPromise }: Args) {
   const day = goldeneyeOnly && page.homeDesign !== 'standard'
 
   return (
-    <article className={day ? undefined : goldeneyeOnly ? 'bd-plain bg-ge-paper font-body text-ge-ink' : 'bd-plain pt-28 pb-24'}>
+    <article
+      className={
+        day
+          ? undefined
+          : goldeneyeOnly
+            ? 'bd-plain bg-ge-paper font-body text-ge-ink'
+            : 'bd-plain pt-28 pb-24'
+      }
+    >
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
@@ -84,7 +93,13 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderHero {...hero} />
-      {day ? <DayPage blocks={layout} /> : <RenderBlocks blocks={layout} />}
+      {day && page.homeDesign === 'pearl' ? (
+        <PearlPage blocks={layout} />
+      ) : day ? (
+        <DayPage blocks={layout} />
+      ) : (
+        <RenderBlocks blocks={layout} />
+      )}
     </article>
   )
 }
@@ -97,7 +112,11 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     slug: decodedSlug,
   })
 
-  return generateMeta({ doc: page })
+  const meta = await generateMeta({ doc: page })
+  // Bay Icon: a second home page to compare designs is not for Google
+  return page?.homeDesign === 'pearl' && decodedSlug !== 'home'
+    ? { ...meta, robots: { index: false } }
+    : meta
 }
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
