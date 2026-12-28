@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -10,7 +9,11 @@ import RichText from '@/components/RichText'
 
 import type { Post } from '@/payload-types'
 
-import { PostHero } from '@/heros/PostHero'
+import { Crumbs, JsonLd, absolute } from '@/components/homeDay/JsonLd'
+import { StoryGrid } from '@/components/homeDay/Sections'
+import { Head, Opening, Sheet } from '@/components/homeDay/parts'
+import { asMedia } from '@/components/pageBlocks/text'
+import { getStories } from '@/lib/hotel/content'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -51,28 +54,50 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
+  // Bay Icon: the article in the design of the website
+  const image = asMedia(post.heroImage) || asMedia(post.meta?.image)
+  const more = (await getStories(4)).filter((x) => x.id !== post.id).slice(0, 3)
+
   return (
-    <article className="pt-16 pb-16">
+    <article>
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}
+      <Crumbs items={[['Journal', '/posts'], [post.title, url]]} />
+      <JsonLd
+        data={{
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.meta?.description,
+          image: absolute(image?.url),
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          author: { '@type': 'Organization', name: 'The Bay Icon', url: absolute('/') },
+          mainEntityOfPage: absolute(url),
+        }}
+      />
 
-      <PostHero post={post} />
-
-      <div className="flex flex-col items-center gap-4 pt-8">
-        <div className="container">
-          <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
-          {post.relatedPosts && post.relatedPosts.length > 0 && (
-            <RelatedPosts
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-            />
-          )}
+      <Sheet name="bd-first" wide>
+        <div className="bd-top bd-wrap">
+          <h1>{post.title}</h1>
+          <div>
+            {post.meta?.description && <p>{post.meta.description}</p>}
+          </div>
         </div>
-      </div>
+        {image && <Opening image={image} />}
+        <div className="bd-prose bd-wrap">
+          <RichText data={post.content} enableGutter={false} enableProse={false} />
+        </div>
+      </Sheet>
+      {more.length > 0 && (
+        <Sheet look="sand">
+          <Head heading="More from the journal" />
+          <StoryGrid stories={more} />
+        </Sheet>
+      )}
     </article>
   )
 }
@@ -83,7 +108,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const decodedSlug = decodeURIComponent(slug)
   const post = await queryPostBySlug({ slug: decodedSlug })
 
-  return generateMeta({ doc: post })
+  return generateMeta({ doc: post, path: `/posts/${decodedSlug}` })
 }
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {

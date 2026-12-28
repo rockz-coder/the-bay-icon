@@ -126,16 +126,16 @@ export const Pages: CollectionConfig<'pages'> = {
       // Bay Icon: a complete other look for the home page (src/components/homeDay)
       name: 'homeDesign',
       type: 'select',
-      label: 'Home page design',
-      defaultValue: 'standard',
+      label: 'Page design',
+      defaultValue: 'day',
       options: [
-        { label: 'Standard page', value: 'standard' },
-        { label: 'One day at the hotel (sunrise to night)', value: 'day' },
+        { label: 'New: the 3D coast, sunrise to night', value: 'day' },
+        { label: 'Classic sections', value: 'standard' },
       ],
       admin: {
         position: 'sidebar',
         description:
-          'Only for home pages. The sections, texts, photos and prices stay the same; this changes how they look.',
+          'The sections, texts, photos and prices stay the same; this changes how they look.',
       },
     },
     slugField(),

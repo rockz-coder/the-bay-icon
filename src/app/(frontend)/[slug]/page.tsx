@@ -8,7 +8,7 @@ import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { HomeDay } from '@/components/homeDay' // Bay Icon: home design
+import { DayPage } from '@/components/homeDay' // Bay Icon: page design
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -72,8 +72,11 @@ export default async function Page({ params: paramsPromise }: Args) {
     layout.length > 0 &&
     layout.every((b) => typeof b.blockType === 'string' && b.blockType.startsWith('ge'))
 
+  // Bay Icon: the design "One day at the hotel" (with the 3D coast)
+  const day = goldeneyeOnly && page.homeDesign !== 'standard'
+
   return (
-    <article className={goldeneyeOnly ? 'bg-ge-paper font-body text-ge-ink' : 'pt-16 pb-24'}>
+    <article className={day ? undefined : goldeneyeOnly ? 'bd-plain bg-ge-paper font-body text-ge-ink' : 'bd-plain pt-28 pb-24'}>
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
@@ -81,8 +84,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderHero {...hero} />
-      {/* Bay Icon: a home page can use the complete design "One day at the hotel" */}
-      {page.homeDesign === 'day' ? <HomeDay blocks={layout} /> : <RenderBlocks blocks={layout} />}
+      {day ? <DayPage blocks={layout} /> : <RenderBlocks blocks={layout} />}
     </article>
   )
 }

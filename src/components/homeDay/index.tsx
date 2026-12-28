@@ -1,8 +1,6 @@
-import Link from 'next/link'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { BayIconLogo } from '@/components/BayIconLogo'
 import { Media } from '@/components/Media'
 import {
   getHotelSettings,
@@ -11,71 +9,42 @@ import {
   getTierCards,
 } from '@/lib/hotel/data'
 import type { Page } from '@/payload-types'
-import { getCachedGlobal } from '@/utilities/getGlobals'
-import { linkHref, telHref } from '@/utilities/linkHref'
 
 import { BED_LABEL, VIEW_LABEL } from '../hotel/shared'
-import { type ButtonItem, linkProps } from '../pageBlocks/buttons'
 import { HeadingText, Paragraphs, asMedia } from '../pageBlocks/text'
 import { ClubCards, Lantern, NightsYear, OwnBar, RoomViews, ShareRoom } from './DayClient'
-import { DayHeader } from './DayHeader'
-import { SeaScene } from './SeaScene'
+import { Faq } from './JsonLd'
+import { Go, HL, Head, More, Shot } from './parts'
+import {
+  type Block,
+  ContactForm,
+  EventsList,
+  ImageText,
+  KeyBoard,
+  Levels,
+  Lines,
+  LongText,
+  News,
+  Numbers,
+  PageHero,
+  Privileges,
+  Projects,
+  Questions,
+  Statements,
+  Steps,
+  Team,
+  Tunnel,
+  VisitForm,
+} from './Sections'
 
 /*
- * Bay Icon: home design "One day at the hotel" (Pages → sidebar "Home page design").
- * The page is one day: sunrise at the top, night at the end. Behind it is a living 3D world of the
- * hotel and the beach (./world.js); every section has its own hour and its own place in it. It uses
- * the same sections and live numbers as the classic home page. Styles: home-day.css.
+ * Bay Icon: the design "One day at the hotel" (Pages → sidebar "Page design").
+ * A page is one day: morning at the top, night at the end. Behind it is a living 3D world of the
+ * coast (src/components/world); every section has its own hour and its own place in it. It uses the
+ * same page blocks and live numbers as the classic design. Styles: home-day.css.
  */
 
 type LayoutBlock = Page['layout'][number]
-type Block<T extends LayoutBlock['blockType']> = Extract<LayoutBlock, { blockType: T }>
-const HL = 'bd-hl'
-
-/** hour = time of day, shot = where the camera stands (SHOTS in world.js) */
-const DAY: Partial<Record<LayoutBlock['blockType'], { hour: number; shot: number }>> = {
-  geHotelHero: { hour: 6.2, shot: 0 },
-  geRoomTypes: { hour: 9, shot: 1 },
-  geSqftShare: { hour: 12, shot: 2 },
-  geIncome: { hour: 16, shot: 3 },
-  geMembership: { hour: 17.7, shot: 4 },
-  geGallery: { hour: 19, shot: 5 },
-  geHighlights: { hour: 20, shot: 6 },
-  geLocation: { hour: 20.8, shot: 7 },
-  geCtaBand: { hour: 22, shot: 8 },
-}
-const Head: React.FC<{ heading?: string | null; text?: string | null }> = ({ heading, text }) => (
-  <div className="bd-head rv">
-    {heading && (
-      <h2>
-        <HeadingText goldClass={HL} text={heading} />
-      </h2>
-    )}
-    {text && (
-      <div>
-        <Paragraphs text={text} />
-      </div>
-    )}
-  </div>
-)
-
-const More: React.FC<{ label?: string | null; url?: string | null }> = ({ label, url }) =>
-  label && url ? (
-    <Link className="bd-link" href={url}>
-      {label}
-    </Link>
-  ) : null
-
-const Go: React.FC<{ item: ButtonItem }> = ({ item }) =>
-  item.label && item.url ? (
-    <Link
-      className={item.style === 'white' || item.style === 'outline' ? 'bd-link' : 'bd-btn'}
-      href={item.url}
-      {...linkProps(item.url)}
-    >
-      {item.label}
-    </Link>
-  ) : null
 
 const Morning: React.FC<{ block: Block<'geHotelHero'> }> = async ({ block }) => {
   const [share, tiers] = await Promise.all([getShareSettings(), getTierCards()])
@@ -113,6 +82,7 @@ const Rooms: React.FC<{ block: Block<'geRoomTypes'> }> = async ({ block }) => {
     price: r.price,
     available: r.available,
     image: r.image,
+    project: r.project,
   }))
   return (
     <div className="bd-wrap">
@@ -122,6 +92,9 @@ const Rooms: React.FC<{ block: Block<'geRoomTypes'> }> = async ({ block }) => {
     </div>
   )
 }
+
+/** Both hotels have e.g. an "Ocean Lite": the hotel is part of the name */
+const roomName = (r: { title: string; project: string | null }) => (r.project ? `${r.project}: ${r.title}` : r.title)
 
 const Share: React.FC<{ block: Block<'geSqftShare'> }> = async ({ block }) => {
   const [rooms, share] = await Promise.all([getRoomCards(), getShareSettings()])
@@ -136,7 +109,7 @@ const Share: React.FC<{ block: Block<'geSqftShare'> }> = async ({ block }) => {
         months={share.installmentMonths}
         note={share.disclaimer}
         rooms={rooms.map((r) => ({
-          title: r.title,
+          title: roomName(r),
           sizeSqft: r.sizeSqft,
           price: r.price,
           splits: r.shareSplits,
@@ -155,7 +128,7 @@ const Year: React.FC<{ block: Block<'geIncome'> }> = async ({ block }) => {
         note={share.disclaimer}
         ownerShare={share.ownerSharePercent}
         rooms={rooms.map((r) => ({
-          title: r.title,
+          title: roomName(r),
           sizeSqft: r.sizeSqft,
           price: r.price,
           rate: r.nightlyRate,
@@ -252,131 +225,124 @@ const Place: React.FC<{ block: Block<'geLocation'> }> = ({ block }) => {
   )
 }
 
-export const HomeDay: React.FC<{ blocks: LayoutBlock[] }> = async ({ blocks }) => {
-  const [header, footer] = await Promise.all([
-    getCachedGlobal('header', 1)(),
-    getCachedGlobal('footer', 1)(),
-  ])
-  const links = (header?.navItems || []).flatMap(({ link }) => {
-    const url = linkHref(link)
-    return url && link.label ? [{ label: link.label, url }] : []
-  })
-  const phone = header?.contact?.phone
-
-  return (
-    <div className="bd">
-      <SeaScene />
-      <DayHeader cta={header?.cta} links={links} phone={phone} />
-      {blocks.map((block, i) => {
-        const key = block.id || i
-        const at = DAY[block.blockType]
-        const inside = (() => {
-          switch (block.blockType) {
-            case 'geHotelHero':
-              return <Morning block={block} />
-            case 'geRoomTypes':
-              return <Rooms block={block} />
-            case 'geSqftShare':
-              return <Share block={block} />
-            case 'geIncome':
-              return <Year block={block} />
-            case 'geMembership':
-              return <Club block={block} />
-            case 'geGallery':
-              return <Evening block={block} />
-            case 'geHighlights':
-              return <Hotel block={block} />
-            case 'geLocation':
-              return <Place block={block} />
-            case 'geCtaBand':
-              return (
-                <div className="bd-wrap bd-night-t">
-                  <h2>
-                    <HeadingText goldClass={HL} text={block.heading} />
-                  </h2>
-                  <Paragraphs text={block.text} />
-                  <div className="bd-row">
-                    {(block.links || []).map((l, j) => (
-                      <Go item={l} key={l.id || j} />
-                    ))}
-                  </div>
-                  <Lantern />
-                </div>
-              )
-            default:
-              return null
-          }
-        })()
-        // Any other section keeps its normal look
-        if (!inside || !at)
-          return (
-            <div className="bd-plain" key={key}>
-              <RenderBlocks blocks={[block]} />
-            </div>
-          )
-        return (
-          <section
-            className={`bd-s bd-${block.blockType} ${at.hour >= 17 ? 'dark' : 'light'}`}
-            data-hour={at.hour}
-            data-shot={at.shot}
-            key={key}
-          >
-            {/* free view while the camera flies to this section */}
-            {at.shot > 0 && <div aria-hidden="true" className="bd-flight" />}
-            {inside}
-          </section>
-        )
-      })}
-
-      <footer className="bd-ft">
-        <div className="bd-wrap bd-ft-in">
-          <div>
-            <BayIconLogo height={64} variant="light" />
-            {footer?.about && <p>{footer.about}</p>}
-          </div>
-          {(footer?.columns || []).map((c, i) => (
-            <nav aria-label={c.title} key={c.id || i}>
-              <p>{c.title}</p>
-              <ul>
-                {(c.links || []).map(({ link }, j) => {
-                  const url = linkHref(link)
-                  return url ? (
-                    <li key={j}>
-                      <Link href={url}>{link.label}</Link>
-                    </li>
-                  ) : null
-                })}
-              </ul>
-            </nav>
-          ))}
-          {footer?.headOffice && (
-            <address>
-              <p>{footer.headOffice.title}</p>
-              {footer.headOffice.address && <span>{footer.headOffice.address}</span>}
-              {footer.headOffice.phone && (
-                <a href={telHref(footer.headOffice.phone)}>{footer.headOffice.phone}</a>
-              )}
-              {footer.headOffice.email && (
-                <a href={`mailto:${footer.headOffice.email}`}>{footer.headOffice.email}</a>
-              )}
-              {footer.headOffice.hours && <span>{footer.headOffice.hours}</span>}
-            </address>
-          )}
-        </div>
-        <div className="bd-wrap bd-ft-bar">
-          <p>{footer?.copyright}</p>
-          <ul>
-            {(footer?.navItems || []).map(({ link }, i) => {
-              const url = linkHref(link)
-              return url ? (
-                <li key={i}>
-                  <Link href={url}>{link.label}</Link>
-                </li>
-              ) : null
-            })}
-          </ul>
-        </div>
-      </footer>
-    </div>
-  )
+/** hour = time of day, shot = where the camera stands (SHOTS in src/components/world/world.js) */
+const DAY: Partial<Record<LayoutBlock['blockType'], { hour: number; shot: string }>> = {
+  geHotelHero: { hour: 6.2, shot: 'sunrise' },
+  geRoomTypes: { hour: 9, shot: 'balcony' },
+  geSqftShare: { hour: 12, shot: 'sand' },
+  geIncome: { hour: 16, shot: 'kites' },
+  geMembership: { hour: 17.7, shot: 'sunset' },
+  geGallery: { hour: 19, shot: 'blue' },
+  geHighlights: { hour: 20, shot: 'close' },
+  geLocation: { hour: 20.8, shot: 'coast' },
+  geCtaBand: { hour: 22, shot: 'lanterns' },
 }
+
+/** The night at the end of a page: words, buttons and a lantern to send up. */
+export const Night: React.FC<{ block: Block<'geCtaBand'> }> = ({ block }) => (
+  <div className="bd-wrap bd-night-t">
+    <h2>
+      <HeadingText goldClass={HL} text={block.heading} />
+    </h2>
+    <Paragraphs text={block.text} />
+    <div className="bd-row">
+      {(block.links || []).map((l, j) => (
+        <Go item={l} key={l.id || j} />
+      ))}
+    </div>
+    <Lantern />
+  </div>
+)
+
+const inWorld = (block: LayoutBlock) => {
+  switch (block.blockType) {
+    case 'geHotelHero':
+      return <Morning block={block} />
+    case 'geRoomTypes':
+      return <Rooms block={block} />
+    case 'geSqftShare':
+      return <Share block={block} />
+    case 'geIncome':
+      return <Year block={block} />
+    case 'geMembership':
+      return <Club block={block} />
+    case 'geGallery':
+      return <Evening block={block} />
+    case 'geHighlights':
+      return <Hotel block={block} />
+    case 'geLocation':
+      return <Place block={block} />
+    case 'geCtaBand':
+      return <Night block={block} />
+    default:
+      return null
+  }
+}
+
+const onSheet = (block: LayoutBlock) => {
+  switch (block.blockType) {
+    case 'geHero':
+      return <PageHero block={block} />
+    case 'geImageText':
+      return <ImageText block={block} />
+    case 'geStats':
+      return <Numbers block={block} />
+    case 'geSteps':
+      return <Steps block={block} />
+    case 'geCards':
+      return <Statements block={block} />
+    case 'geTeam':
+      return <Team block={block} />
+    case 'geFeaturePanel':
+      return <Privileges block={block} />
+    case 'geAccordion':
+      return <Questions block={block} />
+    case 'geContactCards':
+      return <Lines block={block} />
+    case 'geContactForm':
+      return <ContactForm block={block} />
+    case 'geVisitForm':
+      return <VisitForm block={block} />
+    case 'geText':
+      return <LongText block={block} />
+    case 'geProjects':
+      return <Projects block={block} />
+    case 'geEvents':
+      return <EventsList block={block} />
+    case 'geNews':
+      return <News block={block} />
+    case 'geGallery':
+      return (block.images || []).length > 8 ? <Tunnel block={block} /> : null
+    default:
+      return null
+  }
+}
+
+export const DayPage: React.FC<{ blocks: LayoutBlock[] }> = ({ blocks }) => (
+  <>
+    <Faq items={blocks.flatMap((b) => (b.blockType === 'geAccordion' && !b.numbered ? b.items || [] : []))} />
+    {blocks.map((block, i) => {
+      const key = block.id || i
+      const sheet = onSheet(block)
+      if (sheet) return <React.Fragment key={key}>{sheet}</React.Fragment>
+      const at = DAY[block.blockType]
+      const inside = inWorld(block)
+      if (at && inside)
+        return (
+          <React.Fragment key={key}>
+            <Shot flight={i > 0} hour={at.hour} name={block.blockType} shot={at.shot}>
+              {inside}
+            </Shot>
+            {block.blockType === 'geRoomTypes' && block.layout === 'browse' && <KeyBoard />}
+            {block.blockType === 'geMembership' && block.layout !== 'cards' && <Levels />}
+          </React.Fragment>
+        )
+      // Any other section keeps its normal look
+      return (
+        <div className="bd-plain" key={key}>
+          <RenderBlocks blocks={[block]} />
+        </div>
+      )
+    })}
+  </>
+)

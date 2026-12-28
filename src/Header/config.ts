@@ -122,6 +122,24 @@ export const Header: GlobalConfig = {
                 link({
                   appearances: false,
                 }),
+                {
+                  // Bay Icon: opens under this menu item
+                  name: 'subLinks',
+                  type: 'array',
+                  label: 'Links under this item (optional)',
+                  maxRows: 6,
+                  admin: { initCollapsed: true },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        { name: 'label', type: 'text', label: 'Text', required: true, localized: true, admin: { width: '35%' } },
+                        { name: 'url', type: 'text', label: 'Link', required: true, admin: { width: '35%', placeholder: '/projects/sugandha' } },
+                        { name: 'note', type: 'text', label: 'Small text', localized: true, admin: { width: '30%' } },
+                      ],
+                    },
+                  ],
+                },
               ],
               maxRows: 8,
               // Goldeneye: starting menu from the design (edit freely in the admin).

@@ -1,63 +1,43 @@
 import type { Metadata } from 'next/types'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
-import { PageRange } from '@/components/PageRange'
-import { Pagination } from '@/components/Pagination'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import React from 'react'
-import PageClient from './page.client'
+
+import { StoryGrid } from '@/components/homeDay/Sections'
+import { Sheet, Shot } from '@/components/homeDay/parts'
+import { getStories } from '@/lib/hotel/content'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
+/** Bay Icon: the journal, all stories (Admin → Posts). */
 export default async function Page() {
-  const payload = await getPayload({ config: configPromise })
-
-  const posts = await payload.find({
-    collection: 'posts',
-    depth: 1,
-    limit: 12,
-    overrideAccess: false,
-    select: {
-      title: true,
-      slug: true,
-      categories: true,
-      meta: true,
-    },
-  })
-
+  const stories = await getStories(200)
   return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
+    <article>
+      <Shot flight={false} hour={16} name="first" shot="kites">
+        <div className="bd-top bd-wrap">
+          <h1>
+            The Bay Icon
+            <br />
+            <em className="bd-hl">Journal</em>
+          </h1>
+          <div>
+            <p>Stories about the coast, the hotels we build and how owning a part of a hotel works.</p>
+          </div>
         </div>
-      </div>
-
-      <div className="container mb-8">
-        <PageRange
-          collection="posts"
-          currentPage={posts.page}
-          limit={12}
-          totalDocs={posts.totalDocs}
-        />
-      </div>
-
-      <CollectionArchive posts={posts.docs} />
-
-      <div className="container">
-        {posts.totalPages > 1 && posts.page && (
-          <Pagination page={posts.page} totalPages={posts.totalPages} />
-        )}
-      </div>
-    </div>
+      </Shot>
+      <Sheet>
+        <StoryGrid stories={stories} />
+      </Sheet>
+    </article>
   )
 }
 
 export function generateMetadata(): Metadata {
   return {
-    title: `News & updates | The Bay Icon`, // Goldeneye: site name
+    title: 'The Bay Icon Journal: hotel shares, Cox’s Bazar and the coast',
+    description:
+      'Stories about Cox’s Bazar, the Bay Icon hotels at Sugandha and Kolatoli, and how owning a share of a hotel works.',
+    alternates: { canonical: '/posts' },
   }
 }

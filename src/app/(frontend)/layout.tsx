@@ -9,13 +9,15 @@ import React from 'react'
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
+import { SeaScene } from '@/components/world/SeaScene'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
-import './home-day.css' // Bay Icon: home design "One day at the hotel"
+import './home-day.css' // Bay Icon: design "One day at the hotel"
+import './day-pages.css' // Bay Icon: inner pages of the same design
 import { getServerSideURL } from '@/utilities/getURL'
 
 // Bay Icon fonts (hotel design): DM Serif Display headings, Manrope text. Loaded by Next.js.
@@ -67,9 +69,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
 
-          <Header />
-          {children}
-          <Footer />
+          {/* Bay Icon: one design for all pages. The 3D coast stays while the visitor goes from page to page */}
+          <div className="bd">
+            <SeaScene />
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </div>
         </Providers>
       </body>
     </html>

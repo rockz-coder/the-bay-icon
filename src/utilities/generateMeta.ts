@@ -21,18 +21,24 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
 
 export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Post> | null
+  /** Bay Icon: the address of this page, for Google and for sharing */
+  path?: string
 }): Promise<Metadata> => {
   const { doc } = args
+  const path = args.path || (doc?.slug && doc.slug !== 'home' ? `/${doc.slug}` : '/')
 
   const ogImage = getImageURL(doc?.meta?.image)
 
   // Goldeneye: site name instead of the template's name
   const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | The Bay Icon'
+    ? /bay icon/i.test(doc.meta.title)
+      ? doc.meta.title
+      : doc.meta.title + ' | The Bay Icon'
     : 'The Bay Icon'
 
   return {
     description: doc?.meta?.description,
+    alternates: { canonical: path },
     openGraph: mergeOpenGraph({
       description: doc?.meta?.description || '',
       images: ogImage
@@ -43,7 +49,7 @@ export const generateMeta = async (args: {
           ]
         : undefined,
       title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      url: path,
     }),
     title,
   }

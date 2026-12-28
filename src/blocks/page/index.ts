@@ -14,6 +14,7 @@ import {
 } from './fields'
 import { goldeneyeHomeBlocks } from './home'
 import { bayIconHotelBlocks } from './hotel'
+import { sceneOptions } from '../../lib/hotel/scenes'
 
 /*
  * Goldeneye: reusable page blocks (Pages → Content → Add Block).
@@ -29,6 +30,14 @@ export const GeHeroBlock: Block = {
   labels: { singular: 'Page hero', plural: 'Page heroes' },
   fields: [
     plainText('breadcrumb', 'Breadcrumb (current page name)', { placeholder: 'About' }),
+    {
+      // Bay Icon: the 3D coast behind the heading
+      name: 'scene',
+      type: 'select',
+      label: '3D place behind the heading',
+      defaultValue: 'none',
+      options: sceneOptions,
+    },
     headingField('Seventeen years\nearning one word:\n*trust.*', true),
     textField('text', 'Text', undefined, 4),
     {

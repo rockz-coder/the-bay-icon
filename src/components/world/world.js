@@ -1,12 +1,19 @@
 /*
- * Bay Icon: the living world of the home design "One day at the hotel".
- * The hotel, the beach of Cox's Bazar and everything that moves there: moon boats, umbrellas,
- * people, kites, traffic, sky lanterns. Everything is made here in code; no model files.
- * three.js r128 (global THREE) is loaded by SeaScene.tsx before this runs.
+ * Bay Icon: the living world behind the whole website: one coast with our three places,
+ * Sugandha (x = 0), Kolatoli and Sabrang City further south, and everything that moves there:
+ * moon boats, umbrellas, people, kites, traffic, sky lanterns. Everything is made in code; no
+ * model files. three.js r128 (global THREE) is loaded by SeaScene.tsx before this runs.
  *
  * 1 unit = 1 metre. +z = the sea (west), -z = the hotel and the hills (east), y = up.
  */
 /* global THREE */
+import { plate } from './shapes.js'
+import { kolatoli } from './kolatoli.js'
+import { ZONES, sabrang } from './sabrang.js'
+import { sugandha } from './sugandha.js'
+
+const KOLATOLI = 560
+const SABRANG = 1500
 
 /** The colours of the day. sun = [direction 0 east … 180 west, height] in degrees. */
 const DAY = [
@@ -21,30 +28,62 @@ const DAY = [
   { h: 22.2, top: '#070a2c', mid: '#141a48', low: '#2f3470', sea: '#0b1036', glow: '#aebcff', sun: [181, -30], light: 0.26, sky: 0.42, night: 1 },
 ]
 
-/** Where the camera stands. yaw 0 = looks at the hotel, 180 = looks at the sea. */
-const SHOTS = [
-  { p: [-24, 5, 126], yaw: 5, pitch: 7.5, fov: 34, tall: { p: [-2, 6, 190], yaw: 0.5, pitch: 1.5, fov: 40 } }, // sunrise
-  { p: [-9, 40, -27], yaw: 180, pitch: -11, fov: 46 }, // the balcony
-  { p: [4, 66, 33], yaw: 203, pitch: -90, fov: 44 }, // the beach from above
-  { p: [-62, 3.6, 32], yaw: 270, pitch: 12, fov: 46, tall: { yaw: 274, fov: 58 } }, // kites over the beach
-  { p: [3, 2.7, 25], yaw: 180, pitch: 5, fov: 40 }, // sunset
-  { p: [-32, 3.4, 3.2], yaw: 343, pitch: 17, fov: 50, tall: { p: [-50, 4, 38], yaw: 329, pitch: 25, fov: 58 } }, // blue hour
-  { p: [34, 7, 26], yaw: 373, pitch: 17, fov: 46, tall: { p: [48, 6, 50], yaw: 386, pitch: 21, fov: 58 } }, // the hotel, close
-  { p: [-190, 92, 96], yaw: 307, pitch: -17, fov: 42, tall: { yaw: 304, fov: 50 } }, // the coast at night
-  { p: [-26, 6, 150], yaw: 365, pitch: 9, fov: 36, tall: { p: [-2, 6, 196], yaw: 360, pitch: 11, fov: 44 } }, // lanterns
-]
+/** Where the camera stands. yaw 0 = looks at the hotel (east), 180 = looks at the sea. */
+const K = KOLATOLI
+const B = SABRANG
+const SHOTS = {
+  /* the home page: one day */
+  sunrise: { p: [-24, 5, 126], yaw: 5, pitch: 7.5, fov: 34, tall: { p: [-2, 6, 190], yaw: 0.5, pitch: 1.5, fov: 40 } },
+  coast3: { p: [-150, 64, 150], yaw: -44, pitch: -7, fov: 44, tall: { yaw: -36, fov: 54 } },
+  balcony: { p: [-9, 40, -25], yaw: 180, pitch: -11, fov: 46 },
+  sand: { p: [4, 66, 33], yaw: 203, pitch: -90, fov: 44 },
+  kites: { p: [-62, 3.6, 32], yaw: 270, pitch: 12, fov: 46, tall: { yaw: 274, fov: 58 } },
+  sunset: { p: [3, 2.7, 25], yaw: 180, pitch: 5, fov: 40 },
+  blue: { p: [-32, 3.4, 3.2], yaw: 343, pitch: 17, fov: 50, tall: { p: [-50, 4, 38], yaw: 329, pitch: 25, fov: 58 } },
+  close: { p: [34, 7, 26], yaw: 373, pitch: 17, fov: 46, tall: { p: [48, 6, 50], yaw: 386, pitch: 21, fov: 58 } },
+  coast: { p: [-190, 92, 96], yaw: 307, pitch: -17, fov: 42, tall: { yaw: 304, fov: 50 } },
+  lanterns: { p: [-26, 6, 150], yaw: 365, pitch: 9, fov: 36, tall: { p: [-2, 6, 196], yaw: 360, pitch: 11, fov: 44 } },
+  /* Sugandha */
+  's-front': { p: [-50, 10, 88], yaw: 2, pitch: 9.5, fov: 46, tall: { p: [6, 8, 112], yaw: 1, pitch: 6, fov: 50 } },
+  's-build': { p: [84, 30, 68], yaw: 46, pitch: -3, fov: 44, tall: { p: [70, 34, 100], yaw: 34, pitch: -6, fov: 56 } },
+  's-fall': { p: [14, 21, 3], yaw: 22, pitch: -5, fov: 48, tall: { p: [8, 22, 14], yaw: 12, pitch: -7, fov: 58 } },
+  's-air': { p: [58, 62, 34], yaw: 48, pitch: -29, fov: 48, tall: { p: [62, 74, 52], yaw: 44, pitch: -30, fov: 56 } },
+  's-door': { p: [22, 3.6, 7], yaw: 47, pitch: 16, fov: 58, tall: { p: [0, 4.4, 16], yaw: 2, pitch: 13, fov: 62 } },
+  's-night': { p: [-44, 5, 134], yaw: -9, pitch: 8, fov: 38, tall: { p: [0, 6, 200], yaw: 0, pitch: 6, fov: 42 } },
+  /* Kolatoli */
+  'k-front': { p: [K - 74, 8, 122], yaw: -9, pitch: 8.5, fov: 46, tall: { p: [K - 8, 9, 172], yaw: -2, pitch: 5, fov: 48 } },
+  'k-build': { p: [K + 92, 40, 96], yaw: 46, pitch: -7, fov: 44, tall: { p: [K + 84, 52, 132], yaw: 34, pitch: -10, fov: 54 } },
+  'k-pool': { p: [K + 58, 19, 8], yaw: 62, pitch: -9, fov: 50, tall: { p: [K + 62, 24, 22], yaw: 50, pitch: -11, fov: 58 } },
+  'k-dome': { p: [K - 34, 24, -104], yaw: 212, pitch: -10, fov: 48, tall: { p: [K - 26, 28, -122], yaw: 198, pitch: -9, fov: 56 } },
+  'k-roof': { p: [K - 74, 71, -44], yaw: 274, pitch: -17, fov: 48, tall: { p: [K - 74, 84, -92], yaw: 238, pitch: -20, fov: 58 } },
+  'k-lawn': { p: [K - 62, 4.4, 30], yaw: -5, pitch: 13, fov: 56, tall: { p: [K - 46, 5, 34], yaw: -28, pitch: 13, fov: 62 } },
+  'k-night': { p: [K + 20, 5, 184], yaw: 15, pitch: 7, fov: 34, tall: { p: [K, 6, 210], yaw: 0, pitch: 6, fov: 44 } },
+  /* Sabrang */
+  'b-air': { p: [B - 210, 178, 236], yaw: -31, pitch: -23, fov: 42, wide: 1, tall: { p: [B - 40, 250, 330], yaw: -4, pitch: -24, fov: 52 } },
+  'b-map': { p: [B, 330, 168], yaw: 0, pitch: -48, fov: 44, wide: 1, tall: { p: [B, 420, 190], yaw: 0, pitch: -50, fov: 56 } },
+  'b-wheel': { p: [B + 72, 12, 22], yaw: -27, pitch: 13, fov: 50, wide: 1, tall: { p: [B + 90, 12, 46], yaw: -25, pitch: 13, fov: 60 } },
+  'b-gate': { p: [B - 26, 5, 26], yaw: -24, pitch: 11, fov: 56, wide: 1, tall: { p: [B, 7, 62], yaw: 0, pitch: 8, fov: 58 } },
+  'b-night': { p: [B - 60, 42, 200], yaw: 4, pitch: 0, fov: 44, wide: 1, tall: { p: [B - 30, 60, 260], yaw: -5, pitch: -6, fov: 52 } },
+}
 /** The balcony turns to what the room looks at */
 const BALCONY = {
-  sea: { p: [-9, 40, -27], yaw: 180, pitch: -11 },
-  'partial-sea': { p: [27, 37, -36], yaw: 236, pitch: -10 },
+  sea: { p: [-9, 40, -25], yaw: 180, pitch: -11 },
+  'partial-sea': { p: [46, 37, -34], yaw: 226, pitch: -10 },
   hill: { p: [-9, 40, -66], yaw: 0, pitch: 1 },
-  city: { p: [-26, 36, -48], yaw: 72, pitch: -4 },
+  city: { p: [-46, 36, -48], yaw: 72, pitch: -4 },
 }
 
 const GROUND = 1.7
 /** Height of the beach; the same line is in the shader below */
 const wobble = (x) => 3 * Math.sin(x * 0.021) + 1.5 * Math.sin(x * 0.057)
 const beachY = (x, z) => GROUND - Math.max(0, z + wobble(x) - 8) * 0.0514
+
+const ease = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+/** At Kolatoli Marine Drive runs behind the hotel, so its garden touches the beach */
+const bend = (x) => -86 * ease(KOLATOLI - 190, KOLATOLI - 85, x) * (1 - ease(KOLATOLI + 85, KOLATOLI + 190, x))
 
 const NOISE = /* glsl */ `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -54,7 +93,7 @@ float fbm(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.0
 float beachY(vec2 p){ return ${GROUND.toFixed(2)} - max(0., p.y + 3.*sin(p.x*.021) + 1.5*sin(p.x*.057) - 8.)*.0514; }
 `
 const SKY = /* glsl */ `
-uniform vec3 uTop, uMid, uLow, uGlow, uSun, uMoon; uniform float uTime, uNight, uFog, uClip, uSunK;
+uniform vec3 uTop, uMid, uLow, uGlow, uSun, uMoon; uniform float uTime, uNight, uFog, uClip, uSunK, uGrow; uniform vec4 uSpot;
 vec3 skyBase(vec3 d){
   float y = max(d.y, 0.);
   vec2 a = normalize(d.xz + 1e-5), b = normalize(uSun.xz + 1e-5);
@@ -70,6 +109,12 @@ vec3 far(vec3 c, vec3 w, vec3 eye){
   float f = 1. - exp(-pow(l*uFog, 1.5));
   return mix(c, skyBase(normalize(vec3(v.x, max(v.y, 0.)*.6, v.z))), f);
 }
+`
+
+/** One zone in the light, the rest of the town dark */
+const SPOT = /* glsl */ `
+if(uSpot.w > .004){ float inn = smoothstep(uSpot.z, uSpot.z*.86, length(vW.xz - uSpot.xy)); float g0 = dot(gl_FragColor.rgb, vec3(.3,.59,.11));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(g0)*vec3(.34,.38,.56), gl_FragColor.rgb*1.05, inn), uSpot.w); }
 `
 
 export const World = (canvas, { small = false, calm = false } = {}) => {
@@ -97,6 +142,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene()
+  let stage = scene // new things are added here: the world, or one of the places
   const camera = new T.PerspectiveCamera(40, 1, 0.5, 2600)
   camera.rotation.order = 'YXZ'
   camera.layers.enable(1)
@@ -108,6 +154,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     uMoon: { value: new T.Vector3(-0.17, 0.37, -1) },
     uTime: { value: 0 }, uNight: { value: 0 }, uFog: { value: 0.0011 }, uClip: { value: 0 },
     uOpen: { value: 1 }, uShut: { value: 0 },
+    uGrow: { value: 1e4 }, uRise: { value: 1 }, uSpot: { value: new T.Vector4(0, 0, 1, 0) },
   }
 
   /* ---------- light ---------- */
@@ -201,7 +248,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     const phase = new Float32Array(n).map(() => rnd(100))
     g.setAttribute('aPhase', new T.InstancedBufferAttribute(phase, 1))
     if (colors) for (let i = 0; i < n; i++) mesh.setColorAt(i, lin(colors(i)))
-    scene.add(mesh)
+    stage.add(mesh)
     return mesh
   }
   const put = (mesh, i, x, y, z, turn = 0, s = 1, tiltX = 0, tiltZ = 0) => {
@@ -216,7 +263,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     const mesh = new T.Mesh(g, m)
     mesh.castShadow = mesh.receiveShadow = shadow
     if (mirror) mesh.layers.set(1)
-    scene.add(mesh)
+    stage.add(mesh)
     return mesh
   }
   const shader = (o, uniforms = {}) =>
@@ -268,40 +315,56 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
 
   /* ---------- hills, town, ground ---------- */
   {
-    const g = new T.PlaneGeometry(2600, 520, 130, 26)
+    const MID = 800
+    const g = new T.PlaneGeometry(4600, 520, 230, 26)
     g.rotateX(-Math.PI / 2)
     const p = g.attributes.position
     const c = new Float32Array(p.count * 3)
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i)
+      const x = p.getX(i) + MID
       const z = p.getZ(i)
       const t = clamp((250 - z) / 330)
+      const town = ease(SABRANG - 420, SABRANG - 250, x) * (1 - ease(SABRANG + 250, SABRANG + 420, x)) * (1 - ease(10, 130, -z))
       const h =
         (46 + 30 * Math.sin(x * 0.0061 + 1) + 22 * Math.sin(x * 0.0147) + 11 * Math.sin(x * 0.041 + z * 0.02) + rnd(9)) *
-        t * t * (3 - 2 * t)
-      p.setY(i, h)
+        t * t * (3 - 2 * t) * (1 - town)
+      p.setY(i, h - town * 3)
       const k = lin(pick(['#3f7d4c', '#4b8a52', '#5b9458', '#37704a']))
       c.set([k.r, k.g, k.b], i * 3)
     }
     g.setAttribute('color', new T.BufferAttribute(c, 3))
     g.computeVertexNormals()
     const hills = one(g, plain, { shadow: false })
-    hills.position.set(0, 1, -470)
+    hills.position.set(MID, 1, -470)
   }
   {
     const k = kit()
-    k.box('#8fae72', 2600, 1, 480, 0, GROUND - 0.56, -234)
-    k.box('#d9cdb4', 2600, 0.24, 3.2, 0, GROUND, 4.4) // pavement on the beach side
-    k.box('#d9cdb4', 2600, 0.24, 3, 0, GROUND, -10.7)
-    k.box('#5b5f72', 2600, 0.12, 12.4, 0, GROUND, -3.3)
-    for (let x = -600; x < 600; x += 8) k.box('#f5efdd', 3.4, 0.02, 0.22, x, GROUND + 0.075, -3.3)
-    k.box('#f3eee0', 2600, 0.02, 0.18, 0, GROUND + 0.075, 2.3)
-    k.box('#f3eee0', 2600, 0.02, 0.18, 0, GROUND + 0.075, -8.9)
+    k.box('#8fae72', 3700, 1, 480, 780, GROUND - 0.56, -234)
+    // the road and its pavements follow the bend
+    const strip = (color, z, w, y, dash) => {
+      const pos = []
+      const S = dash || 10
+      for (let x = -980; x < 2500; x += dash ? 8 : S) {
+        const [x2, a, b] = [x + (dash ? 3.4 : S), bend(x), bend(x + (dash ? 3.4 : S))]
+        const [n, m] = [z - w / 2, z + w / 2]
+        pos.push(x, y, a + n, x, y, a + m, x2, y, b + m, x, y, a + n, x2, y, b + m, x2, y, b + n)
+      }
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+      g.computeVertexNormals()
+      k.add(g, color)
+    }
+    strip('#d9cdb4', 4.4, 3.2, GROUND + 0.12) // pavement on the beach side
+    strip('#d9cdb4', -10.7, 3, GROUND + 0.12)
+    strip('#5b5f72', -3.3, 12.4, GROUND + 0.06)
+    strip('#f5efdd', -3.3, 0.22, GROUND + 0.085, 8)
+    strip('#f3eee0', 2.3, 0.18, GROUND + 0.085)
+    strip('#f3eee0', -8.9, 0.18, GROUND + 0.085)
     one(k.done())
     // the town behind the hotel
     const t = kit()
     for (let i = 0; i < 150; i++) {
-      const x = rnd(-560, 560)
+      const x = rnd(-560, 340)
       const z = rnd(-240, -92)
       if (Math.abs(x) < 34 && z > -120) continue
       const h = rnd(6, 24)
@@ -330,7 +393,8 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
 
   /* ---------- the beach ---------- */
   const beach = (() => {
-    const g = new T.PlaneGeometry(1800, 130, 180, 40)
+    const g = new T.PlaneGeometry(3500, 130, 350, 40)
+    g.translate(780, 0, 0)
     g.rotateX(-Math.PI / 2)
     const p = g.attributes.position
     for (let i = 0; i < p.count; i++) {
@@ -368,7 +432,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     uUse: { value: 1 },
   }
   const sea = new T.Mesh(
-    new T.PlaneGeometry(4200, 1900),
+    new T.PlaneGeometry(6000, 1900),
     shader(
       {
         transparent: true,
@@ -431,139 +495,54 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     ),
   )
   sea.rotation.x = -Math.PI / 2
-  sea.position.z = 950 + 22
+  sea.position.set(780, 0, 950 + 22)
   sea.renderOrder = 2
   scene.add(sea)
 
-  /* ---------- the hotel ---------- */
-  const STONE = '#d8bfa9'
-  const FRAME = '#b8978a'
-  const HOTEL = { z: -46 }
-  const front = (w, d, bulge, round) => (x) => {
-    const u = (2 * x) / w
-    let z = d / 2 + bulge * (1 - u * u)
-    if (round && x > w / 2 - round) {
-      const k = (x - (w / 2 - round)) / round
-      z -= round * (1 - Math.sqrt(Math.max(0, 1 - k * k)))
-    }
-    return z
+  /* ---------- helpers for the places ---------- */
+  /** White, wood and glass of the houses: warm light under the balconies at night, and a gold
+      line where the hotel is still growing (uGrow = height that is ready) */
+  const GROWS = 'if(vW.y > uGrow) discard;'
+  const GOLD = 'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.,.80,.34), smoothstep(1.1, 0., uGrow - vW.y)*step(uGrow, 900.));'
+  const house = matte({ side: T.DoubleSide }, {
+    vary: 'varying vec3 vNw;',
+    move: 'vNw = normalize(mat3(modelMatrix)*objectNormal);',
+    paint: GROWS,
+    shine: `float under = smoothstep(-.35, -.8, vNw.y);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.,.77,.45), under*smoothstep(.3, .95, uNight)*.62);
+      gl_FragColor.rgb += vec3(.30,.18,.07)*(1.-abs(vNw.y))*smoothstep(.45, 1., uNight)*.55; ${GOLD}`,
+  })
+  const pane = {
+    vertexShader: 'varying vec3 vW; varying vec2 vU; void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
   }
-  const outline = (w, d, f, n = 22) => {
-    const s = new T.Shape()
-    s.moveTo(-w / 2, d / 2)
-    // extrude goes to +y after the turn, so z becomes -y here
-    s.moveTo(-w / 2, -(-d / 2))
-    const line = []
-    for (let i = 0; i <= n; i++) {
-      const x = -w / 2 + (w * i) / n
-      line.push([x, f(x)])
-    }
-    line.forEach(([x, z]) => s.lineTo(x, -z))
-    s.lineTo(w / 2, d / 2)
-    s.closePath()
-    return { s, line }
+  /** Still water with a form: pools and lakes */
+  const water = ({ x, y, z, line }) => {
+    const m = one(plate(line, 0.05), shader({
+      ...pane,
+      fragmentShader: `varying vec3 vW; ${NOISE}${SKY} void main(){ ${GROWS} float n=noise(vW.xz*1.5+uTime*.6)*noise(vW.xz*2.2-uTime*.5);
+        vec3 c=mix(vec3(.08,.58,.72),vec3(.66,.95,.99),smoothstep(.28,.62,n)); c=mix(c,skyBase(normalize(vec3(.1,.6,-.8))),.22);
+        c=mix(c,vec3(.10,.62,.86)+n*.35,uNight*.75); gl_FragColor=vec4(far(c,vW,cameraPosition),1.); }`,
+    }), { shadow: false })
+    m.position.set(x, y, z)
   }
-  const flat = (shape, h) => {
-    const g = new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false })
-    g.rotateX(-Math.PI / 2)
-    return g
+  /** A waterfall over the edge of a deck */
+  const fall = ({ x, z, w, top, low, turn = 0 }) => {
+    const g = new T.PlaneGeometry(w, top - low, 24, 4)
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) p.setZ(i, -Math.pow((p.getX(i) * 2) / w, 2) * 0.9 + (0.5 - p.getY(i) / (top - low)) * 0.35)
+    const m = one(g, shader({
+      ...pane, side: T.DoubleSide, transparent: true,
+      fragmentShader: `varying vec3 vW; varying vec2 vU; ${NOISE}${SKY} void main(){ ${GROWS} float a=noise(vec2(vU.x*46., vU.y*3.+uTime*2.4)); float b=noise(vec2(vU.x*120., vU.y*7.+uTime*4.));
+        float k=a*.6+b*.4; vec3 c=mix(vec3(.55,.80,.88),vec3(1.),smoothstep(.3,.72,k)); c*=mix(1.,.62,uNight); c+=vec3(.36,.24,.08)*uNight*(1.-vU.y)*.8;
+        gl_FragColor=vec4(far(c,vW,cameraPosition), .72+.28*smoothstep(.25,.6,k)); }`,
+    }), { shadow: false })
+    m.position.set(x, (top + low) / 2, z)
+    m.rotation.y = turn
   }
-  const windows = [] // { x, y, z, turn, w, h, face }
-  const slabs = kit()
-  const rails = kit()
-  const wing = (cx, w, d, bulge, round, floors, y0, bays) => {
-    const f = front(w, d, bulge, round)
-    const inner = front(w - 0.6, d - 3.6, bulge * 0.96, round)
-    const plate = outline(w, d, f)
-    const core = outline(w - 0.6, d - 3.6, inner)
-    const H = 3.45
-    slabs.add(flat(core.s, floors * H), STONE, { at: [cx, y0, HOTEL.z] })
-    for (let i = 0; i <= floors; i++) {
-      const y = y0 + i * H
-      slabs.add(flat(plate.s, i === floors ? 0.7 : 0.42), '#f4e9dc', { at: [cx, y - 0.2, HOTEL.z] })
-      if (i === floors) continue
-      // glass railing on the edge
-      for (let j = 0; j < plate.line.length - 1; j++) {
-        const [x1, z1] = plate.line[j]
-        const [x2, z2] = plate.line[j + 1]
-        const l = Math.hypot(x2 - x1, z2 - z1)
-        rails.box('#bfe6e6', l * 1.02, 0.95, 0.06, cx + (x1 + x2) / 2, y + 0.72, HOTEL.z + (z1 + z2) / 2 - 0.12, {
-          turn: [0, -Math.atan2(z2 - z1, x2 - x1), 0],
-        })
-      }
-      for (let b = 0; b < bays; b++) {
-        const x = -w / 2 + 0.5 + ((w - 1) * (b + 0.5)) / bays
-        const s = (inner(x + 0.4) - inner(x - 0.4)) / 0.8
-        windows.push({ x: cx + x, y: y + 1.62, z: HOTEL.z + inner(x) + 0.09, turn: -Math.atan(s), w: ((w - 1) / bays) * 0.86, h: 2.55, face: 1 })
-        // walls between the balconies
-        if (b && b % 2 === 0) {
-          const q = x - (w - 1) / bays / 2
-          slabs.box(STONE, 0.24, H - 0.4, 1.7, cx + q, y + H / 2, HOTEL.z + inner(q) + 0.8)
-        }
-      }
-      for (let b = 0; b < 4; b++)
-        for (const s of [-1, 1])
-          windows.push({ x: cx + s * (w / 2 - 0.24), y: y + 1.62, z: HOTEL.z - d / 2 + 2.6 + b * ((d - 5) / 3.6), turn: (s * Math.PI) / 2, w: 2.5, h: 2.2, face: 0 })
-      for (let b = 0; b < bays; b++)
-        windows.push({ x: cx - w / 2 + 0.5 + ((w - 1) * (b + 0.5)) / bays, y: y + 1.62, z: HOTEL.z - d / 2 - 0.06, turn: Math.PI, w: 2.6, h: 2.2, face: 0 })
-    }
-    return y0 + floors * H
-  }
-  const BASE = GROUND + 9.4
-  const topA = wing(-9.5, 23, 21, 3.2, 0, 14, BASE, 6)
-  const topB = wing(13.2, 20, 18, 2.6, 7.5, 12, BASE, 5)
-  {
-    // the stone frame with the name
-    slabs.box(FRAME, 1.5, topA - BASE + 9, 15, -21.9, (topA + BASE + 9) / 2, HOTEL.z + 5.2)
-    slabs.box(FRAME, 26.6, 7.6, 11, -9.4, topA + 5.2, HOTEL.z + 8.2)
-    slabs.box('#a58377', 26.9, 0.5, 11.4, -9.4, topA + 9.1, HOTEL.z + 8.2)
-    slabs.box(FRAME, 1.5, topA - BASE + 2, 3.2, 2.6, (topA + BASE) / 2 + 1, HOTEL.z + 12.2)
-    slabs.box('#e8dccd', 16, 3, 9, 12, topB + 1.6, HOTEL.z - 2)
-    slabs.box('#e8dccd', 12, 3.4, 8, -9, topA + 3, HOTEL.z - 5)
-    // podium: round floors
-    const disc = (rx, rz, h, y, color) => slabs.add(cyl(1, 1, 1, 56), color, { at: [0, y + h / 2, HOTEL.z + 1], size: [rx, h, rz] })
-    disc(31, 22, 0.5, GROUND, '#e6d9c8')
-    disc(25.5, 17.5, 9, GROUND, STONE)
-    disc(29.5, 21, 0.9, GROUND + 4.1, '#fbf4ea')
-    disc(32.5, 23.4, 1.1, GROUND + 8.6, '#fffaf2')
-    for (let i = 0; i < 56; i++) {
-      const a = (i / 56) * Math.PI * 2
-      const l = 3.4
-      rails.box('#a9dfe0', l, 1, 0.07, Math.sin(a) * 32.2, GROUND + 10.2, HOTEL.z + 1 + Math.cos(a) * 23.1, {
-        turn: [0, Math.atan2(Math.sin(a) * 23.1, Math.cos(a) * 32.2), 0],
-      })
-      if (Math.cos(a) < -0.5) continue
-      for (const y of [1.0, 5.9])
-        windows.push({ x: Math.sin(a) * 25.6, y: GROUND + y + 1.2, z: HOTEL.z + 1 + Math.cos(a) * 17.6, turn: Math.atan2(Math.sin(a) * 17.5, Math.cos(a) * 25.5), w: 2.2, h: 2.6, face: 2 })
-    }
-    // gate and wall
-    const gz = -14.6
-    for (const s of [-1, 1]) {
-      slabs.box('#cdb59f', 2.2, 6.4, 2.2, s * 5.4, GROUND + 3.2, gz)
-      slabs.box('#cdb59f', 5, 4.4, 2.6, s * 11, GROUND + 2.2, gz)
-      slabs.box('#e6d5c2', 5.6, 0.5, 3.2, s * 11, GROUND + 4.5, gz)
-      for (let i = 0; i < 6; i++) {
-        slabs.box('#cdb59f', 1, 3, 1, s * (15.5 + i * 5), GROUND + 1.5, gz)
-        slabs.box('#e2d0bc', 4.6, 1.9, 0.5, s * (18 + i * 5), GROUND + 0.95, gz)
-      }
-    }
-    slabs.box('#cdb59f', 14, 2, 2.6, 0, GROUND + 7, gz)
-    slabs.box('#e6d5c2', 15, 0.5, 3.2, 0, GROUND + 8.2, gz)
-    slabs.box('#efe6d8', 66, 0.1, 16, 0, GROUND + 0.02, -21)
-    // pool terrace beside the hotel
-    slabs.box('#f3e8d8', 22, 0.5, 14, 47, GROUND + 0.2, -28)
-  }
-  one(slabs.done())
-  one(rails.done(), matte({ transparent: true, opacity: 0.5, roughness: 0.2, depthWrite: false }), { shadow: false })
-  const pool = one(new T.BoxGeometry(17, 0.1, 9), shader({
-    vertexShader: 'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader: `varying vec3 vW; ${NOISE}${SKY} void main(){ float n=noise(vW.xz*1.6+uTime*.6)*noise(vW.xz*2.3-uTime*.5);
-      vec3 c=mix(vec3(.16,.72,.82),vec3(.75,.97,1.),smoothstep(.3,.6,n)); c*=mix(1.,.75,uNight); gl_FragColor=vec4(far(c,vW,cameraPosition),1.); }`,
-  }), { shadow: false })
-  pool.position.set(47, GROUND + 0.45, -28)
 
-  // the name: on the stone frame and on the gate
-  const sign = (w, h, x, y, z, size) => {
+  // names in metal letters, lit at night
+  const serif = getComputedStyle(document.body).getPropertyValue('--font-serif-display').trim() || 'Georgia'
+  const sign = (text, { w, h, x, y, z, size, color = '#ffffff', turn = 0 }) => {
     const c = document.createElement('canvas')
     c.width = 1024
     c.height = Math.round((1024 * h) / w)
@@ -571,32 +550,32 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     q.fillStyle = '#fff'
     q.textAlign = 'center'
     q.textBaseline = 'middle'
-    q.font = `800 ${size}px "Manrope", Arial, sans-serif`
-    q.fillText('BAY ICON', 512, c.height / 2 + size * 0.05)
+    q.font = `400 ${size}px ${serif}, Georgia, serif`
+    if ('letterSpacing' in q) q.letterSpacing = '10px'
+    q.fillText(text, 512, c.height / 2 + size * 0.05, 1000)
     const map = new T.CanvasTexture(c)
     map.anisotropy = 8
     const m = new T.Mesh(
       new T.PlaneGeometry(w, h),
       shader(
         {
+          ...pane,
           transparent: true,
-          vertexShader: 'varying vec2 vU; varying vec3 vW; void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-          fragmentShader: `varying vec2 vU; varying vec3 vW; uniform sampler2D map; ${SKY}
-            void main(){ float a=texture2D(map,vU).a; if(a<.02) discard; vec3 c=mix(vec3(1.,.985,.95),vec3(1.,.93,.74)*1.06,uNight); gl_FragColor=vec4(far(c,vW,cameraPosition),a); }`,
+          fragmentShader: `varying vec2 vU; varying vec3 vW; uniform sampler2D map; uniform vec3 uInk; ${SKY}
+            void main(){ ${GROWS} float a=texture2D(map,vU).a; if(a<.02) discard; vec3 c=mix(uInk,vec3(1.,.90,.66)*1.05,smoothstep(.3,.8,uNight)); gl_FragColor=vec4(far(c,vW,cameraPosition),a); }`,
         },
-        { map: { value: map } },
+        { map: { value: map }, uInk: { value: raw(color) } },
       ),
     )
     m.position.set(x, y, z)
+    m.rotation.y = turn
     m.layers.set(1)
     m.renderOrder = 1
-    scene.add(m)
+    stage.add(m)
   }
-  sign(20, 5, -9.4, topA + 5.2, HOTEL.z + 13.78, 178)
-  sign(9, 1.8, 0, GROUND + 7.02, -13.26, 150)
 
-  // windows: one is one light
-  const glass = (() => {
+  /** All windows of one hotel: { x, y, z, turn, w, h, face }. One is one light. */
+  const glassOf = (windows) => {
     const n = windows.length
     const g = new T.PlaneGeometry(1, 1)
     const lit = new T.InstancedBufferAttribute(new Float32Array(n), 1)
@@ -612,19 +591,20 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
           gl_Position=projectionMatrix*viewMatrix*w; }`,
         fragmentShader: `varying float vL, vO, vR; varying vec2 vU; varying vec3 vW, vN; ${SKY}
           void main(){
-            if(uClip>.5 && vW.y<0.) discard;
+            if(uClip>.5 && vW.y<0.) discard; ${GROWS}
             vec3 v=normalize(vW-cameraPosition); vec3 r=reflect(v,normalize(vN)); r.y=abs(r.y);
-            vec3 c=mix(vec3(.10,.16,.27),skyBase(normalize(r)),mix(.55,.3,uNight));
+            vec3 c=mix(vec3(.13,.19,.29),skyBase(normalize(r)),mix(.5,.3,uNight));
             // curtain and frame
             float cur=smoothstep(.0,.02,vU.x-(.16+.2*vR))*smoothstep(.0,.02,(.98-.18*vR)-vU.x);
+            c=mix(c,c*.7+vec3(.30,.25,.19),(1.-cur)*.55*(1.-uNight));
             vec3 warm=mix(vec3(1.,.74,.40),vec3(1.,.88,.62),vR)*(.72+.38*vU.y);
             warm*=mix(.74,1.,cur);
             vec3 gold=mix(vec3(1.,.74,.16),vec3(1.,.85,.50),.8*step(.45,fract(vR*7.3)))*(.80+.30*vU.y+.08*vR)*mix(.86,1.,cur);
-            c=mix(c,warm,vL*mix(.55,1.,uNight));
+            warm*=mix(1.,.62+.34*fract(vR*13.7),uNight); c=mix(c,warm,vL*mix(.55,1.,uNight));
             c=mix(c,gold,vO);
-            float bar=step(.485,vU.x)*step(vU.x,.515)+step(vU.y,.03);
-            c*=1.-.45*clamp(bar,0.,1.);
-            gl_FragColor=vec4(far(c,vW,cameraPosition),1.);
+            float bar=step(.485,vU.x)*step(vU.x,.515)+step(vU.y,.03)+step(.97,vU.x)+step(vU.x,.03);
+            c=mix(c,vec3(.86,.78,.66)*mix(1.,.34,uNight),.62*clamp(bar,0.,1.));
+            gl_FragColor=vec4(c,1.); ${GOLD} gl_FragColor.rgb=far(gl_FragColor.rgb,vW,cameraPosition);
           }`,
       }),
       n,
@@ -632,7 +612,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     windows.forEach((w, i) => put(mesh, i, w.x, w.y, w.z, w.turn, [w.w, w.h, 1]))
     mesh.frustumCulled = false
     mesh.layers.set(1)
-    scene.add(mesh)
+    stage.add(mesh)
     // Order in which "your" lights go on, seen from the sea
     const order = windows.map((w, i) => ({ i, s: rnd() + (w.face === 1 ? 0 : 9) })).sort((a, b) => a.s - b.s)
     const place = new Float32Array(n)
@@ -652,7 +632,31 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
         lit.needsUpdate = own.needsUpdate = true
       },
     }
-  })()
+  }
+
+  /* bushes on the balconies and round garden trees */
+  const green = {}
+  {
+    const b = kit()
+    for (const [x, y, z, r, c] of [[0, 0.1, 0, 0.8, '#4f8f3f'], [0.62, 0.02, 0.1, 0.55, '#6aa84a'], [-0.6, 0, -0.1, 0.6, '#3f7d38']])
+      b.add(new T.IcosahedronGeometry(1, 0), c, { at: [x, y, z], size: [r, r * 0.72, r * 0.8], turn: [x, z * 5, y * 3] })
+    const bush = b.done()
+    const leaf = matte({ flatShading: true }, { paint: GROWS, head: 'attribute float aPhase;', move: 'transformed.x += position.y*sin(uTime*1.7+aPhase)*.05;' })
+    green.bushes = (list) => {
+      const l = small ? list.filter((_, i) => i % 5 < 3) : list
+      const mesh = many(bush.clone(), leaf, l.length, { colors: () => pick(['#ffffff', '#e6f5c8', '#cfe8b8', '#fff3c4']) })
+      l.forEach(([x, y, z, s], i) => put(mesh, i, x, y, z, rnd(6), [s * (small ? 1.5 : 1), s, s]))
+    }
+    const t = kit().add(cyl(0.2, 0.32, 3.4, 6), '#7d6248', { at: [0, 1.7, 0] })
+    for (const [x, y, z, r, c] of [[0, 4.5, 0, 2.1, '#4c8f42'], [1.5, 3.9, 0.4, 1.5, '#5fa24b'], [-1.4, 4, -0.5, 1.6, '#3e7d3a'], [0.2, 4, 1.5, 1.4, '#58994a'], [-0.2, 5.7, -0.4, 1.3, '#6bae52']])
+      t.add(new T.IcosahedronGeometry(1, 1), c, { at: [x, y, z], size: [r, r * 0.72, r] })
+    const tree = t.done()
+    green.trees = (list, shine = '') => {
+      const m = matte({ flatShading: true }, { shine, paint: GROWS, head: 'attribute float aPhase;', move: 'float hi = smoothstep(2.,7.,position.y); transformed.x += hi*sin(uTime*1.1+aPhase)*.14;' })
+      const mesh = many(tree.clone(), m, list.length, { mirror: true, colors: () => pick(['#ffffff', '#e9f3c9', '#d2e6c6', '#f6f0c0']) })
+      list.forEach(([x, y, z, s], i) => put(mesh, i, x, y, z, rnd(6), s))
+    }
+  }
 
   /* ---------- palms and beach trees ---------- */
   {
@@ -689,14 +693,18 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     for (let i = 0; i < 4; i++) k.add(BALL, '#7a5a34', { at: [crown[0] + Math.cos(i * 1.6) * 0.3, 8.2, Math.sin(i * 1.6) * 0.3], size: [0.2, 0.22, 0.2] })
     const spots = []
     for (let i = -17; i <= 17; i++) if (Math.abs(i) > 1) spots.push([i * 13 + rnd(-2, 2), 6.8 + rnd(-0.4, 1.2), rnd(0.85, 1.25)])
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) spots.push([s * (17 + i * 5.4), -17.5 - rnd(3), rnd(0.75, 1)])
-    for (let i = 0; i < 8; i++) spots.push([37 + rnd(22), pick([-19.5, -36.5]) + rnd(1), rnd(0.8, 1.1)])
-    for (let i = 0; i < 34; i++) spots.push([pick([-1, 1]) * rnd(40, 330), rnd(-26, -13), rnd(0.8, 1.2)])
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) spots.push([s * (20 + i * 5.4), -11.9 - rnd(0.6), rnd(0.75, 1)])
+    for (let i = 0; i < 34; i++) spots.push([pick([-1, 1]) * rnd(66, 330), rnd(-26, -13), rnd(0.8, 1.2)])
     const sway = `float hi = smoothstep(1., 9., position.y); float w = sin(uTime*1.15 + aPhase)*.5 + sin(uTime*2.3 + aPhase*1.7)*.2;
       transformed.x += hi*hi*w*.55; transformed.z += hi*w*.22;
       transformed.y += aPart*sin(uTime*2.6 + position.x*1.4 + position.z*1.1 + aPhase)*.13*length(position.xz)*.4;`
-    const palms = many(k.done(), matte({ side: T.DoubleSide }, { head: 'attribute float aPhase, aPart;', move: sway }), spots.length, { mirror: true })
-    spots.forEach(([a, z, s], i) => put(palms, i, a, z > 5 ? beachY(a, z) - 0.1 : GROUND, z, rnd(6), s))
+    const palm = k.done()
+    const palmLook = matte({ side: T.DoubleSide }, { head: 'attribute float aPhase, aPart;', move: sway })
+    green.palms = (list) => {
+      const palms = many(palm.clone(), palmLook, list.length, { mirror: true })
+      list.forEach(([a, z, s], i) => put(palms, i, a, z > 5 ? beachY(a, z) - 0.1 : GROUND, z, rnd(6), s))
+    }
+    green.palms(spots)
 
     // casuarina (jhau) trees: soft and dark green
     const j = kit()
@@ -708,16 +716,16 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     const trees = many(j.done(), matte({ flatShading: true }, { head: 'attribute float aPhase;', move: 'float hi=smoothstep(2.,12.,position.y); transformed.x += hi*(sin(uTime*1.1+aPhase)*.35+sin(uTime*2.7+aPhase*2.)*.1);' }), 170, { mirror: true })
     for (let i = 0; i < 170; i++) {
       const back = i < 105
-      const a = back ? rnd(-420, 420) : pick([-1, 1]) * rnd(120, 520)
-      const z = back ? rnd(-92, -66) : rnd(8, 15)
-      const free = back || Math.abs(a) > 120
+      const a = back ? rnd(-420, 340) : pick([-1, 1]) * rnd(120, i % 2 ? 330 : 520)
+      const z = back ? rnd(-98, -74) : rnd(8, 15)
+      const free = back || (Math.abs(a) > 120 && a < 370)
       put(trees, i, a, back ? GROUND : beachY(a, z) - 0.1, z, rnd(6), free ? rnd(0.8, 1.45) : 0)
     }
   }
 
   /* ---------- umbrellas with their beds ---------- */
   const COLORS = ['#e5383b', '#ffb703', '#1d7fd1', '#0fa3a3', '#f3722c', '#e84a8a', '#7a4fc9', '#38a34a']
-  const umbrellas = (() => {
+  const umbrellasAt = (() => {
     const k = kit()
     const N = 10
     const pos = []
@@ -736,7 +744,6 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     top.computeVertexNormals()
     // part: 1 = coloured cloth, 2 = white cloth, 0 = wood
     k.add(cyl(0.045, 0.045, 3, 6), '#e9dcc4', { at: [0, 1.5, 0] })
-    const g0 = top.toNonIndexed ? top : top
     const split = (s) => {
       const p = []
       stripe.forEach((v, i) => v === s && p.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))
@@ -745,7 +752,6 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
       g.computeVertexNormals()
       return g
     }
-    void g0
     k.add(split(0), '#ffffff', { part: 1 })
     k.add(split(1), '#fffaf0', { part: 2 })
     for (const s of [-1, 1]) {
@@ -755,32 +761,36 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
       k.box('#ffffff', 0.74, 0.1, 0.94, s * 0.95, 0.8, -0.52, { turn: [0.65, 0, 0], part: 1 })
       for (const z of [-0.6, 1.1]) k.box('#8a5d38', 0.8, 0.4, 0.08, s * 0.95, 0.2, z)
     }
-    const spots = []
-    for (let r = 0; r < 3; r++)
-      for (let x = -150; x <= 150; x += 5.6) {
-        if (rnd() < 0.17 || (Math.abs(x - 3) < 11 && r > 0) || (Math.abs(x + 54) < 13 && r > 0)) continue // free places for the camera
-        spots.push([x + rnd(-0.8, 0.8) + r * 2, 17.5 + r * 5.6 + rnd(-0.7, 0.7)])
-      }
-    const mesh = many(
-      k.done(),
-      matte({ side: T.DoubleSide }, {
-        head: 'attribute float aPhase, aPart;',
-        tint: 'vColor = color; vColor = mix(vColor, vColor*instanceColor, step(.5,aPart)*step(aPart,1.5));',
-        move: `float cl = step(2., position.y)*step(.5, aPart);
-          float op = clamp(uOpen*1.6 - fract(aPhase)*.6, 0., 1.);
-          float k0 = mix(.12, 1., op);
-          transformed.xz *= mix(1., k0, cl); transformed.y -= cl*(1.-op)*(2.95-position.y)*.0;
-          transformed.y -= cl*(1.-op)*length(position.xz)*.55;
-          transformed.y += cl*op*sin(uTime*3.+aPhase+position.x*2.)*.03*length(position.xz);`,
-      }),
-      spots.length,
-      { colors: () => pick(COLORS) },
-    )
-    spots.forEach(([x, z], i) => put(mesh, i, x, beachY(x, z), z, rnd(-0.25, 0.25)))
-    return { mesh, spots }
+    const cloth = k.done()
+    const look = matte({ side: T.DoubleSide }, {
+      head: 'attribute float aPhase, aPart;',
+      tint: 'vColor = color; vColor = mix(vColor, vColor*instanceColor, step(.5,aPart)*step(aPart,1.5));',
+      move: `float cl = step(2., position.y)*step(.5, aPart);
+        float op = clamp(uOpen*1.6 - fract(aPhase)*.6, 0., 1.);
+        float k0 = mix(.12, 1., op);
+        transformed.xz *= mix(1., k0, cl);
+        transformed.y -= cl*(1.-op)*length(position.xz)*.55;
+        transformed.y += cl*op*sin(uTime*3.+aPhase+position.x*2.)*.03*length(position.xz);`,
+    })
+    /** free = [from, to, first row that stays free] places without umbrellas (camera, pier) */
+    return (X, free, rows = 3) => {
+      const spots = []
+      for (let r = 0; r < rows; r++)
+        for (let x = -150; x <= 150; x += 5.6) {
+          if (rnd() < 0.17 || free.some(([a, b, row]) => x > a && x < b && r >= row)) continue
+          spots.push([X + x + rnd(-0.8, 0.8) + r * 2, 17.5 + r * 5.6 + rnd(-0.7, 0.7)])
+        }
+      const mesh = many(cloth.clone(), look, spots.length, { colors: () => pick(COLORS) })
+      spots.forEach(([x, z], i) => put(mesh, i, x, beachY(x, z), z, rnd(-0.25, 0.25)))
+      return mesh
+    }
   })()
+  const umbrellas = [umbrellasAt(0, [[-8, 14, 1], [-67, -41, 1]])]
 
   /* ---------- people ---------- */
+  /** Where the visitor is: the crowd, the boats and the traffic are always around */
+  let cx = 0
+  const stand = (list) => people.stand(list)
   const people = (() => {
     const build = (woman) => {
       const k = kit()
@@ -832,7 +842,19 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
       s.walk.needsUpdate = true
     })
     const crowd = (h) => (h < 9 ? mix(0.3, 0.7, step(6.2, 9, h)) : h < 16.8 ? mix(0.7, 1, step(9, 11.5, h)) : h < 18.2 ? 0.95 : mix(0.95, 0.3, step(18.2, 20.5, h)))
-    return (t, hour) => {
+    const M0 = M()
+    const bodies = [build(false), build(true)]
+    /** Guests who stay where they are: on decks, lawns and roofs */
+    const still = (spots) => {
+      bodies.forEach((body, w) => {
+        const l = spots.filter((_, i) => i % 2 === w)
+        const g = body.clone()
+        g.setAttribute('aWalk', new T.InstancedBufferAttribute(new Float32Array(l.length), 1))
+        const mesh = many(g, M0, l.length, { colors: () => pick(['#fff6e2', '#e5383b', '#118ab2', '#c9a24f', '#6a4c93', '#ffffff', '#06a77d', '#f28482']) })
+        l.forEach(([x, y, z], i) => put(mesh, i, x, y, z, rnd(6.3), rnd(0.96, 1.08)))
+      })
+    }
+    const move = (t, hour) => {
       const many2 = crowd(hour)
       for (const p of list) {
         let { x } = p
@@ -843,20 +865,22 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
         const span = 210
         const go = (((x + p.v * t + 105) % span) + span) % span
         if (p.job === 'shore') {
-          x = go - 105
+          x = cx + go - 105
           z = 33 + p.z * 6 - wobble(x)
           turn = p.v > 0 ? Math.PI / 2 : -Math.PI / 2
         } else if (p.job === 'road') {
-          x = go - 105
-          z = 4.4 + (p.z - 0.5) * 2
+          x = cx + go - 105
+          z = 4.4 + (p.z - 0.5) * 2 + bend(x)
           turn = p.v > 0 ? Math.PI / 2 : -Math.PI / 2
         } else if (p.job === 'swim') {
+          x += cx
           z = 46 + p.z * 13 - wobble(x)
           x += Math.sin(t * 0.1 + p.ph) * 3
           y = Math.sin(t * 1.3 + p.ph) * 0.16 - 0.42 + p.z * -0.35
           turn = p.ph
           if (hour > 18.4 || hour < 7) s = 0
         } else if (p.job === 'look') {
+          x += cx
           z = 31 + p.z * 9 - wobble(x)
           turn = Math.sin(p.ph) * 0.7
         } else {
@@ -864,7 +888,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
           const c = p.ph > 50 ? [-26, 34] : [27, 33]
           const a = t * 0.5 * p.v + p.ph
           const r = 2.4 + p.z * 4.5 + Math.sin(t * 0.7 + p.ph) * 1.6
-          x = c[0] + Math.cos(a) * r * 1.4
+          x = cx + c[0] + Math.cos(a) * r * 1.4
           z = c[1] + Math.sin(a) * r * 0.7
           turn = -a + (p.v > 0 ? 0 : Math.PI)
           if (hour > 18.6 || hour < 7.5) s = 0
@@ -874,6 +898,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
       }
       sets.forEach((q) => (q.mesh.instanceMatrix.needsUpdate = true))
     }
+    return { move, stand: still }
   })()
   const balls = many(kit().add(BALL, '#ffffff', { size: [0.24, 0.24, 0.24] }).add(BALL, '#e5383b', { size: [0.245, 0.09, 0.245] }).done(), plain, 2)
 
@@ -928,9 +953,9 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     return (t) => {
       spots.forEach(([x, z, r, s], i) => {
         const land = z < 40
-        const go = land ? 0 : Math.sin(t * 0.03 + i * 2) * 14
+        const go = cx + (land ? 0 : Math.sin(t * 0.03 + i * 2) * 14)
         put(
-          mesh, i, x + go, land ? beachY(x, z) + 0.05 : Math.sin(t * 0.9 + i) * 0.22 - 0.32, z, r + (land ? 0 : Math.sin(t * 0.2 + i) * 0.08), s,
+          mesh, i, x + go, land ? beachY(x + cx, z) + 0.05 : Math.sin(t * 0.9 + i) * 0.22 - 0.32, z, r + (land ? 0 : Math.sin(t * 0.2 + i) * 0.08), s,
           land ? 0.12 : Math.sin(t * 0.8 + i * 2) * 0.06, land ? 0 : Math.sin(t * 0.95 + i) * 0.07,
         )
       })
@@ -957,8 +982,8 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
         const c = i % 3
         const r = 14 + (i % 7) * 5
         const a = t * (0.12 + (i % 5) * 0.012) * (i % 2 ? 1 : -1) + i * 1.7
-        const [cx, cz, cy] = [[-24, 84, 13], [30, 60, 19], [-6, 40, 11]][c]
-        put(mesh, i, cx + Math.cos(a) * r, cy + (i % 6) * 1.4 + Math.sin(t * 0.5 + i) * 1.5, cz + Math.sin(a) * r * 0.6, -a + (i % 2 ? 0 : Math.PI), on ? 1.15 : 0, 0, i % 2 ? 0.3 : -0.3)
+        const [gx, cz, cy] = [[-24, 84, 13], [30, 60, 19], [-6, 40, 11]][c]
+        put(mesh, i, gx + cx + Math.cos(a) * r, cy + (i % 6) * 1.4 + Math.sin(t * 0.5 + i) * 1.5, cz + Math.sin(a) * r * 0.6, -a + (i % 2 ? 0 : Math.PI), on ? 1.15 : 0, 0, i % 2 ? 0.3 : -0.3)
       }
       mesh.instanceMatrix.needsUpdate = true
     }
@@ -991,7 +1016,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     return (t, on) => {
       lines.visible = on > 0.5
       for (let i = 0; i < n; i++) {
-        const x0 = -18 + i * 10
+        const x0 = cx - 18 + i * 10
         const z0 = 25 + (i % 4) * 3
         const x = x0 + 9 + Math.sin(t * 0.5 + i * 2) * 3.4
         const y = 14 + (i % 5) * 5.4 + Math.sin(t * 0.8 + i) * 1.7
@@ -1034,10 +1059,12 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
       const lights = []
       for (const k of kinds) {
         k.at.forEach(([x0, dir, sp], i) => {
-          const x = ((((x0 + dir * k.v * sp * t) % 520) + 780) % 520) - 260
-          const z = dir > 0 ? -0.6 : -6 // the traffic keeps left
-          const far = Math.min(1, (260 - Math.abs(x)) / 14)
-          put(k.mesh, i, x, GROUND + 0.06 + Math.abs(Math.sin(t * 9 + i)) * 0.015, z, dir > 0 ? 0 : Math.PI, far)
+          const run = ((((x0 + dir * k.v * sp * t) % 520) + 780) % 520) - 260
+          const x = cx + run
+          const z = (dir > 0 ? -0.6 : -6) + bend(x) // the traffic keeps left
+          const far = Math.min(1, (260 - Math.abs(run)) / 14)
+          const way = Math.atan2(bend(x) - bend(x + 2), 2)
+          put(k.mesh, i, x, GROUND + 0.06 + Math.abs(Math.sin(t * 9 + i)) * 0.015, z, (dir > 0 ? 0 : Math.PI) + way, far)
           lights.push([x + dir * 2.3, GROUND + 0.85, z], [x - dir * 2.3, GROUND + 0.9, z])
         })
         k.mesh.instanceMatrix.needsUpdate = true
@@ -1050,11 +1077,11 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
   {
     const k = kit()
     k.add(cyl(0.07, 0.11, 7, 6), '#6d7387', { at: [0, 3.5, 0] }).box('#6d7387', 0.1, 0.1, 2, 0, 7, -0.9).box('#fff3d0', 0.3, 0.12, 0.7, 0, 6.95, -1.8)
-    const xs = Array.from({ length: 41 }, (_, i) => -500 + i * 25)
+    const xs = Array.from({ length: 94 }, (_, i) => -500 + i * 25)
     const lamps = many(k.done(), matte({}, { head: 'attribute float aPhase;' }), xs.length, { mirror: true })
     xs.forEach((x, i) => {
-      put(lamps, i, x, GROUND, 3.4)
-      glows.push([x, GROUND + 6.8, 1.6, 7.5, '#ffcf7d', 1])
+      put(lamps, i, x, GROUND, 3.4 + bend(x))
+      glows.push([x, GROUND + 6.8, 1.6 + bend(x), 7.5, '#ffcf7d', 1])
     })
     // cafés on the sand: strings of warm bulbs
     const p = kit()
@@ -1070,13 +1097,13 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     }
     one(p.done(), plain, { mirror: false })
     for (const [x, z] of [[-48, 74], [-14, 96], [26, 82], [-88, 118], [62, 112], [6, 150], [104, 160], [-140, 170]]) glows.push([x, 2.6, z, 4.2, '#ffc36b', 1])
-    for (let i = 0; i < 26; i++) glows.push([rnd(-520, 520), 1.6, rnd(330, 900), rnd(5, 9), '#ffe2ad', 0.9])
-    for (let i = 0; i < 150; i++) glows.push([rnd(-540, 540), GROUND + rnd(3, 16), rnd(-235, -90), rnd(2.4, 5), pick(['#ffcf7d', '#ffe6b8', '#ffb45e']), 0.8])
+    for (let i = 0; i < 60; i++) glows.push([rnd(-520, 2100), 1.6, rnd(330, 900), rnd(5, 9), '#ffe2ad', 0.9])
+    for (let i = 0; i < 150; i++) glows.push([rnd(-540, 340), GROUND + rnd(3, 16), rnd(-235, -90), rnd(2.4, 5), pick(['#ffcf7d', '#ffe6b8', '#ffb45e']), 0.8])
     for (const s of [-1, 1]) for (let i = 0; i < 40; i++) glows.push([s * rnd(54, 380), GROUND + rnd(3, 26), -31.6, 2.6, '#ffd48a', 0.9])
-    for (const s of [-1, 1]) glows.push([s * 11, GROUND + 5.4, -13.4, 5, '#ffd58a', 1])
   }
   const CARS = 27 * 2
-  const lightPoints = (() => {
+  const uPx = { value: 1000 }
+  const lightsOf = (glows, CARS = 0) => {
     const n = glows.length + CARS
     const g = new T.BufferGeometry()
     const pos = new Float32Array(n * 3)
@@ -1099,26 +1126,26 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     const m = shader(
       {
         transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-        vertexShader: `attribute vec3 aCol; attribute float aSize; uniform float uPx, uTime, uNight, uClip; varying vec3 vC;
-          void main(){ vec4 q = modelViewMatrix*vec4(position,1.); float on = smoothstep(.3,.8,uNight);
+        vertexShader: `attribute vec3 aCol; attribute float aSize; uniform float uPx, uTime, uNight, uClip, uGrow; varying vec3 vC;
+          void main(){ vec4 q = modelViewMatrix*vec4(position,1.); float on = smoothstep(.3,.8,uNight)*step(position.y, uGrow);
           vC = aCol*on*(.88+.12*sin(uTime*3.+position.x)); gl_Position = projectionMatrix*q; gl_PointSize = clamp(aSize*1.5*uPx/-q.z, 0., uPx*.12)*step(.01,on); }`,
         fragmentShader: 'varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(1.-r,0.),2.4)*.62+smoothstep(.2,.06,r); gl_FragColor=vec4(vC*a,1.); }',
       },
-      { uPx: { value: 1000 } },
+      { uPx },
     )
     const mesh = new T.Points(g, m)
     mesh.frustumCulled = false
     mesh.layers.set(1)
     mesh.renderOrder = 5
-    scene.add(mesh)
+    stage.add(mesh)
     return {
       cars: (list) => {
         list.forEach((p, i) => pos.set(p, (glows.length + i) * 3))
         g.attributes.position.needsUpdate = true
       },
-      px: m.uniforms.uPx,
     }
-  })()
+  }
+  const lightPoints = lightsOf(glows, CARS)
   // pools of light on the road
   {
     const g = new T.PlaneGeometry(1, 1)
@@ -1130,10 +1157,10 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
         vertexShader: 'varying vec2 vU; void main(){ vU=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',
         fragmentShader: 'varying vec2 vU; uniform float uNight; void main(){ float r=length(vU)*2.; gl_FragColor=vec4(vec3(1.,.72,.36)*pow(max(1.-r,0.),1.5)*.95*smoothstep(.3,.9,uNight),1.); }',
       }),
-      41 + 4,
+      94 + 4,
     )
-    for (let i = 0; i < 41; i++) put(mesh, i, -500 + i * 25, GROUND + 0.14, 0.6, 0, [22, 1, 15])
-    ;[-58, -36, 38, 60].forEach((x, i) => put(mesh, 41 + i, x, beachY(x, 14) + 0.12, 14, 0, [24, 1, 12]))
+    for (let i = 0; i < 94; i++) put(mesh, i, -500 + i * 25, GROUND + 0.14, 0.6 + bend(-500 + i * 25), 0, [22, 1, 15])
+    ;[-58, -36, 38, 60].forEach((x, i) => put(mesh, 94 + i, x, beachY(x, 14) + 0.12, 14, 0, [24, 1, 12]))
     mesh.frustumCulled = false
     mesh.renderOrder = 1
     scene.add(mesh)
@@ -1170,13 +1197,13 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
         const w = wishes[i]
         const age = w ? t - w.t : 99
         // starts in front of the visitor and flies to the sea sky above the hotel
-        put(mesh, n + i, w ? w.x + age * 0.35 + Math.sin(age * 0.6 + i) * 0.8 : 0, 1.5 + age * 2.1 + age * age * 0.03, 121 - age * 1.7, i, age < 40 ? 1.5 * Math.min(1, age * 2 + 0.1) : 0, Math.sin(age * 1.1) * 0.07, 0)
+        put(mesh, n + i, w ? cx + w.x + age * 0.35 + Math.sin(age * 0.6 + i) * 0.8 : 0, 1.5 + age * 2.1 + age * age * 0.03, 121 - age * 1.7, i, age < 40 ? 1.5 * Math.min(1, age * 2 + 0.1) : 0, Math.sin(age * 1.1) * 0.07, 0)
       }
       list.forEach(([x, z, p, s, a], i) => {
         const k = (p + t * 0.0135 * s) % 1
         const y = beachY(0, 34) + 1 + Math.pow(k, 1.15) * 96
         const grow = Math.min(1, k * 14) * Math.min(1, (1 - k) * 8)
-        put(mesh, i, x + Math.sin(t * 0.22 + a) * 4 + k * 16, y, z - k * 26, a, i / n < on ? s * grow * 1.25 : 0, Math.sin(t * 0.8 + a) * 0.08, Math.cos(t * 0.7 + a) * 0.08)
+        put(mesh, i, cx + x + Math.sin(t * 0.22 + a) * 4 + k * 16, y, z - k * 26, a, i / n < on ? s * grow * 1.25 : 0, Math.sin(t * 0.8 + a) * 0.08, Math.cos(t * 0.7 + a) * 0.08)
       })
       mesh.instanceMatrix.needsUpdate = true
     }
@@ -1230,6 +1257,36 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     balcony.userData = { cloth, table }
     scene.add(balcony)
   }
+
+  /* ---------- the three places; each is built when somebody wants to see it ---------- */
+  const W = { T, U, kit, one, many, put, matte, house, shader, lin, water, fall, sign, glassOf, green, rnd, pick, cyl, BOX, BALL, GROUND, SKY, SPOT, stand, lights: (l) => lightsOf(l) }
+  const PLACES = {
+    sugandha: { x: 0, make: (g) => sugandha(W, g) },
+    kolatoli: {
+      x: KOLATOLI,
+      make: (g) => {
+        umbrellas.push(umbrellasAt(g, [[-12, 30, 1]]))
+        return kolatoli(W, g)
+      },
+    },
+    sabrang: {
+      x: SABRANG,
+      make: (g) => {
+        umbrellas.push(umbrellasAt(g, [[-16, 16, 0]], 2))
+        return sabrang(W, g)
+      },
+    },
+  }
+  const need = (name) => {
+    const p = PLACES[name]
+    if (!p || p.group) return
+    p.group = new T.Group()
+    stage = p.group
+    Object.assign(p, p.make(p.x))
+    stage = scene
+    scene.add(p.group)
+  }
+  const placeOf = (shot) => (shot.startsWith('k-') ? 'kolatoli' : shot.startsWith('b-') ? 'sabrang' : 'sugandha')
 
   /* ---------- the picture: glow at night, a little film ---------- */
   const lens = (() => {
@@ -1308,7 +1365,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     U.uSunK.value = step(-9 * rad, 1.5 * rad, el)
     now = { night: mix(a.night, b.night, t), light: mix(a.light, b.light, t), sky: mix(a.sky, b.sky, t) }
     U.uNight.value = now.night
-    U.uFog.value = mix(0.0011, 0.00062, now.night)
+    U.uFog.value = mix(0.0011, 0.00062, now.night) * (shadowWide ? 0.5 : 1)
     // In the dark the light comes from the sea side, so the front of the hotel is never black
     const dark = step(0.5, 0.95, now.night)
     const dir = U.uSun.value.clone()
@@ -1323,6 +1380,9 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
   }
 
   /* ---------- camera ---------- */
+  let zone = -1
+  let spot = 0
+  let shadowWide = false
   let width = 1
   let height = 1
   let pixel = 1
@@ -1333,38 +1393,59 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
   let look = 'sea'
   let want = 'sea'
   let shut = 0
-  const shotOf = (i) => {
-    const s = SHOTS[clamp(i, 0, SHOTS.length - 1)]
-    const v = i === 1 ? { ...s, ...BALCONY[look] } : s
+  const shotOf = (name) => {
+    const s = SHOTS[name] || SHOTS.sunrise
+    const v = name === 'balcony' ? { ...s, ...BALCONY[look] } : s
     return width < height && s.tall ? { ...v, ...s.tall } : v
   }
   const near = (a, b) => a + ((((b - a) % 360) + 540) % 360) - 180
-  const aim = (v, t) => {
-    const i = Math.min(SHOTS.length - 2, Math.floor(v))
-    const [a, b] = [shotOf(i), shotOf(i + 1)]
-    const x = clamp((v - i - 0.06) / 0.88)
-    const f = x * x * x * (x * (x * 6 - 15) + 10)
+  const pose = { p: [0, 5, 120], yaw: 0, pitch: 0, fov: 40 }
+  /** A flight from the last page to this one */
+  let trip = null
+  let atBalcony = 0
+  const aim = (A, B, u, t) => {
+    const [a, b] = [shotOf(A), shotOf(B)]
+    const x = clamp((u - 0.06) / 0.88)
+    const f = A === B ? 0 : x * x * x * (x * (x * 6 - 15) + 10)
     const drift = calm ? 0 : 1
-    const yb = Math.abs(b.yaw - a.yaw) > 200 ? near(a.yaw, b.yaw) : b.yaw
-    const lift = Math.sin(f * Math.PI)
-    const free = Math.min(1, Math.abs(v - 1) * 3) // the balcony does not swim
-    camera.position.set(
+    const yb = near(a.yaw, b.yaw)
+    const way = Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2])
+    const lift = Math.sin(f * Math.PI) * Math.min(70, way * 0.09)
+    atBalcony = (A === 'balcony' ? 1 - f : 0) + (B === 'balcony' && A !== B ? f : 0)
+    const free = 1 - clamp(atBalcony * 3) // the balcony does not swim
+    pose.p = [
       mix(a.p[0], b.p[0], f) + drift * Math.sin(t * 0.11) * 0.9 * free,
-      Math.max(2, mix(a.p[1], b.p[1], f) + lift * (i === 0 ? 14 : 7) + drift * Math.sin(t * 0.17) * 0.25 * free),
+      Math.max(2, mix(a.p[1], b.p[1], f) + lift + drift * Math.sin(t * 0.17) * 0.25 * free),
       mix(a.p[2], b.p[2], f) + drift * Math.cos(t * 0.09) * 0.5 * free,
-    )
+    ]
     const top = Math.abs(mix(a.pitch, b.pitch, f)) > 60 ? 0.25 : 1
-    camera.rotation.y = (mix(a.yaw, yb, f) + drift * Math.sin(t * 0.13) * 0.5 - lean.x * 2.4 * top) * rad
-    camera.rotation.x = clamp(mix(a.pitch, b.pitch, f) - lean.y * 1.5 * top + (top < 1 ? drift * Math.sin(t * 0.1) * 0.8 : 0), -90, 60) * rad
+    pose.yaw = mix(a.yaw, yb, f) + drift * Math.sin(t * 0.13) * 0.5 - lean.x * 2.4 * top
+    pose.pitch = clamp(mix(a.pitch, b.pitch, f) - lean.y * 1.5 * top + (top < 1 ? drift * Math.sin(t * 0.1) * 0.8 : 0), -90, 60)
     const wideFix = width < height ? 1.18 : width / height < 1.45 ? 1.08 : 1
-    camera.fov = Math.min(72, mix(a.fov, b.fov, f) * (a.tall && b.tall && width < height ? 1 : wideFix))
+    pose.fov = Math.min(72, mix(a.fov, b.fov, f) * (a.tall && b.tall && width < height ? 1 : wideFix))
+    if (trip) {
+      trip.from ??= { ...trip.pose }
+      trip.t0 ??= t
+      const k = clamp((t - trip.t0) / trip.time)
+      const e = k * k * k * (k * (k * 6 - 15) + 10)
+      const far = Math.hypot(pose.p[0] - trip.from.p[0], pose.p[2] - trip.from.p[2])
+      pose.p = pose.p.map((v, i) => mix(trip.from.p[i], v, e) + (i === 1 ? Math.sin(e * Math.PI) * Math.min(120, far * 0.13) : 0))
+      pose.yaw = mix(near(pose.yaw, trip.from.yaw), pose.yaw, e)
+      pose.pitch = mix(trip.from.pitch, pose.pitch, e) - Math.sin(e * Math.PI) * Math.min(9, far * 0.012)
+      pose.fov = mix(trip.from.fov, pose.fov, e)
+      if (k >= 1) trip = null
+    }
+    camera.position.set(...pose.p)
+    camera.rotation.y = pose.yaw * rad
+    camera.rotation.x = pose.pitch * rad
+    camera.fov = pose.fov
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    // the balcony stands around the camera of shot 1
-    const on = v > 0.45 && v < 1.55
+    // the balcony stands around its camera
+    const on = atBalcony > 0.45 && !trip
     balcony.visible = on
     if (on) {
-      const s = shotOf(1)
+      const s = shotOf('balcony')
       balcony.position.set(...s.p)
       balcony.rotation.y = s.yaw * rad
       const narrow = Math.min(1, width / height / 1.6)
@@ -1382,7 +1463,7 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     const [w, h] = [Math.round(width * pixel), Math.round(height * pixel)]
     lens.size(w, h)
     mirror.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1))
-    lightPoints.px.value = h * 0.9
+    uPx.value = h * 0.9
     camera.aspect = width / height
     // the moon stands where no words are
     U.uMoon.value.set(width < height ? 0.12 : -0.17, width < height ? 0.5 : 0.37, -1)
@@ -1429,14 +1510,26 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
     view: (kind) => {
       if (BALCONY[kind]) want = kind
     },
-    /** v = place in the list of shots, hour = time of day, mine = number of lit windows */
-    draw: ({ time, dt, hour, v, mine }) => {
+    /** Builds a place before it is seen */
+    need: (shot) => need(placeOf(shot)),
+    /** Another page was opened: fly there from where we are */
+    leap: () => {
+      if (frames > 2 && !calm) trip = { pose: { ...pose, p: [...pose.p] }, time: 2.6 }
+    },
+    /** One zone of Sabrang in the light (0 … 4), or none */
+    zone: (i) => (zone = i),
+    /** a → b = camera places, u = how far between them, hour = time of day, mine = lit windows,
+        grow = how much of the hotel stands (0 … 1), rise = the same for Sabrang City */
+    draw: ({ time, dt, hour, a, b, u, mine, grow = 1, rise = 1 }) => {
       const t = calm ? 40 : time
+      need(placeOf(u < 0.5 ? a : b))
+      if (a === 'coast3' || a === 'coast') need('kolatoli') // both hotels are in this picture
+      if (u > 0.02) need(placeOf(b))
       U.uTime.value = t
       lean.x += (pointer.x - lean.x) * Math.min(1, dt * 2.4)
       lean.y += (pointer.y - lean.y) * Math.min(1, dt * 2.4)
       if (want !== look) {
-        const close = v > 0.55 && v < 1.45 && !calm
+        const close = atBalcony > 0.55 && !calm
         shut = close ? Math.min(1, shut + dt * 2.6) : 1
         if (shut >= 1) {
           look = want
@@ -1446,28 +1539,52 @@ export const World = (canvas, { small = false, calm = false } = {}) => {
       U.uShut.value = shut * shut * (3 - 2 * shut)
       setHour(hour)
       U.uOpen.value = step(7.2, 9.4, hour) * (1 - step(18.3, 19.4, hour))
-      umbrellas.mesh.castShadow = U.uOpen.value > 0.5
+      umbrellas.forEach((m) => (m.castShadow = U.uOpen.value > 0.5))
+      U.uGrow.value = grow >= 1 ? 1e4 : GROUND + 0.3 + grow * 66
+      U.uRise.value = rise
+      const light = ZONES[zone]
+      spot += ((light && !calm ? 1 : light ? 1 : 0) - spot) * Math.min(1, dt * 3.4)
+      if (light) {
+        const s = U.uSpot.value
+        const q = Math.min(1, spot > 0.3 ? dt * 5 : 1)
+        s.set(mix(s.x, SABRANG + light.x, q), mix(s.y, light.z, q), mix(s.z, light.r, q), 0)
+      }
+      U.uSpot.value.w = spot < 0.01 ? 0 : spot
       sea.position.y = calm ? 0 : Math.sin(t * 0.55) * 0.09
-      glass.set(now.night, mine, hour)
-      people(t, hour)
+      const here = Object.values(PLACES).reduce((m, p) => (Math.abs(p.x - pose.p[0]) < Math.abs(m.x - pose.p[0]) ? p : m))
+      cx = here.x
+      for (const p of Object.values(PLACES)) if (p.group) p.group.visible = Math.abs(p.x - pose.p[0]) < (p.x === SABRANG ? 760 : 900)
+      here.glass?.set(now.night, mine, hour)
+      if (here.move) here.move(t, rise)
+      people.move(t, hour)
       boats(t)
       gulls(t, hour < 18.4)
       kites(t, step(14.2, 15.2, hour) * (1 - step(17.9, 18.4, hour)))
       lightPoints.cars(traffic(t))
       lanterns.draw(t, step(20.6, 21.8, hour))
       ;[[-26, 34], [27, 33]].forEach(([x, z], i) => {
-        const bx = x + Math.sin(t * 1.1 + i * 2) * 4.5
+        const bx = cx + x + Math.sin(t * 1.1 + i * 2) * 4.5
         const bz = z + Math.cos(t * 0.83 + i) * 2.4
         put(balls, i, bx, beachY(bx, bz) + 0.25 + Math.abs(Math.sin(t * 2.2 + i)) * 1.8, bz, t * 3, hour > 7.5 && hour < 18.6 ? 1 : 0)
       })
       balls.instanceMatrix.needsUpdate = true
-      aim(v, t)
+      aim(a, b, u, t)
       // the shadow follows the camera
       camera.getWorldDirection(ahead)
       const d = camera.rotation.x < -1 ? 0 : Math.min(75, 30 + camera.position.y)
       sun.target.position.set(camera.position.x + ahead.x * d, 0, camera.position.z + ahead.z * d)
-      if (v < 0.8 || (v > 4.5 && v < 6.6) || v > 7.6) sun.target.position.set(0, 10, -18)
-      sun.position.copy(sun.target.position).addScaledVector(sun.userData.dir, 210)
+      const shot = u < 0.5 ? a : b
+      const wide = !!SHOTS[shot]?.wide
+      if (wide) sun.target.position.set(SABRANG, 0, -170)
+      else if (!['balcony', 'sand', 'kites', 'sunset', 'coast', 'coast3'].includes(shot)) sun.target.position.set(cx, 10, cx ? -30 : -24)
+      if (wide !== shadowWide) {
+        shadowWide = wide
+        const r = wide ? 290 : 85
+        Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, far: wide ? 900 : 420 })
+        sun.shadow.camera.updateProjectionMatrix()
+        sun.shadow.normalBias = wide ? 0.7 : 0.2
+      }
+      sun.position.copy(sun.target.position).addScaledVector(sun.userData.dir, wide ? 440 : 210)
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = frames % 2 === 0
       reflect()

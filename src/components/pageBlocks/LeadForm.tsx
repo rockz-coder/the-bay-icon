@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { isValidPhone } from '@/lib/leads'
+import { HeadingText } from '@/components/pageBlocks/text'
 import { cn } from '@/utilities/ui'
 
 /*
@@ -31,6 +32,8 @@ export type LeadFormProps = {
   note?: string | null
   successTitle?: string | null
   successText?: string | null
+  /** Bay Icon: sent with every message, not shown (project or event name) */
+  fixed?: Record<string, string>
 }
 
 const inputCls = (bad: boolean) =>
@@ -93,6 +96,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
   note,
   successTitle,
   successText,
+  fixed,
 }) => {
   const [values, setValues] = useState<Record<string, string>>(() => initialValues(fields))
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -133,7 +137,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
     }
     setState('sending')
     try {
-      const submissionData = Object.entries(values)
+      const submissionData = Object.entries({ ...values, ...fixed })
         .filter(([, v]) => String(v).trim() !== '')
         .map(([field, value]) => ({ field, value: String(value).trim() }))
       const res = await fetch('/api/form-submissions', {
@@ -413,7 +417,9 @@ export const LeadForm: React.FC<LeadFormProps> = ({
   return (
     <form className="flex flex-col gap-[22px]" noValidate onSubmit={submit}>
       {heading && (
-        <h2 className="ge-disp m-0 text-[30px] font-semibold md:text-[36px]">{heading}</h2>
+        <h2 className="ge-disp m-0 text-[30px] font-semibold md:text-[36px]">
+          <HeadingText goldClass="bd-hl" text={heading} />
+        </h2>
       )}
       {groups.map((g, i) =>
         isShort(g[0]) ? (

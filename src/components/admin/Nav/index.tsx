@@ -42,6 +42,7 @@ export const GoldeneyeNav = async (props: ServerProps) => {
     {
       label: 'Hotel',
       items: [
+        can('projects') && { label: 'Projects', href: col('projects') },
         can('room-types') && {
           label: 'Room types',
           href: col('room-types'),
@@ -54,6 +55,7 @@ export const GoldeneyeNav = async (props: ServerProps) => {
           exact: true,
         },
         can('membership-tiers') && { label: 'Membership levels', href: col('membership-tiers') },
+        can('events') && { label: 'Investor events', href: col('events') },
         can('hotel-settings', 'globals') && {
           label: 'Hotel settings',
           href: glob('hotel-settings'),

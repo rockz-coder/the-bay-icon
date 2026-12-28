@@ -13,6 +13,7 @@ const refresh = (slug?: string | null) => {
   revalidatePath('/rooms')
   if (slug) revalidatePath(`/rooms/${slug}`)
   revalidatePath('/[slug]', 'page')
+  revalidatePath('/projects/[slug]', 'page')
 }
 
 export const revalidateRoomType: CollectionAfterChangeHook = ({ doc, previousDoc, req }) => {

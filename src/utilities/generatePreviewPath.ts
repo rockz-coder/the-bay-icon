@@ -4,6 +4,8 @@ import { PayloadRequest, CollectionSlug } from 'payload'
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
   posts: '/posts',
   'room-types': '/rooms', // Bay Icon: room type pages
+  projects: '/projects', // Bay Icon
+  events: '/events', // Bay Icon
   pages: '',
 }
 

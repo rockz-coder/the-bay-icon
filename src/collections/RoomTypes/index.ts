@@ -229,6 +229,13 @@ export const RoomTypes: CollectionConfig<'room-types'> = {
       ],
     },
     {
+      name: 'project',
+      type: 'relationship',
+      relationTo: 'projects',
+      label: 'Project',
+      admin: { position: 'sidebar', description: 'The hotel this room is in.' },
+    },
+    {
       name: 'featured',
       type: 'checkbox',
       label: 'Show first',

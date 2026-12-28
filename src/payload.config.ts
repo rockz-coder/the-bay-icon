@@ -11,6 +11,8 @@ import { Posts } from './collections/Posts'
 // Bay Icon: hotel collections
 import { MembershipTiers } from './collections/MembershipTiers'
 import { RoomTypes } from './collections/RoomTypes'
+import { Projects } from './collections/Projects'
+import { Events } from './collections/Events'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -93,8 +95,10 @@ export default buildConfig({
     Categories,
     Users,
     // Bay Icon: "Hotel" admin group
+    Projects,
     RoomTypes,
     MembershipTiers,
+    Events,
   ],
   // Goldeneye: two content languages. English is the default; empty Bangla fields fall back to English.
   localization: {

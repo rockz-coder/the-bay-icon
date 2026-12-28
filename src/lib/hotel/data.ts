@@ -27,6 +27,9 @@ export type RoomCard = {
   shareSplits: number[]
   image: Media | null
   featured: boolean
+  /** Name of the hotel this room is in */
+  project: string | null
+  projectSlug: string | null
 }
 
 export type TierCard = {
@@ -98,8 +101,10 @@ export const getShareSettings = cache(async (): Promise<ShareSettings> => {
 })
 
 /** Whole-room price: own price, else size × price per sft. */
-export const roomPrice = (room: Pick<RoomType, 'price' | 'sizeSqft'>, pricePerSqft: number | null) =>
-  room.price ?? (pricePerSqft ? room.sizeSqft * pricePerSqft : null)
+export const roomPrice = (
+  room: Pick<RoomType, 'price' | 'sizeSqft'>,
+  pricePerSqft: number | null,
+) => room.price ?? (pricePerSqft ? room.sizeSqft * pricePerSqft : null)
 
 const toRoomCard = (doc: RoomType, pricePerSqft: number | null): RoomCard => {
   const units = doc.units || []
@@ -119,13 +124,17 @@ const toRoomCard = (doc: RoomType, pricePerSqft: number | null): RoomCard => {
     available: counted
       ? units.filter((u) => u.status === 'available').length
       : (doc.availableCount ?? doc.totalRooms),
-    reserved: counted ? units.filter((u) => u.status === 'reserved').length : (doc.reservedCount ?? 0),
+    reserved: counted
+      ? units.filter((u) => u.status === 'reserved').length
+      : (doc.reservedCount ?? 0),
     sold: counted ? units.filter((u) => u.status === 'sold').length : (doc.soldCount ?? 0),
     shareSplits: (doc.shareSplits?.length ? doc.shareSplits : ['100'])
       .map(Number)
       .sort((a, b) => b - a),
     image: asMedia(doc.featuredImage),
     featured: Boolean(doc.featured),
+    project: doc.project && typeof doc.project === 'object' ? doc.project.title : null,
+    projectSlug: doc.project && typeof doc.project === 'object' ? (doc.project.slug ?? null) : null,
   }
 }
 
@@ -155,7 +164,10 @@ export const getRoomCards = cache(async (): Promise<RoomCard[]> => {
     .map(({ order: _order, ...card }) => card)
 })
 
-export const getRoomTypeTitles = cache(async () => (await getRoomCards()).map((r) => r.title))
+export const getRoomTypeTitles = cache(async () =>
+  // both hotels have a room type "Ocean Lite": the hotel is part of the name
+  (await getRoomCards()).map((r) => (r.project ? `${r.title}, ${r.project}` : r.title)),
+)
 
 export const getRoomTypeBySlug = cache(async (slug: string) => {
   const payload = await getPayload({ config: configPromise })

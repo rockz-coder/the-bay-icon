@@ -28,6 +28,9 @@ import {
   availabilityText,
   h2,
 } from '@/components/hotel/shared'
+import { Crumbs } from '@/components/homeDay/JsonLd'
+import { ViewFrom } from '@/components/homeDay/PageClient'
+import { Shot } from '@/components/homeDay/parts'
 import { Paragraphs } from '@/components/pageBlocks/text'
 import { formatTaka } from '@/lib/format'
 import { FORM_TITLES, type UnitStatus } from '@/lib/hotel/constants'
@@ -113,7 +116,7 @@ export default async function RoomPage({ params }: Args) {
     floor: u.floor,
     status: u.status as UnitStatus,
   }))
-  const others = allRooms.filter((r) => r.id !== card.id).slice(0, 3)
+  const others = allRooms.filter((r) => r.id !== card.id && r.project === card.project).slice(0, 3)
   const highlights = (doc.highlights || []).map((h) => h.text).filter(Boolean)
   const amenities = (settings.amenities || []).map((a) => a.text)
   const comforts = (settings.comforts || []).map((a) => a.text)
@@ -126,43 +129,31 @@ export default async function RoomPage({ params }: Args) {
   const bestTier = memberRows[0]?.tier
 
   return (
-    <article className="bg-ge-paper pb-24 font-body text-ge-ink lg:pb-0">
+    <article className="font-body text-ge-ink">
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
 
       <RoomSelectionProvider splits={card.shareSplits}>
-        {/* ---------- Title ---------- */}
-        <div className="ge-wrap pt-8 md:pt-12">
-          <nav aria-label="Breadcrumb" className="text-[13.5px] text-ge-muted">
-            <Link className="text-ge-muted no-underline hover:underline" href="/">
-              Home
-            </Link>{' '}
-            /{' '}
-            <Link className="text-ge-muted no-underline hover:underline" href="/rooms">
-              Rooms
-            </Link>{' '}
-            / <span className="font-semibold text-ge-ink">{card.title}</span>
-          </nav>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-[760px]">
-              <h1 className="ge-disp m-0 text-[52px] leading-[.95] md:text-[80px]">{card.title}</h1>
-              {card.tagline && <p className="m-0 mt-4 text-[18px] text-ge-muted">{card.tagline}</p>}
+        {/* ---------- Bay Icon: the view from its balcony in the 3D world ---------- */}
+        <Crumbs items={[['Rooms', '/rooms'], [card.title, url]]} />
+        <Shot flight={false} hour={9} name="first" shot="balcony">
+          <ViewFrom view={card.view} />
+          <div className="bd-top bd-wrap">
+            <h1>{card.title}</h1>
+            <div>
+              {card.tagline && <p>{card.tagline}</p>}
+              <p className="bd-mid">
+                {card.sizeSqft} sft, {BED_LABEL[card.bedType].toLowerCase()}, {VIEW_LABEL[card.view].toLowerCase()}
+              </p>
+              <p>
+                {card.project ? `Bay Icon ${card.project}. ` : ''}
+                {availabilityText(card)}.
+              </p>
             </div>
-            <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[14px] font-semibold">
-              {[
-                `${card.sizeSqft} sft`,
-                BED_LABEL[card.bedType],
-                VIEW_LABEL[card.view],
-                availabilityText(card),
-              ].map((t) => (
-                <li className="rounded-full border border-ge-line bg-white px-4 py-2" key={t}>
-                  {t}
-                </li>
-              ))}
-            </ul>
           </div>
-        </div>
+        </Shot>
 
+        <div className="bd-sheet light ivory pt-14">
         {/* ---------- Photos ---------- */}
         <div className="ge-wrap mt-8">
           <div className="grid h-[360px] grid-cols-4 grid-rows-2 gap-3 md:h-[560px]">
@@ -359,6 +350,7 @@ export default async function RoomPage({ params }: Args) {
           </section>
         )}
 
+        </div>
         <MobileReserveBar price={card.price} />
       </RoomSelectionProvider>
     </article>
@@ -370,7 +362,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const data = await getRoomTypeBySlug(decodeURIComponent(slug))
   if (!data) return {}
   const { card } = data
-  const title = `${card.title} — ${card.sizeSqft} sft room | The Bay Icon`
+  const title = `${card.title}${card.project ? ` at ${card.project}` : ''}: ${card.sizeSqft} sft hotel room | The Bay Icon`
   const description =
     card.summary?.slice(0, 160) ||
     `${card.title}: ${card.sizeSqft} sft, ${BED_LABEL[card.bedType]}, ${VIEW_LABEL[card.view]}. Own a whole room or a share at Bay Icon, Cox’s Bazar.`
@@ -378,6 +370,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: `/rooms/${card.slug}` },
     openGraph: mergeOpenGraph({
       title,
       description,

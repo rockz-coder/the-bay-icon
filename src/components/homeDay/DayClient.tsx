@@ -9,7 +9,7 @@ import { formatTaka } from '@/lib/format'
 import { tierFor } from '@/lib/hotel/tiers'
 
 import { SHARE_LABEL, TierCardArt } from '../hotel/shared'
-import { lightWindows, sendLantern, showView } from './SeaScene'
+import { lightWindows, sendLantern, showView } from '../world/SeaScene'
 
 /* Bay Icon: the parts of the home design "One day at the hotel" that react to the visitor. */
 
@@ -135,13 +135,17 @@ export type RoomLine = {
   price: number | null
   available: number
   image: MediaType | null
+  project: string | null
 }
 
 export const RoomViews: React.FC<{
   rooms: RoomLine[]
   head: React.ReactNode
   children?: React.ReactNode
-}> = ({ rooms, head, children }) => {
+}> = ({ rooms: all, head, children }) => {
+  const hotels = [...new Set(all.map((r) => r.project).filter((p): p is string => !!p))]
+  const [hotel, setHotel] = useState<string | null>(hotels[0] ?? null)
+  const rooms = hotels.length > 1 ? all.filter((r) => r.project === hotel) : all
   // The day starts with a sea view when there is one
   const [i, setI] = useState(() => Math.max(0, rooms.findIndex((r) => r.look === 'sea')))
   const room = rooms[i]
@@ -184,6 +188,23 @@ export const RoomViews: React.FC<{
             </Link>
           </div>
         </div>
+        {hotels.length > 1 && (
+          <div aria-label="Hotel" className="bd-parts bd-hotels" role="group">
+            {hotels.map((h) => (
+              <button
+                aria-pressed={h === hotel}
+                key={h}
+                onClick={() => {
+                  setHotel(h)
+                  setI((n) => Math.min(n, all.filter((r) => r.project === h).length - 1))
+                }}
+                type="button"
+              >
+                {h}
+              </button>
+            ))}
+          </div>
+        )}
         <div aria-label="Rooms" className="bd-list" ref={list} role="group">
           {rooms.map((r, j) => (
             <button aria-pressed={i === j} key={r.slug} onClick={() => setI(j)} type="button">

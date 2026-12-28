@@ -18,9 +18,10 @@ async function getGlobal<T extends Global>(slug: T, depth = 0): Promise<DataFrom
 }
 
 /**
+ * Bay Icon: a new deployment reads the globals again (a script may have changed them).
  * Returns a unstable_cache function mapped with the cache tag for the slug
  */
 export const getCachedGlobal = <T extends Global>(slug: T, depth = 0) =>
-  unstable_cache(async () => getGlobal<T>(slug, depth), [slug], {
+  unstable_cache(async () => getGlobal<T>(slug, depth), [slug, process.env.VERCEL_DEPLOYMENT_ID || ''], {
     tags: [`global_${slug}`],
   })

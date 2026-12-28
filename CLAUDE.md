@@ -1,8 +1,8 @@
 # The Bay Icon — website
 
-Hotel share website for **The Bay Icon** (Bay Icon International Hotel & Resort Ltd.), a 5-star hotel at Sugandha Point, Cox's Bazar. People reserve a whole room / a share of a room, buy square feet (from 50 sft), and become Club Members (Silver 300 … Icon 5000 sft).
+Complete website for **The Bay Icon – Hotel & Resort Ltd.**: the hotels Sugandha (522 rooms) and Kolatoli (495 rooms) and the planned Sabrang City (200 acres), Cox's Bazar. People reserve a whole room / a share of a room, buy square feet (from 50 sft), and become Club Members (Silver 300 … Icon 5000 sft).
 
-Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property website (`D:\goldeneye-website`) and turned into a hotel site. Built from the Payload **website** template. Source of the content: the brochure PDF in the project root (git-ignored).
+Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property website (`D:\goldeneye-website`) and turned into a hotel site. Built from the Payload **website** template. Source of the content: the brochure PDF in the project root and the company's old website thebayicon.com (pictures in git-ignored `project-sources/old-website/`, the used ones in `scripts/seed-images/site/`).
 
 ## Rules
 - Work in phases. After each phase: stop, commit, tag `phase-N`, wait for "go on".
@@ -18,7 +18,10 @@ Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property web
 - Never touch the owner's own documents; prefix temporary test data with TEST and delete it.
 
 ## Data model
-- **Room types** (`room-types`, `src/collections/RoomTypes`): size, total rooms, bed, view, price (empty = size × price per sft), nightly rate, share splits (100/50/25), highlights, photos, and the **Rooms** tab (`units[code, floor, status]`). Hidden counts are set by `syncUnitCounts`.
+- **Projects** (`projects`, `src/collections/Projects`): one document per hotel / city, page `/projects/<slug>`, empty parts are hidden. `model` = which 3D building stands behind the page. A new building needs a new 3D model. The array `numbers` has `dbName: 'projects_figures'` because Payload keeps the table name `projects_numbers` for itself.
+- **Investor events** (`events`): page `/events/<slug>`; no date = "Date to be announced"; the form gets the event name as a fixed value.
+- The journal = default **Posts** at `/posts`.
+- **Room types** (`room-types`, field `project` = the hotel; `src/collections/RoomTypes`): size, total rooms, bed, view, price (empty = size × price per sft), nightly rate, share splits (100/50/25), highlights, photos, and the **Rooms** tab (`units[code, floor, status]`). Hidden counts are set by `syncUnitCounts`.
 - **Membership levels** (`membership-tiers`): the number in the name is the sft you must own (`minSqft`). `tierFor()` in `src/lib/hotel/tiers.ts`.
 - **Hotel settings** global (`hotel-settings`, `src/HotelSettings`): price per sft, sft slider, revenue %, down payment, instalments, owner share, quick picks, project facts, amenities, bed sizes, room-page forms.
 - Data helpers: `src/lib/hotel/data.ts` (server only — don't import from client components). Constants + form titles: `src/lib/hotel/constants.ts`. Money: `src/lib/format.ts`.
@@ -41,4 +44,9 @@ Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property web
 - Fonts: DM Serif Display (display, `ge-disp`), Manrope (body), Hind Siliguri (Bangla) via `next/font/google`.
 - Logo: `src/components/BayIconLogo` (files in `public/brand/`).
 - **The new design is the Home page since 27 Dec 2026** (owner: "make the new page as home page for all sites"): `npm run home:switch` gave it the slug `home`; the old home page is kept unpublished as `home-old`. `npm run home:switch -- --back` puts the old one back (then redeploy).
-- **Home page design "One day at the hotel"** (Dec 2026, approved by the owner): page `/` (was `/home-2`), chosen in Pages → sidebar **Home page design** (`homeDesign` = `day`). The page runs from 6:12 am to 10 pm: behind it is a living 3D world of the hotel and the beach (`world.js`, three.js r128 from CDN with checksum, no npm package): boats, umbrellas, people, traffic, kites, sunset, lit windows (one light = 50 sft), sky lanterns. The hour is shown only by the clock in the header, never in the page (owner's wish). Hour and camera place of every section: `DAY` in `index.tsx`; camera places: `SHOTS` and colours of the day: `DAY` in `world.js`. A chosen room turns the balcony to its real view (sea / hill / city). Without 3D a still picture is shown (`public/brand/day-at-the-bay.jpg`). The first, quieter version is git tag `home-day-v1`. Code `src/components/homeDay`, styles `src/app/(frontend)/home-day.css`, content script `npm run home:day` (`-- --publish`). Own header and footer; the normal ones are hidden by `body:has(...)`. The first home page is not changed.
+- **Design "One day at the hotel" for every page** (Dec 2026, approved by the owner on the home page first). Pages → sidebar **Page design** (`homeDesign`: `day` = new, `standard` = classic). A page runs from morning to night. One living 3D world stands behind the whole site (`<div class="bd">` in the front-end layout, `src/components/world`): the coast with Sugandha (`sugandha.js`), Kolatoli (`kolatoli.js`) and Sabrang (`sabrang.js`); three.js r128 from CDN with checksum, no npm package. Going to another page = the camera flies there. The hour is shown only by the clock in the header, never in the page (owner's wish).
+  - `Shot` = part inside the 3D (`data-shot` = camera place in `SHOTS` of `world.js`, `data-hour`), `Sheet` = solid part with a wave edge. `[data-p]` gets `--p` 0…1 while it is scrolled. Page blocks → parts: `src/components/homeDay/index.tsx` + `Sections.tsx`; browser parts `DayClient.tsx`, `PageClient.tsx`. Styles `home-day.css`, `day-pages.css`.
+  - Cameras for the admin select "3D view" of the page top: `src/lib/hotel/scenes.ts`. Choose one with free sky on the left, there stand the words.
+  - Without 3D (old phone, less motion) a still picture is shown (`public/brand/day-at-the-bay.jpg`).
+  - Content script `npm run site:full` (`scripts/site-full.ts`, texts `site-content.ts`, `site-legal.ts`): changes every page once, the version before stays under Pages → Versions; `-- --refresh` writes its pages again. After it the live site needs a redeploy.
+- SEO: canonical + title + description on every page (`generateMeta`), JSON-LD (`JsonLd.tsx`: breadcrumbs, FAQ, place, event), `hotel-sitemap.xml` for projects, rooms and events.

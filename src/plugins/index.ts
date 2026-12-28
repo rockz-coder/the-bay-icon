@@ -23,7 +23,10 @@ const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
 const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
   const url = getServerSideURL()
 
-  return doc?.slug ? `${url}/${doc.slug}` : url
+  // Bay Icon: projects and events have their own folder
+  const folder = doc && 'stage' in doc ? '/projects' : doc && 'programme' in doc ? '/events' : ''
+
+  return doc?.slug ? `${url}${folder}/${doc.slug}` : url
 }
 
 export const plugins: Plugin[] = [

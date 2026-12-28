@@ -217,8 +217,11 @@ export const GeGalleryBlock: Block = {
       type: 'array',
       label: 'Photos',
       minRows: 1,
-      maxRows: 12,
-      admin: { initCollapsed: true, description: 'The first photo is shown big.' },
+      maxRows: 40,
+      admin: {
+        initCollapsed: true,
+        description: 'Up to 8 photos: a row of windows. More photos: a flight through the pictures.',
+      },
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         plainText('caption', 'Caption'),
@@ -278,7 +281,46 @@ export const GeLocationBlock: Block = {
   ],
 }
 
+/* ---------------- Projects ---------------- */
+export const GeProjectsBlock: Block = {
+  slug: 'geProjects',
+  interfaceName: 'GeProjectsBlock',
+  labels: { singular: 'Our projects', plural: 'Our projects' },
+  fields: [
+    headingField('Three places.\n*One coast.*'),
+    textField('text', 'Text', undefined, 2),
+    {
+      name: 'compare',
+      type: 'checkbox',
+      label: 'Also show the big numbers of every project',
+      admin: { description: 'The projects come from Hotel → Projects.' },
+    },
+  ],
+}
+
+/* ---------------- Investor events ---------------- */
+export const GeEventsBlock: Block = {
+  slug: 'geEvents',
+  interfaceName: 'GeEventsBlock',
+  labels: { singular: 'Investor events', plural: 'Investor events' },
+  fields: [
+    headingField('Come and meet us.'),
+    textField('text', 'Text', undefined, 2),
+    {
+      name: 'count',
+      type: 'number',
+      label: 'How many',
+      defaultValue: 6,
+      min: 1,
+      max: 24,
+      admin: { description: 'The events come from Hotel → Investor events.' },
+    },
+  ],
+}
+
 export const bayIconHotelBlocks: Block[] = [
+  GeProjectsBlock,
+  GeEventsBlock,
   GeHotelHeroBlock,
   GeRoomTypesBlock,
   GeSqftShareBlock,

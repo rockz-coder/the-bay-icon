@@ -87,7 +87,7 @@ export const Footer: GlobalConfig = {
               name: 'social',
               type: 'array',
               label: 'Social links',
-              maxRows: 6,
+              maxRows: 10,
               defaultValue: [
                 { platform: 'facebook', url: 'https://facebook.com' },
                 { platform: 'instagram', url: 'https://instagram.com' },
@@ -108,6 +108,11 @@ export const Footer: GlobalConfig = {
                         { label: 'Instagram', value: 'instagram' },
                         { label: 'YouTube', value: 'youtube' },
                         { label: 'LinkedIn', value: 'linkedin' },
+                        // Bay Icon
+                        { label: 'X', value: 'x' },
+                        { label: 'TikTok', value: 'tiktok' },
+                        { label: 'Pinterest', value: 'pinterest' },
+                        { label: 'Threads', value: 'threads' },
                       ],
                     },
                     {

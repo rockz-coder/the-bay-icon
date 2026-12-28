@@ -24,6 +24,7 @@
     "seed:remove": "node --env-file=.env --import tsx scripts/seed-remove.ts",
     "home:day": "node --env-file=.env --import tsx scripts/home-day.ts",
     "home:switch": "node --env-file=.env --import tsx scripts/home-switch.ts",
+    "site:full": "node --env-file=.env --import tsx scripts/site-full.ts",
     "hero:new": "node --env-file=.env --import tsx scripts/new-hero.ts",
     "media:to-blob": "node --env-file=.env --import tsx scripts/media-to-blob.ts"
   },

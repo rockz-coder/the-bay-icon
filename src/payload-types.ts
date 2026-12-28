@@ -72,8 +72,10 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    projects: Project;
     'room-types': RoomType;
     'membership-tiers': MembershipTier;
+    events: Event;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -96,8 +98,10 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     'room-types': RoomTypesSelect<false> | RoomTypesSelect<true>;
     'membership-tiers': MembershipTiersSelect<false> | MembershipTiersSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -213,6 +217,8 @@ export interface Page {
     | MediaBlock
     | ArchiveBlock
     | FormBlock
+    | GeProjectsBlock
+    | GeEventsBlock
     | GeHotelHeroBlock
     | GeRoomTypesBlock
     | GeSqftShareBlock
@@ -256,9 +262,9 @@ export interface Page {
   };
   publishedAt?: string | null;
   /**
-   * Only for home pages. The sections, texts, photos and prices stay the same; this changes how they look.
+   * The sections, texts, photos and prices stay the same; this changes how they look.
    */
-  homeDesign?: ('standard' | 'day') | null;
+  homeDesign?: ('day' | 'standard') | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -829,6 +835,48 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GeProjectsBlock".
+ */
+export interface GeProjectsBlock {
+  /**
+   * New line = new line on the website. Put a word between *stars* to colour it coral, e.g. "earning one word: *trust.*"
+   */
+  heading?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  text?: string | null;
+  /**
+   * The projects come from Hotel → Projects.
+   */
+  compare?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'geProjects';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GeEventsBlock".
+ */
+export interface GeEventsBlock {
+  /**
+   * New line = new line on the website. Put a word between *stars* to colour it coral, e.g. "earning one word: *trust.*"
+   */
+  heading?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  text?: string | null;
+  /**
+   * The events come from Hotel → Investor events.
+   */
+  count?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'geEvents';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "GeHotelHeroBlock".
  */
 export interface GeHotelHeroBlock {
@@ -964,7 +1012,7 @@ export interface GeGalleryBlock {
    */
   heading?: string | null;
   /**
-   * The first photo is shown big.
+   * Up to 8 photos: a row of windows. More photos: a flight through the pictures.
    */
   images?:
     | {
@@ -1031,6 +1079,30 @@ export interface GeLocationBlock {
  */
 export interface GeHeroBlock {
   breadcrumb?: string | null;
+  scene?:
+    | (
+        | 'none'
+        | 'sunrise'
+        | 'coast3'
+        | 'balcony'
+        | 'sand'
+        | 'kites'
+        | 'sunset'
+        | 'close'
+        | 'coast'
+        | 'lanterns'
+        | 's-front'
+        | 's-door'
+        | 's-air'
+        | 'k-front'
+        | 'k-pool'
+        | 'k-roof'
+        | 'k-lawn'
+        | 'k-night'
+        | 'b-gate'
+        | 'b-wheel'
+      )
+    | null;
   /**
    * New line = new line on the website. Put a word between *stars* to colour it coral, e.g. "earning one word: *trust.*"
    */
@@ -1682,6 +1754,156 @@ export interface GeNewsBlock {
   blockType: 'geNews';
 }
 /**
+ * The projects with their own page. An empty part is not shown on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  place?: string | null;
+  stage: 'open' | 'launch' | 'done';
+  /**
+   * New line = new line. Words between *stars* get the gold colour.
+   */
+  heading: string;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  intro?: string | null;
+  numbers?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  cardImage?: (number | null) | Media;
+  cardImage2?: (number | null) | Media;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  summary?: string | null;
+  storyHeading?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  story?: string | null;
+  pillars?:
+    | {
+        title: string;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Big pictures that come one after the other.
+   */
+  spaces?:
+    | {
+        title: string;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only for Sabrang City. Same order as in the 3D model: hotels, studio apartments, villas, amusement park, central park.
+   */
+  zones?:
+    | {
+        title: string;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  facts?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  placeHeading?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  placeText?: string | null;
+  places?:
+    | {
+        name: string;
+        distance?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  mapUrl?: string | null;
+  faq?:
+    | {
+        title: string;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  formHeading?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  formText?: string | null;
+  /**
+   * The project name is sent with the form.
+   */
+  form?: (number | null) | Form;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * A new building needs a new 3D model from the developer.
+   */
+  model: 'sugandha' | 'kolatoli' | 'sabrang' | 'none';
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Created by "npm run seed". Safe to delete.
+   */
+  demo?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * The rooms people can buy or share. Change room status (Available / Reserved / Sold) in the Rooms tab.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1733,6 +1955,10 @@ export interface RoomType {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The hotel this room is in.
+   */
+  project?: (number | null) | Project;
   featured?: boolean | null;
   /**
    * Smaller numbers come first.
@@ -1795,6 +2021,71 @@ export interface MembershipTier {
   demo?: boolean | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Briefings, site tours and meetings for investors. Without a date the website says "Date to be announced".
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  /**
+   * Empty = "Date to be announced".
+   */
+  date?: string | null;
+  time?: string | null;
+  venue?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  excerpt?: string | null;
+  /**
+   * Put words between **two stars** to make them bold.
+   */
+  text?: string | null;
+  cover?: (number | null) | Media;
+  videoUrl?: string | null;
+  programme?:
+    | {
+        time?: string | null;
+        title: string;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The event name is sent with the form.
+   */
+  form?: (number | null) | Form;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  /**
+   * Created by "npm run seed". Safe to delete.
+   */
+  demo?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2007,12 +2298,20 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
         relationTo: 'room-types';
         value: number | RoomType;
       } | null)
     | ({
         relationTo: 'membership-tiers';
         value: number | MembershipTier;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -2112,6 +2411,8 @@ export interface PagesSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        geProjects?: T | GeProjectsBlockSelect<T>;
+        geEvents?: T | GeEventsBlockSelect<T>;
         geHotelHero?: T | GeHotelHeroBlockSelect<T>;
         geRoomTypes?: T | GeRoomTypesBlockSelect<T>;
         geSqftShare?: T | GeSqftShareBlockSelect<T>;
@@ -2242,6 +2543,28 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GeProjectsBlock_select".
+ */
+export interface GeProjectsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  compare?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GeEventsBlock_select".
+ */
+export interface GeEventsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  count?: T;
   id?: T;
   blockName?: T;
 }
@@ -2389,6 +2712,7 @@ export interface GeLocationBlockSelect<T extends boolean = true> {
  */
 export interface GeHeroBlockSelect<T extends boolean = true> {
   breadcrumb?: T;
+  scene?: T;
   heading?: T;
   text?: T;
   image?: T;
@@ -3072,6 +3396,101 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  place?: T;
+  stage?: T;
+  heading?: T;
+  intro?: T;
+  numbers?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  cardImage?: T;
+  cardImage2?: T;
+  summary?: T;
+  storyHeading?: T;
+  story?: T;
+  pillars?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  spaces?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        image?: T;
+        id?: T;
+      };
+  zones?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        image?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  facts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  placeHeading?: T;
+  placeText?: T;
+  places?:
+    | T
+    | {
+        name?: T;
+        distance?: T;
+        id?: T;
+      };
+  mapUrl?: T;
+  faq?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  formHeading?: T;
+  formText?: T;
+  form?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  model?: T;
+  order?: T;
+  demo?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "room-types_select".
  */
 export interface RoomTypesSelect<T extends boolean = true> {
@@ -3107,6 +3526,7 @@ export interface RoomTypesSelect<T extends boolean = true> {
         status?: T;
         id?: T;
       };
+  project?: T;
   featured?: T;
   sortOrder?: T;
   availableCount?: T;
@@ -3145,6 +3565,43 @@ export interface MembershipTiersSelect<T extends boolean = true> {
   demo?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  time?: T;
+  venue?: T;
+  excerpt?: T;
+  text?: T;
+  cover?: T;
+  videoUrl?: T;
+  programme?:
+    | T
+    | {
+        time?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  form?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  order?: T;
+  demo?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3462,6 +3919,14 @@ export interface Header {
           url?: string | null;
           label: string;
         };
+        subLinks?:
+          | {
+              label: string;
+              url: string;
+              note?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -3491,7 +3956,7 @@ export interface Footer {
   about?: string | null;
   social?:
     | {
-        platform: 'facebook' | 'instagram' | 'youtube' | 'linkedin';
+        platform: 'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'x' | 'tiktok' | 'pinterest' | 'threads';
         url: string;
         id?: string | null;
       }[]
@@ -3672,6 +4137,14 @@ export interface HeaderSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
+            };
+        subLinks?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              note?: T;
+              id?: T;
             };
         id?: T;
       };
