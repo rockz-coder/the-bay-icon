@@ -13,7 +13,8 @@ import { News, Own, Promise_, Questions, Rooms, Steps, Visit, Voice, Year } from
 import { PearlScene } from '../homePearl/PearlScene'
 import { HeadingText, Paragraphs, asMedia } from '../pageBlocks/text'
 import { DuskScene } from './DuskScene'
-import { Chapter, Figures, Life, Rail } from './parts'
+import { HeroStage } from './HeroStage'
+import { Chapter, Figures, Life, Rail, ringsOf } from './parts'
 
 /*
  * Bay Icon: the home design "Still water" (Pages → sidebar "Page design"): one golden dusk.
@@ -24,13 +25,24 @@ import { Chapter, Figures, Life, Rail } from './parts'
 type LayoutBlock = Page['layout'][number]
 type P<T extends LayoutBlock['blockType']> = React.FC<{ block: Block<T> }>
 
-const Opening: P<'geHotelHero'> = ({ block }) => (
-  <Chapter cam="s-open" image={asMedia(block.image)} name="dk-first">
-    <div className="dk-open">
-      <h1>
-        <HeadingText goldClass={HL} text={block.heading} />
-      </h1>
-      <div className="dk-low">
+const Opening: P<'geHotelHero'> = async ({ block }) => {
+  const projects = (await getProjects()).filter((p) => VIEWS[p.model])
+  return (
+    <Chapter cam={projects.length ? 'hero' : 's-open'} image={asMedia(block.image)} name="dk-first dk-hero">
+      <HeroStage
+        items={projects.map((p) => ({
+          id: p.slug || String(p.id),
+          value: p.title,
+          label: (p.numbers || []).slice(0, 2).map((n) => `${n.value} ${n.label}`).join(', '),
+          cam: VIEWS[p.model]?.hero,
+          href: `/projects/${p.slug}`,
+          places: ringsOf(p, 3),
+        }))}
+        tour
+      >
+        <h1>
+          <HeadingText goldClass={HL} text={block.heading} />
+        </h1>
         <div>
           <Paragraphs text={block.text} />
         </div>
@@ -39,10 +51,10 @@ const Opening: P<'geHotelHero'> = ({ block }) => (
             <Go item={b} key={b.id || i} />
           ))}
         </div>
-      </div>
-    </div>
-  </Chapter>
-)
+      </HeroStage>
+    </Chapter>
+  )
+}
 
 const Journey: P<'geProjects'> = async () => {
   const projects = (await getProjects()).filter((p) => VIEWS[p.model])

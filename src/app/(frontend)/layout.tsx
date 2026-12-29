@@ -20,6 +20,7 @@ import './home-day.css' // Bay Icon: design "One day at the hotel"
 import './day-pages.css' // Bay Icon: inner pages of the same design
 import './home-pearl.css' // Bay Icon: home design "The pearl of the bay"
 import './dusk.css' // Bay Icon: design "Still water" (home and project pages)
+import './hero-stage.css' // Bay Icon: design "Still water" (home and project pages)
 import { getServerSideURL } from '@/utilities/getURL'
 
 // Bay Icon fonts (hotel design): DM Serif Display headings, Manrope text. Loaded by Next.js.

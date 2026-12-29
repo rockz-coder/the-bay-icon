@@ -18,11 +18,33 @@ export const TOUR_PLACES = [
 
 type Model = 'sugandha' | 'kolatoli' | 'sabrang' | 'none'
 /** The first and the last view of every 3D model */
-export const VIEWS: Record<Model, { open: string; front: string; end: string } | null> = {
-  sugandha: { open: 's-open', front: 's-front', end: 's-end' },
-  kolatoli: { open: 'k-open', front: 'k-front', end: 'k-end' },
-  sabrang: { open: 'b-open', front: 'b-air', end: 'b-end' },
+export const VIEWS: Record<Model, { hero: string; open: string; front: string; end: string } | null> = {
+  sugandha: { hero: 's-hero', open: 's-open', front: 's-front', end: 's-end' },
+  kolatoli: { hero: 'k-hero', open: 'k-open', front: 'k-front', end: 'k-end' },
+  sabrang: { hero: 'b-hero', open: 'b-open', front: 'b-air', end: 'b-end' },
   none: null,
 }
 /** Camera places of the five zones of the city, in the order of the 3D model */
 export const ZONE_VIEWS = ['b-hotels', 'b-studio', 'b-villas', 'b-wheel', 'b-park']
+
+/** What a big number shows on the building of the first screen (dusk.js, heroShow) */
+export const SHOWS = [
+  { label: 'All windows light up', value: 'rooms' },
+  { label: 'A line of light round the land', value: 'land' },
+  { label: 'Floor after floor', value: 'floors' },
+  { label: 'The road in front', value: 'road' },
+  { label: 'The building stands up', value: 'time' },
+  { label: 'City: the zones, one after the other', value: 'zones' },
+  { label: 'City: the plan from above', value: 'plan' },
+]
+/** Gold rings on the building of the first screen (dusk/places.js, POINTS) */
+export const RINGS = [
+  { label: 'Sugandha: lobby', value: 's-lobby' },
+  { label: 'Sugandha: pool', value: 's-pool' },
+  { label: 'Sugandha: terrace over the beach', value: 's-dining' },
+  { label: 'Sugandha: canopy deck', value: 's-deck' },
+  { label: 'Kolatoli: glass dome (road side)', value: 'k-dome' },
+  { label: 'Kolatoli: lawn', value: 'k-lawn' },
+  { label: 'Kolatoli: roof', value: 'k-roof' },
+  { label: 'Kolatoli: ground floor', value: 'k-lounge' },
+]

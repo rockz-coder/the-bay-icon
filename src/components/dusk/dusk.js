@@ -12,7 +12,7 @@ import { kolatoli } from '../world/kolatoli.js'
 import { plate } from '../world/shapes.js'
 import { sugandha } from '../world/sugandha.js'
 import { city } from './city.js'
-import { CENTRE, SHOTS, SPOTS, ZONE_LIGHT } from './places.js'
+import { CENTRE, FLOORS, LAND, MARKS, MOON, POINTS, ROAD, SHOTS, SHOW_SHOT, SPOTS, ZONE_LIGHT } from './places.js'
 
 const GROUND = 1.7
 const MIDDLE = 800 // of the whole coast
@@ -33,7 +33,7 @@ const beachY = (x, z) => GROUND - Math.max(0, z - shore(x)) * 0.075
 const AIR = { uTop: '#191229', uMid: '#563a57', uLow: '#cf9079', uGlow: '#ffcf98', uSea: '#1f1728' }
 
 const SKY = /* glsl */ `
-uniform vec3 uTop, uMid, uLow, uGlow, uSun; uniform float uTime, uNight, uFog, uClip, uGrow; uniform vec4 uSpot; uniform vec2 uSpotB;
+uniform vec3 uTop, uMid, uLow, uGlow, uSun; uniform float uTime, uNight, uFog, uClip, uGrow, uLit, uBand, uBandK, uSweep, uSweepK, uMoonK; uniform vec4 uTouch; uniform vec3 uMoon; uniform vec4 uSpot; uniform vec2 uSpotB;
 float inZone(vec2 p){ vec2 q = abs(p - uSpot.xy) - uSpotB + 26.; return 1. - smoothstep(18., 40., length(max(q, 0.)) + min(max(q.x, q.y), 0.)); }
 vec3 skyBase(vec3 d){
   float y = max(d.y, 0.);
@@ -96,7 +96,16 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     uNight: { value: 0.72 },
     uFog: { value: 0.00085 },
     uClip: { value: 0 },
-    uGrow: { value: 1e4 },
+    uGrow: { value: 1e4 }, // the building stands up to this height
+    // what the first screen can show on the building (hero): lit floors, a gold line, a wave of light, the pointer
+    uLit: { value: 1e4 },
+    uBand: { value: 0 },
+    uBandK: { value: 0 },
+    uSweep: { value: 0 },
+    uSweepK: { value: 0 },
+    uTouch: { value: new T.Vector4(0, 0, 200, 0) },
+    uMoon: { value: new T.Vector3(0, 0.3, -1) },
+    uMoonK: { value: 0 },
     uSpot: { value: new T.Vector4(0, 0, 0, 0) },
     uSpotB: { value: new T.Vector2(50, 50) },
   }
@@ -226,13 +235,29 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
       depthWrite: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec3 vD; ${NOISE}${SKY}
+      float rnd2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+      float soft2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6. - 15.) + 10.);
+        return mix(mix(rnd2(i), rnd2(i + vec2(1,0)), f.x), mix(rnd2(i + vec2(0,1)), rnd2(i + vec2(1,1)), f.x), f.y); }
+      float veil(vec2 p){ return soft2(p)*.5 + soft2(p*2.1 + 5.3)*.28 + soft2(p*4.3 + 1.7)*.14 + soft2(p*8.7)*.08; }
       void main(){
         vec3 d = normalize(vD); vec3 c = skyBase(d);
         // a few long, thin clouds, lit from below
         vec2 q = d.xz/(max(d.y, .02) + .16);
-        float n = fbm(vec2(q.x*.55, q.y*1.7) + uTime*.0035);
-        float cl = smoothstep(.52, .86, n)*smoothstep(.03, .16, d.y)*(1. - smoothstep(.3, .7, d.y));
-        c = mix(c, mix(uLow, uGlow, .35), cl*.34);
+        float n = veil(vec2(q.x*.5, q.y*1.9) + uTime*.0035);
+        float cl = smoothstep(.42, .82, n)*smoothstep(.03, .16, d.y)*(1. - smoothstep(.3, .7, d.y));
+        // the moon rises like a pearl over the hills (first screen)
+        float md = acos(clamp(dot(d, uMoon), -1., 1.))/.062;
+        if(uMoonK > .003){
+          c += vec3(1., .74, .52)*(exp(-md*.62)*.34 + exp(-md*.2)*.12)*uMoonK;
+          vec3 mx = normalize(cross(vec3(0.,1.,0.), uMoon)); vec2 mp = vec2(dot(d, mx), dot(d, cross(uMoon, mx)))/.062;
+          float mz = sqrt(max(0., 1. - dot(mp, mp)));
+          float sea = soft2(mat2(.8,.6,-.6,.8)*mp*1.5 + 21.)*.62 + soft2(mat2(.6,-.8,.8,.6)*mp*2.6 + 4.)*.38;
+          // nacre: cream, rose and a breath of violet, darker to the edge
+          vec3 pearl = mix(vec3(.97,.89,.79), vec3(.80,.62,.60), smoothstep(.34, .66, sea)*.8)*(.62 + .34*mz);
+          pearl += vec3(.06,.0,.08)*(1. - mz)*(.5 + .5*sin(mp.x*5. + mp.y*3.)) + vec3(.10,.08,.06)*pow(max(dot(vec3(mp, mz), normalize(vec3(-.45,.5,.75))), 0.), 6.);
+          c = mix(c, pearl, smoothstep(1.012, .985, md)*uMoonK);
+        }
+        c = mix(c, mix(uLow, uGlow, .35), cl*.3);
         // the first stars
         vec2 g = d.xz/(d.y + .45)*80.; vec2 id = floor(g); float r = hash(id);
         vec2 f = fract(g) - .5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - .5)*.7;
@@ -355,11 +380,13 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
   scene.add(sea)
 
   /* ---------- helpers for the places ---------- */
+  const CUT = 'if(vW.y > uGrow) discard;'
   /** White, wood and stone of the houses: warm light under every balcony */
   const house = matte({ side: T.DoubleSide, roughness: 0.7 }, {
     vary: 'varying vec3 vNw;',
     move: 'vNw = normalize(mat3(modelMatrix)*objectNormal);',
-    shine: `float under = smoothstep(-.35, -.8, vNw.y); float wall = 1. - abs(vNw.y);
+    paint: CUT,
+    shine: `gl_FragColor.rgb += vec3(1.,.72,.36)*smoothstep(1.5, 0., uGrow - vW.y)*1.3; float under = smoothstep(-.35, -.8, vNw.y); float wall = 1. - abs(vNw.y);
       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.,.77,.50), under*.58);
       gl_FragColor.rgb += vec3(.10,.05,.025)*wall;`,
   })
@@ -369,7 +396,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
   const water = ({ x, y, z, line }) => {
     const m = one(plate(line, 0.05), shader({
       ...pane,
-      fragmentShader: `varying vec3 vW; ${NOISE}${SKY} void main(){ if(uClip>.5 && vW.y<0.) discard; float n=noise(vW.xz*.42+uTime*.16)*noise(vW.xz*.7-uTime*.12);
+      fragmentShader: `varying vec3 vW; ${NOISE}${SKY} void main(){ if(uClip>.5 && vW.y<0.) discard; ${CUT} float n=noise(vW.xz*.42+uTime*.16)*noise(vW.xz*.7-uTime*.12);
         vec3 v=normalize(vW-cameraPosition); vec3 r=reflect(v,normalize(vec3(n*.12-.03,1.,n*.1-.03))); float f=.12+.88*pow(1.-max(-v.y,0.),3.);
         vec3 c=mix(vec3(.05,.27,.32),vec3(.20,.55,.56),smoothstep(.05,.7,n)*.6+.1); c=mix(c,skyBase(normalize(vec3(r.x,abs(r.y),r.z))),f*.8);
         gl_FragColor=vec4(c,1.); ${SPOT} gl_FragColor.rgb=far(gl_FragColor.rgb,vW,cameraPosition); }`,
@@ -383,7 +410,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     for (let i = 0; i < p.count; i++) p.setZ(i, -Math.pow((p.getX(i) * 2) / w, 2) * 0.9 + (0.5 - p.getY(i) / (top - low)) * 0.35)
     const m = one(g, shader({
       ...pane, side: T.DoubleSide, transparent: true,
-      fragmentShader: `varying vec3 vW; varying vec2 vU; ${NOISE}${SKY} void main(){
+      fragmentShader: `varying vec3 vW; varying vec2 vU; ${NOISE}${SKY} void main(){ ${CUT}
         float a=noise(vec2(vU.x*34., vU.y*2.2+uTime*1.3)); float b=noise(vec2(vU.x*96., vU.y*5.+uTime*2.2)); float k=a*.6+b*.4;
         vec3 c=mix(vec3(.62,.55,.58),vec3(1.,.95,.90),smoothstep(.3,.72,k)); c=mix(c,vec3(1.,.80,.52),(1.-vU.y)*.55);
         gl_FragColor=vec4(far(c,vW,cameraPosition), .74+.26*smoothstep(.25,.6,k)); }`,
@@ -440,7 +467,12 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
         fragmentShader: `varying float vR; varying vec2 vU; varying vec3 vW, vN, vT, vI; ${SKY}
           void main(){
             if(uClip>.5 && vW.y<0.) discard;
+            ${CUT}
             float hall=step(1.5,vI.z); float on=min(vI.z,1.);
+            // floor by floor, a wave from left to right, and the windows near the pointer
+            on=max(on, uSweepK*smoothstep(uSweep+3., uSweep-5., vW.x)); on*=smoothstep(uLit+.8, uLit-.8, vW.y);
+            float wave=uSweepK*exp(-pow((vW.x-uSweep)*.13,2.)); float near=uTouch.w*smoothstep(1.,.1,length(gl_FragCoord.xy-uTouch.xy)/uTouch.z);
+            on=max(on, near);
             vec3 rd=normalize(vT); rd.z=min(rd.z,-.02); vec2 s=vI.xy*.5; vec2 p=(vU-.5)*vI.xy; float D=mix(4.6,8.5,hall);
             vec3 k=vec3((sign(rd.x)*s.x-p.x)/rd.x,(sign(rd.y)*s.y-p.y)/rd.y,-D/rd.z); float t=min(k.x,min(k.y,k.z)); vec3 q=vec3(p,0.)+rd*t; float deep=clamp(-q.z/D,0.,1.);
             vec3 tone=mix(vec3(1.,.70,.40),vec3(1.,.82,.58),vR);
@@ -455,7 +487,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
             // curtains at both sides
             float open=mix(.30+.16*fract(vR*9.1),.5,hall); float cur=smoothstep(open,open+.012,abs(vU.x-.5)); float fold=.78+.22*sin(vU.x*70.+vR*9.);
             c=mix(c,vec3(.96,.72,.48)*fold*.86,cur*.86);
-            c*=mix(.13,1.,smoothstep(.15,.95,on)); c+=vec3(.05,.035,.05)*(1.-on);
+            c*=mix(.13,1.,smoothstep(.15,.95,on))*(1.+wave*.7+near*.5); c+=vec3(.05,.035,.05)*(1.-on);
             // the sky in the glass
             vec3 v=normalize(vW-cameraPosition), N=normalize(vN); vec3 r=reflect(v,N); r.y=abs(r.y); float f=.06+.94*pow(1.-max(dot(-v,N),0.),3.6);
             c=mix(c,skyBase(normalize(r)),clamp(f,0.,.86)*.9);
@@ -504,13 +536,15 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     const line = one(made(rails.gold), shader({
       side: T.DoubleSide,
       vertexShader: pane.vertexShader,
-      fragmentShader: `varying vec3 vW; ${SKY} void main(){ if(uClip>.5 && vW.y<0.) discard; gl_FragColor=vec4(far(vec3(.93,.68,.40),vW,cameraPosition),1.); }`,
+      fragmentShader: `varying vec3 vW; ${SKY} void main(){ if(uClip>.5 && vW.y<0.) discard; ${CUT}
+        float lit=uBandK*smoothstep(uBand+.5,uBand-.2,vW.y); float edge=uBandK*exp(-pow((vW.y-uBand)*.7,2.));
+        gl_FragColor=vec4(far(mix(vec3(.93,.68,.40),vec3(1.,.90,.66),max(lit,edge)),vW,cameraPosition),1.); }`,
     }), { shadow: false })
     line.renderOrder = 1
     const glass = one(made(rails.glass), shader({
       side: T.DoubleSide, transparent: true, depthWrite: false,
       vertexShader: 'varying vec3 vW, vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }',
-      fragmentShader: `varying vec3 vW, vN; ${SKY} void main(){ if(uClip>.5 && vW.y<0.) discard; vec3 v=normalize(vW-cameraPosition), N=normalize(vN); if(dot(v,N)>0.) N=-N;
+      fragmentShader: `varying vec3 vW, vN; ${SKY} void main(){ if(uClip>.5 && vW.y<0.) discard; ${CUT} vec3 v=normalize(vW-cameraPosition), N=normalize(vN); if(dot(v,N)>0.) N=-N;
         vec3 r=reflect(v,N); r.y=abs(r.y); float f=.1+.9*pow(1.-max(dot(-v,N),0.),3.); gl_FragColor=vec4(far(mix(vec3(.90,.72,.62),skyBase(normalize(r)),.75),vW,cameraPosition),clamp(.10+f*.55,0.,.7)); }`,
     }), { shadow: false })
     glass.renderOrder = 3
@@ -518,6 +552,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
 
   /* bushes on the terraces, round garden trees, palms */
   const green = {}
+  const POP = '\n#ifdef USE_INSTANCING\n transformed *= smoothstep(uGrow + .5, uGrow - 2.5, instanceMatrix[3].y);\n#endif\n'
   {
     // a ball that is not quite round
     const leaves = new T.IcosahedronGeometry(1, 2)
@@ -534,7 +569,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     for (const [x, y, z, r, c] of [[0, 0.1, 0, 0.7, '#55663f'], [0.6, 0.02, 0.1, 0.5, '#66774a'], [-0.6, 0, -0.1, 0.55, '#465738']])
       b.add(BALL, c, { at: [x, y, z], size: [r, r * 0.62, r * 0.75], turn: [x, z * 5, y * 3] })
     const bush = b.done()
-    const leaf = matte({}, { head: 'attribute float aPhase;', move: 'transformed.x += position.y*sin(uTime*.9+aPhase)*.03;' })
+    const leaf = matte({}, { head: 'attribute float aPhase; uniform float uGrow;', move: `transformed.x += position.y*sin(uTime*.9+aPhase)*.03;${POP}` })
     green.bushes = (list) => {
       const l = list.filter((_, i) => (small ? i % 3 === 0 : i % 3 < 2))
       const mesh = many(bush.clone(), leaf, l.length, { colors: () => pick(['#ffffff', '#dfe6c2', '#c3cfae']) })
@@ -545,7 +580,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
       t.add(leaves, c, { at: [x, y, z], size: [r, r * 0.86, r], turn: [x * 3, y, z * 4] })
     const tree = t.done()
     green.trees = (list, shine = '') => {
-      const m = matte({}, { shine, paint: 'diffuseColor.rgb *= .62 + .76*noise(vW.xz*2.6 + vW.y*3.1);', head: 'attribute float aPhase;', move: 'float hi = smoothstep(2.,7.,position.y); transformed.x += hi*sin(uTime*.6+aPhase)*.07; vColor *= .42 + .75*smoothstep(2.6, 7., position.y);' })
+      const m = matte({}, { shine, paint: 'diffuseColor.rgb *= .62 + .76*noise(vW.xz*2.6 + vW.y*3.1);', head: 'attribute float aPhase; uniform float uGrow;', move: `float hi = smoothstep(2.,7.,position.y); transformed.x += hi*sin(uTime*.6+aPhase)*.07; vColor *= .42 + .75*smoothstep(2.6, 7., position.y);${POP}` })
       const mesh = many(tree.clone(), m, list.length, { mirror: true, colors: () => pick(['#ffffff', '#dcdcc4', '#c4ccb6', '#e2d6bc']) })
       list.forEach(([x, y, z, s], i) => put(mesh, i, x, y, z, rnd(6), s))
     }
@@ -600,7 +635,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     const mesh = new T.Points(g, shader({
       transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       vertexShader: `attribute vec3 aCol; attribute float aSize; uniform float uPx; ${SKY} varying vec3 vC;
-        void main(){ vec4 q = modelViewMatrix*vec4(position,1.); vC = aCol*.62*mix(1., mix(.1, 1.15, inZone(position.xz)), uSpot.w);
+        void main(){ vec4 q = modelViewMatrix*vec4(position,1.); vC = step(position.y, uGrow + 1.)*step(position.y, uLit + 3.)*aCol*.62*mix(1., mix(.1, 1.15, inZone(position.xz)), uSpot.w);
         gl_Position = projectionMatrix*q; gl_PointSize = clamp(aSize*1.25*uPx/-q.z, 0., uPx*.09); }`,
       fragmentShader: 'varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(1.-r,0.),2.6)*.55+smoothstep(.2,.06,r)*.8; gl_FragColor=vec4(vC*a,1.); }',
     }, { uPx }))
@@ -639,7 +674,7 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
   }
 
   /* ---------- the three places; each is built when somebody comes near ---------- */
-  const W = { T, U, kit, one, many, put, matte, house, shader, lin, water, fall, sign, glassOf, green, rnd, pick, cyl, BOX, BALL, GROUND, NOISE, SKY, SPOT, edge, small, quiet: true, stand: () => {}, lights }
+  const W = { T, U, kit, one, many, put, matte: (o, p = {}) => matte(o, { ...p, paint: CUT + (p.paint || '') }), house, shader, lin, water, fall, sign, glassOf, green, rnd, pick, cyl, BOX, BALL, GROUND, NOISE, SKY, SPOT, edge, small, quiet: true, stand: () => {}, lights }
   const PLACES = {
     s: { x: 0, make: () => sugandha(W, 0) },
     k: { x: 560, make: () => kolatoli(W, 560) },
@@ -653,6 +688,8 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     rails = { gold: [], glass: [] }
     Object.assign(p, p.make())
     if (rails.gold.length) raise()
+    p.land = border(shot[0])
+    p.road = street(shot[0])
     stage = scene
     scene.add(p.group)
   }
@@ -723,33 +760,186 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
   let mean = 0.016
   const pointer = { x: 0, y: 0 }
   const lean = { x: 0, y: 0 }
-  const shotOf = (name) => {
+  /** A camera place as a pose; without its own phone view it stands further away there */
+  const poseOf = (name) => {
     const s = SHOTS[name] || SHOTS['s-open']
-    return width < height && s.tall ? { ...s, ...s.tall } : s
+    const at = (SHOTS[name] ? name : 's')[0]
+    if (width >= height) return { shift: [0, 0], ...s, at }
+    if (s.tall) return { shift: [0, 0], ...s, ...s.tall, at }
+    return { at, t: s.t, p: s.p.map((v, i) => s.t[i] + (v - s.t[i]) * 1.45), fov: Math.min(62, s.fov * 1.2), shift: [0, 0.2] }
   }
-  const eye = new T.Vector3()
-  const goal = new T.Vector3()
-  const pose = { fov: 40, sx: 0, sy: 0 }
-  const aim = (A, B, u, t) => {
-    const [a, b] = [shotOf(A), shotOf(B)]
-    const f = A === B ? 0 : u * u * u * (u * (u * 6 - 15) + 10)
-    if (A[0] === B[0] && f > 0) {
-      // round the building, never through it
-      const [cx, cz] = CENTRE[A[0]]
+  const ease = (u) => u * u * u * (u * (u * 6 - 15) + 10)
+  /** Between two poses: round the building when it is the same one, never through it */
+  const between = (a, b, f) => {
+    if (f <= 0) return a
+    if (f >= 1) return b
+    const all = {
+      at: f < 0.5 ? a.at : b.at,
+      t: a.t.map((v, i) => mix(v, b.t[i], f)),
+      fov: mix(a.fov, b.fov, f),
+      shift: [mix(a.shift[0], b.shift[0], f), mix(a.shift[1], b.shift[1], f)],
+    }
+    if (a.at === b.at) {
+      const [cx, cz] = CENTRE[a.at]
       const polar = (p) => [Math.atan2(p[0] - cx, p[2] - cz), Math.hypot(p[0] - cx, p[2] - cz)]
       const [[wa, ra], [wb, rb]] = [polar(a.p), polar(b.p)]
       let turn = wb - wa
       if (turn > Math.PI) turn -= Math.PI * 2
       if (turn < -Math.PI) turn += Math.PI * 2
       const w = wa + turn * f
-      const r = mix(ra, rb, f) + Math.sin(f * Math.PI) * Math.abs(turn) * (A[0] === 'b' ? 30 : 16)
-      eye.set(cx + Math.sin(w) * r, mix(a.p[1], b.p[1], f), cz + Math.cos(w) * r)
-    } else {
-      const way = Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2])
-      const out = Math.sin(f * Math.PI)
-      eye.set(mix(a.p[0], b.p[0], f), mix(a.p[1], b.p[1], f) + out * Math.min(46, way * 0.05), mix(a.p[2], b.p[2], f) + out * Math.min(60, way * 0.08))
+      const r = mix(ra, rb, f) + Math.sin(f * Math.PI) * Math.abs(turn) * (a.at === 'b' ? 30 : 16)
+      return { ...all, p: [cx + Math.sin(w) * r, mix(a.p[1], b.p[1], f), cz + Math.cos(w) * r] }
     }
-    goal.set(...a.t.map((v, i) => mix(v, b.t[i], f)))
+    const way = Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2])
+    const out = Math.sin(f * Math.PI)
+    return { ...all, p: [mix(a.p[0], b.p[0], f), mix(a.p[1], b.p[1], f) + out * Math.min(46, way * 0.05), mix(a.p[2], b.p[2], f) + out * Math.min(60, way * 0.08)] }
+  }
+
+  /* ---------- the first screen: the visitor turns the building and looks closer ---------- */
+  const hand = { name: '', from: null, u: 1, time: 1, yaw: 0, pitch: 0, base: [0, 0], show: '', since: 0, age: 0, pose: null, floor: 0 }
+  const turned = (pose, yaw, pitch) => {
+    if (!yaw && !pitch) return pose
+    const [cx, cz] = CENTRE[pose.at]
+    const [c, d] = [Math.cos(yaw), Math.sin(yaw)]
+    const spin = ([x, y, z]) => [cx + (x - cx) * c + (z - cz) * d, y, cz - (x - cx) * d + (z - cz) * c]
+    const p = spin(pose.p)
+    p[1] = Math.max(4, p[1] + pitch * Math.hypot(p[0] - cx, p[2] - cz))
+    return { ...pose, p, t: spin(pose.t) }
+  }
+  const heroPose = (h, dt) => {
+    const at = h.cam[0]
+    const name = h.point ? POINTS[h.point]?.shot || h.cam : (h.show && SHOW_SHOT[at]?.[h.show]) || h.cam
+    if (name !== hand.name) {
+      // a new place: start where the camera is now
+      hand.from = hand.pose || null
+      hand.u = hand.pose && !calm ? 0 : 1
+      hand.time = hand.pose && hand.pose.at !== name[0] ? 4.6 : 2.6
+      hand.name = name
+      hand.base = [h.yaw, h.pitch]
+      hand.yaw = hand.pitch = 0
+      h.v = 0
+    }
+    hand.u = Math.min(1, hand.u + dt / hand.time)
+    // the hand of the visitor, with a little weight
+    if (!h.drag && h.v) {
+      h.yaw += h.v * dt
+      h.v *= Math.exp(-dt * 2.2)
+      if (Math.abs(h.v) < 0.002) h.v = 0
+    }
+    const [wide, low, high] = h.point ? [0.4, -0.05, 0.25] : at === 'b' ? [Math.PI, -0.12, 0.5] : [Math.PI, -0.1, 0.55]
+    const yaw = clamp(h.yaw - hand.base[0], -wide, wide)
+    if (wide < 3) h.yaw = hand.base[0] + yaw
+    const pitch = clamp(h.pitch - hand.base[1], low, high)
+    h.pitch = hand.base[1] + pitch
+    hand.yaw += ((wide < 3 ? yaw : h.yaw - hand.base[0]) - hand.yaw) * (calm ? 1 : Math.min(1, dt * 9))
+    hand.pitch += (pitch - hand.pitch) * (calm ? 1 : Math.min(1, dt * 9))
+    const to = turned(poseOf(name), hand.yaw, hand.pitch)
+    hand.pose = hand.from ? between(hand.from, to, ease(hand.u)) : to
+    // arriving: from close over the water back to the whole building
+    if (hand.age < 1 && !calm) {
+      const k = 1 - ease(hand.age)
+      const p = hand.pose.p
+      return { ...hand.pose, p: [p[0] - k * 34, p[1] + k * 5, p[2] + k * 46] }
+    }
+    return hand.pose
+  }
+
+  /** What a number shows on the building. Everything goes back to normal when k falls to 0. */
+  const heroShow = (h, dt, on) => {
+    const at = hand.name[0] || 's'
+    const show = on && h ? h.show : ''
+    if (show !== hand.show) Object.assign(hand, { show, since: 0 })
+    hand.since += dt
+    if (on) hand.age = Math.min(1, hand.age + dt / 3.4)
+    const t = calm ? 99 : Math.max(0, hand.since - 0.9) // the camera first
+    const go = (k, want, speed = 3) => k + (want - k) * (calm ? 1 : Math.min(1, dt * speed))
+    const f = FLOORS[at]
+    U.uMoonK.value = go(U.uMoonK.value, on ? 1 : 0, 1.6)
+    // rooms: a wave of light from one end to the other
+    U.uSweepK.value = go(U.uSweepK.value, show === 'rooms' ? 1 : 0)
+    if (show === 'rooms') U.uSweep.value = f.x - 70 + soft(0, 1, t / 3.2) * 145
+    // floors: one after the other
+    U.uBandK.value = go(U.uBandK.value, show === 'floors' ? 1 : 0)
+    let lit = 1e4
+    if (show === 'floors') {
+      hand.floor = Math.min(13, Math.floor(t / 0.24))
+      U.uBand.value = f.y + (hand.floor - 1) * f.h
+      if (hand.floor < 13) lit = hand.floor ? f.y + hand.floor * f.h - 0.4 : 0
+    } else if (hand.age < 1 && !calm) lit = GROUND + soft(0.12, 0.96, hand.age) * 66
+    U.uLit.value = lit < 1e4 ? lit : U.uLit.value < 200 ? U.uLit.value + dt * 60 : 1e4
+    // time: the hotel stands up from the ground
+    let grow = 1e4
+    if (show === 'time' && t < 5.2) grow = GROUND + 2 + soft(0, 1, t / 5.2) * (f.top - GROUND)
+    U.uGrow.value = grow < 1e4 ? (hand.since < 0.9 ? 1e4 : grow) : U.uGrow.value < 200 ? U.uGrow.value + dt * 90 : 1e4
+    for (const p of Object.values(PLACES))
+      for (const key of ['land', 'road']) {
+        const m = p[key]
+        if (!m) continue
+        const want = show === key && p === PLACES[at] ? 1 : 0
+        const q = m.material.uniforms
+        q.uK.value = go(q.uK.value, want)
+        if (want) q.uDraw.value = soft(0, 1, t / 2.6)
+        m.visible = q.uK.value > 0.01
+      }
+    hand.zone = show === 'zones' && !calm ? Math.floor(t / 1.5) % 5 : -1
+    if (show === 'zones') return hand.zone
+    return h && on ? h.zone : -1
+  }
+
+  /** A border of light round the land, drawn once around, and the road in front of it */
+  const border = (at) => {
+    const [x1, z1, x2, z2] = LAND[at]
+    const line = [[x1, z2], [x2, z2], [x2, z1], [x1, z1], [x1, z2]]
+    const long = line.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0)
+    const pos = []
+    const way = []
+    const quad = (a, b, y1, y2, u1, u2, kind) => {
+      pos.push(a[0], y1, a[1], b[0], y1, b[1], b[0], y2, b[1], a[0], y1, a[1], b[0], y2, b[1], a[0], y2, a[1])
+      way.push(u1, 0, kind, u2, 0, kind, u2, 1, kind, u1, 0, kind, u2, 1, kind, u1, 1, kind)
+    }
+    const h = at === 'b' ? 16 : 6
+    let d = 0
+    for (let i = 0; i < 4; i++) {
+      const n = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1])
+      quad(line[i], line[i + 1], GROUND, GROUND + h, d / long, (d + n) / long, 0)
+      quad(line[i], line[i + 1], GROUND, GROUND + (at === 'b' ? 1.6 : 0.5), d / long, (d + n) / long, 1)
+      d += n
+    }
+    return light(pos, way, `float a = vA.z > .5 ? 1. : pow(1. - vA.y, 2.2)*.5; a *= step(vA.x, uDraw);
+      a += exp(-pow((vA.x - uDraw)*70., 2.))*(1. - vA.y)*step(uDraw, .995);`)
+  }
+  const street = (at) => {
+    const r = ROAD[at]
+    if (!r) return null
+    const [x1, z1, x2, z2] = r
+    const y = GROUND + 0.35
+    const pos = [x1, y, z1, x2, y, z1, x2, y, z2, x1, y, z1, x2, y, z2, x1, y, z2]
+    const way = [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0]
+    return light(pos, way, `float e = min(vA.y, 1. - vA.y); float ends = smoothstep(0., .12, vA.x)*smoothstep(1., .88, vA.x);
+      float a = smoothstep(.055, .03, e) + .13 + .5*smoothstep(.03, .015, abs(vA.y - .5))*step(.45, fract(vA.x*16. - uTime*.35)); a *= ends*step(vA.x, uDraw);`)
+  }
+  const light = (pos, way, look) => {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    g.setAttribute('aWay', new T.Float32BufferAttribute(way, 3))
+    const m = one(g, shader({
+      side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: 'attribute vec3 aWay; varying vec3 vA; void main(){ vA = aWay; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+      fragmentShader: `varying vec3 vA; uniform float uDraw, uK, uTime; void main(){ ${look} gl_FragColor = vec4(vec3(1., .78, .46)*a*uK, 1.); }`,
+    }, { uDraw: { value: 0 }, uK: { value: 0 } }), { shadow: false, mirror: false })
+    m.frustumCulled = false
+    m.renderOrder = 6
+    m.visible = false
+    return m
+  }
+
+  const eye = new T.Vector3()
+  const goal = new T.Vector3()
+  const moon = new T.Vector3()
+  const aim = (A, B, u, t) => {
+    const pose = between(A, B, ease(u))
+    eye.set(...pose.p)
+    goal.set(...pose.t)
     const d = eye.distanceTo(goal)
     if (!calm) {
       eye.x += Math.sin(t * 0.09) * d * 0.012 + lean.x * d * 0.02
@@ -758,14 +948,11 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     camera.position.copy(eye)
     camera.lookAt(goal)
     const fix = width < height ? 1 : clamp(1.72 / (width / height), 0.94, 1.32) // narrow windows see a little more
-    pose.fov = Math.min(74, mix(a.fov, b.fov, f) * fix)
-    pose.sx = mix(a.shift?.[0] || 0, b.shift?.[0] || 0, f)
-    pose.sy = mix(a.shift?.[1] || 0, b.shift?.[1] || 0, f)
-    camera.fov = pose.fov
+    camera.fov = Math.min(74, pose.fov * fix)
     camera.updateProjectionMatrix()
     // the building stands beside the words: the picture moves, the lines stay straight
-    camera.projectionMatrix.elements[8] = -pose.sx * 2
-    camera.projectionMatrix.elements[9] = -pose.sy * 2
+    camera.projectionMatrix.elements[8] = -pose.shift[0] * 2
+    camera.projectionMatrix.elements[9] = -pose.shift[1] * 2
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.updateMatrixWorld()
   }
@@ -800,11 +987,14 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
     mirrorCam.matrixWorldInverse.copy(mirrorCam.matrixWorld).invert()
     SEA.uMat.value.multiplyMatrices(mirrorCam.projectionMatrix, mirrorCam.matrixWorldInverse)
     U.uClip.value = 1
+    const touch = U.uTouch.value.w
+    U.uTouch.value.w = 0
     sea.visible = false
     dome.position.copy(mirrorCam.position)
     renderer.setRenderTarget(mirror)
     renderer.render(scene, mirrorCam)
     U.uClip.value = 0
+    U.uTouch.value.w = touch
     sea.visible = true
   }
 
@@ -824,14 +1014,51 @@ export const Dusk = (canvas, { small = false, calm = false } = {}) => {
         return [at.x * 0.5 + 0.5, 0.5 - at.y * 0.5, under]
       }),
     /** a → b = camera places, u = how far between them, zone = the lit zone of the city (-1 = all) */
-    draw: ({ t, dt, a, b, u, zone = -1 }) => {
+    /** Where the rings are on the screen: [x, y, seen, the zone that is lit now], x and y in 0 … 1 */
+    rings: (keys) =>
+      keys.map((key) => {
+        const [x, y, z, nx = 0, nz = 0] = POINTS[key]?.at || [0, 0, 0]
+        const seen = !(nx || nz) || (camera.position.x - x) * nx + (camera.position.z - z) * nz > 0
+        at.set(x, y, z).project(camera)
+        return [at.x * 0.5 + 0.5, 0.5 - at.y * 0.5, seen && y < U.uGrow.value && at.z < 1 && hand.age > 0.8 && hand.u > 0.7, hand.show === 'zones' && key === `b-${hand.zone + 1}`]
+      }),
+    mark: () => {
+      const place = hand.name[0]
+      const m = MARKS[place]?.[hand.show || 'rest']
+      if (!m || hand.age < 0.9) return null
+      const f = FLOORS[place]
+      let y = m[1] // floors and time: the label goes up with the building, not higher than this
+      if (hand.show === 'floors') y = Math.min(y, Math.max(U.uBand.value, f.y))
+      if (hand.show === 'time') y = Math.min(y, U.uGrow.value)
+      at.set(m[0], y, m[2]).project(camera)
+      if (at.z > 1) return null
+      return [at.x * 0.5 + 0.5, 0.5 - at.y * 0.5, hand.show === 'floors' ? hand.floor : 0, hand.since > 1 && hand.u > 0.35]
+    },
+    /** hero = what the visitor does on the first screen (stage.ts); its camera place has the name "hero" */
+    draw: ({ t, dt, a, b, u, zone = -1, hero = null }) => {
       const time = calm ? 12 : t
-      need(u < 0.5 ? a : b)
+      const inHero = a === 'hero' && u < 0.6
+      if (a === 'hero') need(hero.cam)
+      else need(u < 0.5 ? a : b)
       if (u > 0.01) need(b)
       U.uTime.value = time
       lean.x += (pointer.x - lean.x) * Math.min(1, dt * 1.6)
       lean.y += (pointer.y - lean.y) * Math.min(1, dt * 1.6)
-      aim(a, b, clamp(u), time)
+      const start = a === 'hero' ? heroPose(hero, dt) : poseOf(a)
+      const lights = heroShow(hero, dt, inHero)
+      if (inHero) zone = lights
+      aim(start, b === 'hero' ? start : poseOf(b), clamp(u), time)
+      if (a === 'hero') {
+        // the moon stands behind the building, as the first view sees it
+        const m = MOON[hand.name[0]]
+        const from = poseOf(`${hand.name[0]}-hero`).p
+        const k = width < height ? m.tall || m.at : m.at
+        moon.set(k[0] - from[0], (k[1] - from[1]) * mix(0.35, 1, ease(hand.age)), k[2] - from[2]).normalize()
+        U.uMoon.value.lerp(moon, frames ? Math.min(1, dt * 1.4) : 1).normalize()
+        const [x, y, k2] = hero.touch
+        const h = canvas.height
+        U.uTouch.value.set(x * canvas.width, (1 - y) * h, h * 0.13, mix(U.uTouch.value.w, inHero ? k2 : 0, Math.min(1, dt * 6)))
+      } else U.uTouch.value.w = 0
       // the light of one zone
       const z = ZONE_LIGHT[zone]
       spot += ((z ? 1 : 0) - spot) * (calm ? 1 : Math.min(1, dt * 2.6))

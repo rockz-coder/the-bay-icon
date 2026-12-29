@@ -1785,6 +1785,8 @@ export interface Project {
     | {
         value: string;
         label: string;
+        show?: ('rooms' | 'land' | 'floors' | 'road' | 'time' | 'zones' | 'plan') | null;
+        note?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1860,6 +1862,10 @@ export interface Project {
         details?: string | null;
         image: number | Media;
         image2?: (number | null) | Media;
+        /**
+         * A click on the ring opens this picture and text. Empty = no ring.
+         */
+        ring?: ('s-lobby' | 's-pool' | 's-dining' | 's-deck' | 'k-dome' | 'k-lawn' | 'k-roof' | 'k-lounge') | null;
         id?: string | null;
       }[]
     | null;
@@ -3461,6 +3467,8 @@ export interface ProjectsSelect<T extends boolean = true> {
     | {
         value?: T;
         label?: T;
+        show?: T;
+        note?: T;
         id?: T;
       };
   cardImage?: T;
@@ -3498,6 +3506,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         details?: T;
         image?: T;
         image2?: T;
+        ring?: T;
         id?: T;
       };
   zones?:

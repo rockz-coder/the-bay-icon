@@ -10,7 +10,8 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { DuskScene } from '@/components/dusk/DuskScene'
-import { Chapter, Figures, Life, Mosaic, Rail } from '@/components/dusk/parts'
+import { HeroStage } from '@/components/dusk/HeroStage'
+import { Chapter, Life, Mosaic, Rail, ringsOf } from '@/components/dusk/parts'
 import { Crumbs, Faq, JsonLd, absolute } from '@/components/homeDay/JsonLd'
 import { FormCard } from '@/components/homeDay/Sections'
 import { HL, Head, More, QuestionList } from '@/components/homeDay/parts'
@@ -86,18 +87,30 @@ export default async function ProjectPage({ params }: Args) {
         }}
       />
 
-      <Chapter cam={views?.open} image={cover} name="dk-first">
-        <div className="dk-open">
+      <Chapter cam={views && 'hero'} image={cover} name="dk-first dk-hero">
+        <HeroStage
+          cam={views?.hero}
+          items={(p.numbers || []).map((n, i) => ({
+            id: n.id || String(i),
+            value: n.value,
+            label: n.label,
+            note: n.note,
+            show: views && n.show,
+          }))}
+          places={ringsOf(p)}
+        >
           <h1>
             <HeadingText goldClass={HL} text={p.heading} />
           </h1>
-          <div className="dk-low">
-            <Figures count={5} items={p.numbers} />
-            <div>
-              <Paragraphs text={p.intro} />
-            </div>
+          <div>
+            <Paragraphs text={p.intro} />
           </div>
-        </div>
+          <div className="bd-row">
+            <a className="bd-btn" href="#ask">
+              {zones.length ? 'Be on the first list' : 'Ask our team'}
+            </a>
+          </div>
+        </HeroStage>
       </Chapter>
 
       {tour.length > 0 && (

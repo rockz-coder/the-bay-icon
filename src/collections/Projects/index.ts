@@ -8,7 +8,7 @@ import { plainText, textField } from '../../blocks/page/fields'
 import { demoField } from '../../fields/demoField'
 import { metaTab } from '../../fields/metaTab'
 import { HOTEL_GROUP } from '../../lib/hotel/constants'
-import { TOUR_PLACES } from '../../lib/hotel/tour'
+import { RINGS, SHOWS, TOUR_PLACES } from '../../lib/hotel/tour'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateProject, revalidateProjectDelete } from './hooks'
 
@@ -87,6 +87,20 @@ export const Projects: CollectionConfig<'projects'> = {
                   fields: [
                     plainText('value', 'Number', { required: true, width: '40%', placeholder: '522' }),
                     plainText('label', 'Text', { required: true, width: '60%', placeholder: 'rooms and suites' }),
+                  ],
+                },
+                // Bay Icon: a click on the number shows it on the building
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'show',
+                      type: 'select',
+                      label: 'Shows on the 3D building',
+                      options: SHOWS,
+                      admin: { width: '40%' },
+                    },
+                    plainText('note', 'Small text on the building', { width: '60%', placeholder: '65,340 square feet' }),
                   ],
                 },
               ],
@@ -190,6 +204,13 @@ export const Projects: CollectionConfig<'projects'> = {
                   type: 'upload',
                   relationTo: 'media',
                   label: 'Small round picture (a detail)',
+                },
+                {
+                  name: 'ring',
+                  type: 'select',
+                  label: 'Gold ring on the 3D building (first screen)',
+                  options: RINGS,
+                  admin: { description: 'A click on the ring opens this picture and text. Empty = no ring.' },
                 },
               ],
             },

@@ -23,6 +23,29 @@ const IMAGES = path.resolve(process.cwd(), 'scripts/seed-images/site')
 type Section = Page['layout'][number]
 type Stop = NonNullable<Project['tour']>[number]
 
+type Figure = NonNullable<Project['numbers']>[number]
+const SHOW: Record<string, [Figure['show'], Record<string, string>?]> = {
+  'rooms and suites': ['rooms', { all: 'Rooms and suites in 12 types' }],
+  'decimals of land': ['land', { sugandha: '65,340 square feet of land', kolatoli: '89,298 square feet of land' }],
+  floors: ['floors', { all: 'Basement, ground floor and 13 floors' }],
+  'wide front road': ['road', { all: 'Front road' }],
+  'to completion (target)': ['time', { all: 'Target for completion' }],
+  acres: ['land', { all: 'Acres, with the sea in front' }],
+  zones: ['zones'],
+  'you can register now': ['plan', { all: 'The plan from above' }],
+}
+/** Only places that the 3D model really shows */
+const RING: Record<string, NonNullable<Project['spaces']>[number]['ring']> = {
+  'The lobby': 's-lobby',
+  'The infinity pool': 's-pool',
+  'Dinner at sunset': 's-dining',
+  'The canopy deck': 's-deck',
+  'The dance pavilion': 'k-dome',
+  'The night lawn': 'k-lawn',
+  'The rooftop': 'k-roof',
+  'The reception lounge': 'k-lounge',
+}
+
 const MOOD: Record<string, string> = {
   'mood-pearls': 'A string of white pearls on light stone',
   'mood-spa': 'Rolled towels, candles and honey for a spa treatment',
@@ -206,6 +229,14 @@ const run = async () => {
             : s
         }),
       )
+    // first screen: what every number shows on the building, and the gold rings
+    if ((p.numbers || []).some((n) => SHOW[n.label] && (refresh || !n.show)))
+      data.numbers = (p.numbers || []).map((n) => {
+        const [show, note] = SHOW[n.label] || []
+        return show && (refresh || !n.show) ? { ...n, show, note: note?.[p.slug || ''] || note?.all } : n
+      })
+    if (old.some((s) => RING[s.title] && (refresh || !s.ring)))
+      data.spaces = (data.spaces || old).map((s) => ({ ...s, ring: s.ring || RING[s.title] }))
     // the building does not grow any more
     if (p.storyHeading === 'It grows\n*while you read.*') data.storyHeading = 'Drawn like\n*the shore*'
     if (p.story?.includes('Scroll on: the city shows you one zone after the other.'))

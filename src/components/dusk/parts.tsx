@@ -5,7 +5,8 @@ import type { Media as MediaType, Project } from '@/payload-types'
 
 import { Head } from '../homeDay/parts'
 import { Shell } from '../homePearl'
-import { Paragraphs } from '../pageBlocks/text'
+import { Paragraphs, asMedia } from '../pageBlocks/text'
+import type { HeroPlace } from './HeroStage'
 
 /* Bay Icon: pieces of the design "Still water" (home page and project pages). Styles: dusk.css. */
 
@@ -52,6 +53,31 @@ export const Chapter: React.FC<{
     </div>
   </section>
 )
+
+/** The gold rings on the building of the first screen: places of the hotel, or the zones of the city */
+export const ringsOf = (p: Project, count = 6): HeroPlace[] => {
+  const picture = (m: MediaType | null) =>
+    m && <Media fill imgClassName="bd-cover" resource={m} size="(max-width: 899px) 92vw, 430px" />
+  if (p.model === 'sabrang')
+    return (p.zones || []).map((z, i) => ({
+      ring: `b-${i + 1}`,
+      title: z.title,
+      text: z.text,
+      picture: picture(asMedia(z.image)),
+    }))
+  const seen = new Set<string>()
+  return (p.spaces || [])
+    .filter((x) => x.ring?.[0] === p.model[0] && !seen.has(x.ring) && seen.add(x.ring))
+    .slice(0, count)
+    .map((x) => ({
+      ring: x.ring as string,
+      title: x.title,
+      text: x.text,
+      // a fact that the sentence says already is left out
+      facts: (x.details || '').split('\n').map((s) => s.trim()).filter((s) => (s.match(/[\p{L}\p{N}]{4,}/gu) || []).some((w) => !x.text?.toLowerCase().includes(w.toLowerCase()))),
+      picture: picture(asMedia(x.image)),
+    }))
+}
 
 /** Names of the stops at the lower edge; the thin line shows where you are */
 export const Rail: React.FC<{ label: string; items: { id: string; label: string }[] }> = ({

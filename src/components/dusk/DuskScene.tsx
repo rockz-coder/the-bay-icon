@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react'
 
 import { loadThree } from '../world/SeaScene'
 import type { DuskApi } from './dusk'
+import { stage } from './stage'
 
 type Stop = {
   el: HTMLElement
@@ -48,6 +49,16 @@ export const DuskScene: React.FC = () => {
     let raf = 0
     let before = 0
     let ready = 0
+    let hero: { rings: HTMLElement[]; mark: HTMLElement | null; floor: HTMLElement | null } | null = null
+    /** The parts of the first screen that follow the building (HeroStage.tsx) */
+    const follow = () => {
+      const el = root.querySelector<HTMLElement>('[data-hero]')
+      hero = el && {
+        rings: [...el.querySelectorAll<HTMLElement>('[data-ring]')],
+        mark: el.querySelector<HTMLElement>('[data-mark]'),
+        floor: el.querySelector<HTMLElement>('[data-floor]'),
+      }
+    }
 
     const measure = () => {
       const s = window.scrollY
@@ -142,7 +153,27 @@ export const DuskScene: React.FC = () => {
         b: stops[next].shot,
         u: now - i,
         zone: zone < 0 ? -1 : zone,
+        hero: stops[i].shot === 'hero' ? stage : null,
       })
+      if (stops[i].shot === 'hero') {
+        if (stage.fresh) follow()
+        stage.fresh = false
+        const at = hero ? world.rings(hero.rings.map((el) => el.dataset.ring || '')) : []
+        hero?.rings.forEach((el, k) => {
+          const [x, y, seen, named] = at[k]
+          el.classList.toggle('named', named)
+          el.style.transform = `translate(${(x * width).toFixed(1)}px, ${(y * height).toFixed(1)}px)`
+          el.classList.toggle('on', seen && x > 0.03 && x < 0.97 && y > 0.1 && y < 0.95)
+          el.classList.toggle('left', x > (width < 700 ? 0.5 : 0.82))
+        })
+        const mark = hero?.mark ? world.mark() : null
+        hero?.mark?.classList.toggle('on', Boolean(mark?.[3]))
+        if (mark && hero?.mark) {
+          hero.mark.style.transform = `translate(${(Math.max(0.03, mark[0]) * width).toFixed(1)}px, ${(mark[1] * height).toFixed(1)}px)`
+          hero.mark.classList.toggle('left', mark[0] > (width < 700 ? 0.46 : 0.78))
+          if (hero.floor) hero.floor.textContent = mark[2] ? `Floor ${mark[2]}` : ''
+        }
+      }
       ready++
       if (ready === 2) root.classList.add('live')
       const settled = Math.abs(now - Math.round(now)) < 0.03
@@ -202,11 +233,12 @@ export const DuskScene: React.FC = () => {
       canvas.setAttribute('aria-hidden', 'true')
       box.append(canvas)
       const made = Dusk(canvas, { small: window.innerWidth < 760, calm })
-      if (stops[0]) made.need(stops[0].shot)
+      const first = stops[0]?.shot === 'hero' ? stage.cam : stops[0]?.shot
+      if (first) made.need(first)
       world = made
       canvas.addEventListener('webglcontextlost', () => failed(new Error('context lost')))
       // the next places are built while the visitor still reads the first screen
-      const more = [...new Set(stops.map((p) => p.shot[0]))].filter((k) => k !== stops[0]?.shot[0])
+      const more = [...new Set(stops.map((p) => p.shot).filter((x) => x !== 'hero').map((x) => x[0]))].filter((k) => k !== first?.[0])
       more.forEach((k, n) => setTimeout(() => world?.need(`${k}-`), 1600 + n * 1500))
     }
 

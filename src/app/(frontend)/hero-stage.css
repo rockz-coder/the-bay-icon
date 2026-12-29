@@ -1,0 +1,586 @@
+/*
+ * Bay Icon: the first screen of the home page and the project pages (src/components/dusk/HeroStage.tsx):
+ * words on the left, the 3D building on the right, one line with the details below.
+ */
+.dk-hero .dk-hold {
+  padding: 0;
+}
+.dk-hero .dk-hold::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background:
+    linear-gradient(90deg, rgb(24 16 34 / 0.72), rgb(24 16 34 / 0.4) 34%, transparent 58%),
+    linear-gradient(transparent 62%, rgb(20 13 28 / 0.82) 88%);
+}
+.hs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: 104px clamp(22px, 5.4vw, 104px) 22px;
+  overflow: clip;
+}
+.hs button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.hs :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.dk-hero.on :is(.hs-hand, .hs button, .hs a) {
+  pointer-events: auto;
+}
+/* the next part lies over the lower half of this one: only its links take clicks */
+.dk-tour,
+.dk-rail li {
+  pointer-events: none;
+}
+.dk-tour .dk-rail:has(.on) a {
+  pointer-events: auto;
+}
+.hs-hand {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.hs-hand:active {
+  cursor: grabbing;
+}
+
+/* looking inside: a deeper shade, the words stand in front of lit floors */
+.hs::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(24 16 34 / 0.94), rgb(24 16 34 / 0.82) 28%, transparent 56%);
+  opacity: 0;
+  transition: opacity 0.8s 0.2s;
+}
+.hs[data-inside]::before {
+  opacity: 1;
+}
+
+/* ---- words ---- */
+.hs-main {
+  display: grid;
+  align-items: center;
+  max-width: min(720px, 39vw);
+  padding-bottom: 30px;
+}
+.hs-main > * {
+  grid-area: 1 / 1;
+}
+.hs-words {
+  transition:
+    opacity 0.5s 0.25s,
+    transform 0.7s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hs[data-inside] .hs-words {
+  opacity: 0;
+  transform: translateX(-26px);
+  transition-delay: 0s;
+}
+.bd .hs-words h1 {
+  font-size: clamp(46px, 4.95vw, 96px);
+  line-height: 1.01;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.hs-words h1 + div {
+  max-width: 440px;
+  margin-top: 26px;
+  font-size: 1.06em;
+  text-wrap: pretty;
+}
+.hs-words .bd-row {
+  margin: 32px 0 0;
+}
+
+/* ---- the details: every number shows itself on the building ---- */
+.hs-bar {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+.hs-items {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  max-width: 1080px;
+}
+.hs-items li {
+  position: relative;
+}
+.hs-items li > * {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 18px 0 14px !important;
+  text-align: left;
+}
+.hs-items b {
+  display: block;
+  font-family: var(--disp);
+  font-size: clamp(28px, 2.5vw, 44px);
+  font-weight: 400;
+  line-height: 1.12;
+  color: #fdf6f1;
+  white-space: nowrap;
+  transition: color 0.4s;
+}
+.hs-items span {
+  display: block;
+  max-width: 150px;
+  margin-top: 4px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  opacity: 0.86;
+}
+.hs-names span {
+  max-width: 340px;
+  text-wrap: balance;
+}
+.hs-items [data-now] b {
+  color: var(--accent);
+}
+.hs-items i {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hs-items [data-now] i {
+  transform: none;
+}
+@media (hover: hover) {
+  .hs-items button:hover b {
+    color: var(--accent);
+  }
+  .hs-items button:hover i {
+    transform: none;
+  }
+}
+.hs[data-play] .hs-items [data-now] i {
+  animation: hs-run 7.6s linear both;
+}
+.hs[data-play] .hs-names [data-now] i {
+  animation-duration: 9s;
+}
+@keyframes hs-run {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hs-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-top: 20px;
+}
+.hs-tools span {
+  padding: 0 4px;
+  font-size: 15.5px;
+  opacity: 0.86;
+}
+.hs .hs-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(253 246 241 / 0.42);
+  border-radius: 50%;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.hs .hs-round:hover {
+  background: rgb(246 205 155 / 0.2);
+  border-color: var(--accent);
+}
+.hs-round svg {
+  width: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hs-play {
+  margin-left: 10px;
+}
+
+/* ---- gold rings on the building ---- */
+.hs-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hs-rings li,
+.hs-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+.hs-rings li.on,
+.hs-mark.on {
+  opacity: 1;
+  visibility: visible;
+}
+.hs-rings button {
+  position: absolute;
+  top: -23px;
+  left: -23px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.hs-rings button::before,
+.hs-rings button::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+}
+.hs-rings button::before {
+  border: 2px solid #ffe2ba;
+  background: radial-gradient(#fff3e0 0 3px, rgb(60 36 40 / 0.62) 4px);
+  box-shadow: 0 0 22px rgb(255 205 143 / 0.85);
+  transition: inset 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hs-rings button:hover::before,
+.hs-rings [data-open] button::before {
+  inset: 8px;
+}
+.hs-rings button::after {
+  border: 1px solid #ffe2ba;
+  animation: hs-ring 3.4s ease-out infinite;
+}
+.hs-rings li:nth-child(2n) button::after {
+  animation-delay: -1.2s;
+}
+.hs-rings li:nth-child(3n) button::after {
+  animation-delay: -2.3s;
+}
+@keyframes hs-ring {
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+.hs-rings span {
+  position: absolute;
+  top: 50%;
+  left: 46px;
+  padding: 7px 16px 8px;
+  border-radius: 22px;
+  background: rgb(36 23 40 / 0.9);
+  font-family: var(--disp);
+  font-size: 19px;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-8px, -50%);
+  transition:
+    opacity 0.25s,
+    transform 0.35s;
+  pointer-events: none;
+}
+.hs-rings .left span {
+  right: 46px;
+  left: auto;
+}
+.hs-rings .named span,
+.hs-rings button:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+.hs-rings [data-open] button span {
+  opacity: 0;
+}
+
+/* ---- the label of a number, or the name of the place ---- */
+.hs-mark {
+  z-index: 1;
+  margin: 0;
+}
+.hs-mark::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 66px;
+  background: linear-gradient(#ffdcae, rgb(255 220 174 / 0.3));
+}
+.hs-mark > * {
+  position: absolute;
+  bottom: 28px;
+  left: 16px;
+  width: max-content;
+  max-width: 260px;
+  color: inherit;
+  text-decoration: none;
+  text-shadow: 0 0 16px rgb(20 13 28 / 0.95);
+}
+.hs-mark > *::before {
+  content: '';
+  position: absolute;
+  inset: -26px -50px -26px -60px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(30 20 40 / 0.72), rgb(30 20 40 / 0.5) 50%, transparent);
+}
+.hs-mark.left > * {
+  right: 16px;
+  left: auto;
+  text-align: right;
+}
+.hs-mark b {
+  display: block;
+  min-height: 1.1em;
+  font-family: var(--disp);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #ffe3bf;
+}
+.hs-mark span span,
+.hs-mark a span {
+  display: block;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.hs-mark a span {
+  width: max-content;
+  border-bottom: 1px solid var(--accent);
+}
+.hs-mark.left a span {
+  margin-left: auto;
+}
+
+/* ---- look inside ---- */
+.hs-room {
+  max-width: 430px;
+  text-shadow: 0 0 20px rgb(24 16 34 / 0.6);
+}
+.hs-photo {
+  position: relative;
+  height: clamp(130px, 26svh, 300px);
+  overflow: hidden;
+  border-radius: 130px 12px 12px;
+  animation: hs-open 1.1s 0.35s cubic-bezier(0.3, 0.7, 0.1, 1) both;
+}
+.hs-photo img {
+  animation: hs-near 1.8s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes hs-open {
+  from {
+    clip-path: circle(0 at 100% 60%);
+  }
+  to {
+    clip-path: circle(150% at 100% 60%);
+  }
+}
+@keyframes hs-near {
+  from {
+    transform: scale(1.25);
+  }
+}
+.hs-room > :not(.hs-photo) {
+  animation: hs-in 0.7s 0.75s both;
+}
+@keyframes hs-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.bd .hs-room h2 {
+  margin: 20px 0 8px;
+  font-size: clamp(32px, 2.8vw, 52px);
+  line-height: 1.04;
+}
+.hs-room > ul {
+  margin-top: 14px !important;
+  font-size: 15.5px;
+}
+.hs-room > ul li {
+  padding: 6px 0;
+  border-top: 1px solid rgb(253 246 241 / 0.22);
+}
+.hs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.hs .hs-back {
+  padding: 10px 0;
+  margin-left: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 6px;
+}
+
+/* ---- arriving ---- */
+.hs-words > *,
+.hs-bar {
+  animation: hs-in 1s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hs-words > :nth-child(2) {
+  animation-delay: 0.45s;
+}
+.hs-words > :nth-child(3) {
+  animation-delay: 0.65s;
+}
+.hs-bar {
+  animation-delay: 0.9s;
+}
+
+/* ---- without 3D: words, numbers and the picture ---- */
+.dk:not(.live) :is(.hs-rings, .hs-mark, .hs-tools, .hs-items i) {
+  display: none;
+}
+.dk.still .hs-hand {
+  display: none;
+}
+
+@media (max-width: 1240px) and (min-width: 900px) {
+  .hs-tools span {
+    display: none;
+  }
+  .hs-bar {
+    gap: 26px;
+  }
+}
+@media (max-height: 760px) and (min-width: 900px) {
+  .hs {
+    padding-top: 88px;
+  }
+  .hs-room > ul {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .hs::before {
+    background: linear-gradient(transparent 22%, rgb(20 13 28 / 0.9) 46%);
+  }
+  .dk-hero .dk-hold {
+    padding: 0;
+  }
+  .dk-hero .dk-hold::before {
+    inset: 0;
+    height: auto;
+    background: linear-gradient(transparent 36%, rgb(20 13 28 / 0.8) 62%, rgb(20 13 28 / 0.94));
+  }
+  .hs {
+    padding: 80px 22px 12px;
+  }
+  .hs-main {
+    align-items: end;
+    max-width: none;
+    padding-bottom: 20px;
+  }
+  .bd .hs-words h1 {
+    font-size: clamp(40px, 11.6vw, 76px);
+  }
+  .hs-words h1 + div {
+    margin-top: 14px;
+    font-size: 1em;
+  }
+  .hs-words .bd-row {
+    margin-top: 18px;
+  }
+  .hs-bar {
+    margin: 0 -22px;
+  }
+  .hs-items {
+    gap: 30px;
+    justify-content: flex-start;
+    padding: 0 74px 0 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 110px), transparent calc(100% - 62px));
+  }
+  .hs-items li > * {
+    padding: 14px 0 10px !important;
+  }
+  .hs-items b {
+    font-size: 27px;
+  }
+  .hs-items span,
+  .hs-names span {
+    width: max-content;
+    max-width: 118px;
+    font-size: 14.5px;
+  }
+  .hs-names span {
+    max-width: 170px;
+  }
+  .hs-items i {
+    top: 0;
+  }
+  .hs-tools {
+    position: absolute;
+    top: 0;
+    right: 16px;
+    padding-top: 16px;
+  }
+  .hs-tools > :not(.hs-play) {
+    display: none;
+  }
+  .hs-room {
+    max-width: none;
+  }
+  .hs-photo {
+    height: 21svh;
+    border-radius: 90px 12px 12px;
+  }
+  .bd .hs-room h2 {
+    margin: 16px 0 6px;
+  }
+  .hs-room > ul {
+    display: none;
+  }
+  .hs-row {
+    margin-top: 10px;
+  }
+  .hs-mark b {
+    font-size: 25px;
+  }
+  .hs-mark > * {
+    max-width: 190px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs *,
+  .hs *::after {
+    animation: none !important;
+  }
+}
