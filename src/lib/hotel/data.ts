@@ -61,6 +61,8 @@ export type ShareSettings = {
   ownerSharePercent: number
   quickPicks: number[]
   disclaimer: string | null
+  /** The prices are examples: a small line says so */
+  samplePrices: boolean
   handover: string | null
   floors: string | null
 }
@@ -95,6 +97,7 @@ export const getShareSettings = cache(async (): Promise<ShareSettings> => {
     ownerSharePercent: s.ownerSharePercent ?? 50,
     quickPicks: (s.quickPicks || []).map((q) => q.sqft).filter((n): n is number => !!n),
     disclaimer: s.disclaimer ?? null,
+    samplePrices: s.samplePrices ?? true,
     handover: s.handover ?? null,
     floors: s.floors ?? null,
   }

@@ -9,8 +9,8 @@ import { telHref } from '@/utilities/linkHref'
 
 export type MenuLink = { label: string; url: string; subs: { label: string; url: string; note?: string | null }[] }
 
-/** Bay Icon: the header of every page, with the hour of the day the page shows. */
-export const DayHeader: React.FC<{
+/** Bay Icon: the header of every page. */
+export const SiteHeader: React.FC<{
   links: MenuLink[]
   phone?: string | null
   cta?: { label?: string | null; url?: string | null } | null
@@ -102,10 +102,6 @@ export const DayHeader: React.FC<{
           )}
         </ul>
       </nav>
-      <p aria-hidden="true" className="bd-clock">
-        <i />
-        <span data-clock>6:12 am</span>
-      </p>
       {cta?.label && cta.url && (
         <Link className="bd-btn bd-hd-cta" href={cta.url}>
           {cta.label}

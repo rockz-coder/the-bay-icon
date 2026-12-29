@@ -8,9 +8,9 @@
  * 1 unit = 1 metre. +z = the sea (west), -z = the hills (east), y = up.
  */
 /* global THREE */
-import { kolatoli } from '../world/kolatoli.js'
-import { plate } from '../world/shapes.js'
-import { sugandha } from '../world/sugandha.js'
+import { kolatoli } from './models/kolatoli.js'
+import { plate } from './models/shapes.js'
+import { sugandha } from './models/sugandha.js'
 import { city } from './city.js'
 import { CENTRE, FLOORS, LAND, MARKS, MOON, POINTS, ROAD, SHOTS, SHOW_SHOT, SPOTS, ZONE_LIGHT } from './places.js'
 

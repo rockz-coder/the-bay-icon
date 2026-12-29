@@ -42,7 +42,8 @@ const getPostsSitemap = unstable_cache(
 
     return sitemap
   },
-  ['posts-sitemap'],
+  // Bay Icon: a new deploy starts with a fresh list
+  ['posts-sitemap', process.env.VERCEL_DEPLOYMENT_ID || ''],
   {
     tags: ['posts-sitemap'],
   },

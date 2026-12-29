@@ -1,38 +1,28 @@
 import type { Metadata } from 'next'
 
 import configPromise from '@payload-config'
-import Link from 'next/link'
 import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { Media } from '@/components/Media'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import { IncomeCalculator } from '@/components/hotel/HotelClient'
-import { tierFor } from '@/lib/hotel/tiers'
+import { Dusk } from '@/components/dusk'
+import { Album } from '@/components/dusk/Album'
 import {
   MobileReserveBar,
   ReserveCard,
   RoomSelectionProvider,
   type Unit,
   UnitGrid,
-} from '@/components/hotel/RoomClient'
-import {
-  ACCENT,
-  BED_LABEL,
-  RoomCardView,
-  SHARE_LABEL,
-  TierCardArt,
-  VIEW_LABEL,
-  availabilityText,
-  h2,
-} from '@/components/hotel/shared'
-import { Crumbs } from '@/components/homeDay/JsonLd'
-import { ViewFrom } from '@/components/homeDay/PageClient'
-import { Shot } from '@/components/homeDay/parts'
+} from '@/components/dusk/RoomClient'
+import { RoomWindow, YearRing } from '@/components/dusk/clients'
+import { BED_LABEL, VIEW_LABEL } from '@/components/dusk/labels'
+import { Top } from '@/components/dusk/parts'
+import { Lists, SampleNote, Shell, toPearlRoom } from '@/components/dusk/sections'
 import { Paragraphs } from '@/components/pageBlocks/text'
-import { formatTaka } from '@/lib/format'
+import { Crumbs } from '@/components/site/JsonLd'
+import { Head, More } from '@/components/site/parts'
 import { FORM_TITLES, type UnitStatus } from '@/lib/hotel/constants'
 import {
   getFormIdByTitle,
@@ -49,8 +39,8 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 /*
  * Bay Icon: one room type, e.g. /rooms/ocean-lite
- * Photos → facts → overview → pick your room (floor list) + reserve card → income example →
- * membership you get → amenities → other room types.
+ * Photo → about the room + reserve card → pick your room (floor list) → a year with it →
+ * what is in every room → more pictures → other rooms of the same hotel.
  */
 
 export async function generateStaticParams() {
@@ -67,19 +57,6 @@ export async function generateStaticParams() {
 }
 
 type Args = { params: Promise<{ slug?: string }> }
-
-const Section: React.FC<{ id: string; title: string; children: React.ReactNode; note?: string }> = ({
-  id,
-  title,
-  note,
-  children,
-}) => (
-  <section className="scroll-mt-28 border-t border-ge-line pt-12" id={id}>
-    <h2 className="ge-disp m-0 text-[34px] leading-tight md:text-[42px]">{title}</h2>
-    {note && <p className="m-0 mt-2 max-w-[560px] text-[15.5px] text-ge-muted">{note}</p>}
-    <div className="mt-8">{children}</div>
-  </section>
-)
 
 export default async function RoomPage({ params }: Args) {
   const { isEnabled: draft } = await draftMode()
@@ -103,257 +80,129 @@ export default async function RoomPage({ params }: Args) {
       ? (settings.reserveForm as Form).id
       : await getFormIdByTitle(FORM_TITLES.reserve)
 
-  const gallery = (doc.gallery || [])
-    .map((g) => ({ media: g.image && typeof g.image === 'object' ? (g.image as MediaType) : null, caption: g.caption }))
-    .filter((g) => g.media)
-  // Main photo first, then the gallery — each picture only once
-  const photos = [card.image, ...gallery.map((g) => g.media)]
-    .filter(Boolean)
-    .filter((m, i, list) => list.findIndex((x) => x?.id === m?.id) === i) as MediaType[]
+  const photos = (doc.gallery || []).flatMap((g, i) => {
+    const image = g.image && typeof g.image === 'object' ? (g.image as MediaType) : null
+    return image && image.id !== card.image?.id
+      ? [{ id: g.id || String(i), image, caption: g.caption || null }]
+      : []
+  })
   const units: Unit[] = (doc.units || []).map((u, i) => ({
     id: u.id || String(i),
     code: u.code,
     floor: u.floor,
     status: u.status as UnitStatus,
   }))
-  const others = allRooms.filter((r) => r.id !== card.id && r.project === card.project).slice(0, 3)
+  const others = allRooms.filter((r) => r.id !== card.id && r.project === card.project)
   const highlights = (doc.highlights || []).map((h) => h.text).filter(Boolean)
-  const amenities = (settings.amenities || []).map((a) => a.text)
-  const comforts = (settings.comforts || []).map((a) => a.text)
-
-  // Membership that comes with this room (whole room and the smallest share)
-  const memberRows = card.shareSplits.map((s) => {
-    const sqft = Math.round((card.sizeSqft * s) / 100)
-    return { split: s, sqft, tier: tierFor(tiers, sqft).current }
-  })
-  const bestTier = memberRows[0]?.tier
+  // The bed comes from its own field, unless a highlight already names it
+  const points = highlights.some((h) => /\bbed\b/i.test(h || ''))
+    ? highlights
+    : [BED_LABEL[card.bedType], ...highlights]
+  const lines = (list: { text: string }[] | null | undefined) => (list || []).map((a) => a.text).join('\n')
+  const inside = [
+    { title: 'Always there', text: lines(settings.amenities) },
+    { title: 'Bed and bath', text: lines(settings.comforts) },
+    { title: 'Bed sizes', text: (settings.bedSizes || []).map((b) => `${b.label}, ${b.size}`).join('\n') },
+  ].filter((x) => x.text)
 
   return (
-    <article className="font-body text-ge-ink">
+    <Dusk>
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
+      <Crumbs items={[['Rooms', '/rooms'], [card.title, url]]} />
 
       <RoomSelectionProvider splits={card.shareSplits}>
-        {/* ---------- Bay Icon: the view from its balcony in the 3D world ---------- */}
-        <Crumbs items={[['Rooms', '/rooms'], [card.title, url]]} />
-        <Shot flight={false} hour={9} name="first" shot="balcony">
-          <ViewFrom view={card.view} />
-          <div className="bd-top bd-wrap">
-            <h1>{card.title}</h1>
+        <Top
+          facts={[
+            ['Size', `${card.sizeSqft} sft`],
+            ['View', VIEW_LABEL[card.view].replace(/ view$/i, '')],
+            ['Still free', `${card.available} of ${card.totalRooms}`],
+          ]}
+          heading={card.title}
+          image={card.image}
+          text={card.tagline}
+        />
+
+        <Shell round>
+          <div className="dk-room">
             <div>
-              {card.tagline && <p>{card.tagline}</p>}
-              <p className="bd-mid">
-                {card.sizeSqft} sft, {BED_LABEL[card.bedType].toLowerCase()}, {VIEW_LABEL[card.view].toLowerCase()}
-              </p>
-              <p>
-                {card.project ? `Bay Icon ${card.project}. ` : ''}
-                {availabilityText(card)}.
-              </p>
-            </div>
-          </div>
-        </Shot>
-
-        <div className="bd-sheet light ivory pt-14">
-        {/* ---------- Photos ---------- */}
-        <div className="ge-wrap mt-8">
-          <div className="grid h-[360px] grid-cols-4 grid-rows-2 gap-3 md:h-[560px]">
-            {photos.slice(0, 3).map((m, i) => (
-              <div
-                className={
-                  i === 0
-                    ? 'ge-zoom relative col-span-4 row-span-2 overflow-hidden rounded-[32px] bg-ge-sea md:col-span-3'
-                    : 'ge-zoom relative hidden overflow-hidden rounded-[24px] bg-ge-sea md:block'
-                }
-                key={m.id || i}
-              >
-                <Media
-                  fill
-                  imgClassName="object-cover"
-                  priority={i === 0}
-                  resource={m}
-                  size={i === 0 ? '(max-width: 860px) 100vw, 75vw' : '25vw'}
-                />
+              <Head heading={card.project ? `Your room at\n*Bay Icon ${card.project}*` : 'Your room at\n*The Bay Icon*'} />
+              <div className="dk-more-text rv">
+                <Paragraphs text={card.summary} />
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ---------- Content + reserve card ---------- */}
-        <div className="ge-wrap mt-14 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="order-2 flex flex-col gap-14 lg:order-1">
-            <section id="overview">
-              <h2 className={h2}>
-                Your room at <em className={ACCENT}>Bay Icon.</em>
-              </h2>
-              {card.summary && (
-                <div className="mt-6 max-w-[680px] text-[17.5px] leading-[1.7] text-ge-muted">
-                  <Paragraphs text={card.summary} />
-                </div>
-              )}
-              <dl className="m-0 mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[
-                  ['Size', `${card.sizeSqft} sft`],
-                  ['Rooms of this type', String(card.totalRooms)],
-                  ['Still available', String(card.available)],
-                  ['Whole room', card.price ? formatTaka(card.price) : 'On request'],
-                ].map(([label, value]) => (
-                  <div className="rounded-[22px] bg-white p-5 ring-1 ring-ge-line" key={label}>
-                    <dt className="text-[12.5px] font-semibold text-ge-muted">{label}</dt>
-                    <dd className="ge-disp m-0 mt-1 text-[24px] leading-tight">{value}</dd>
-                  </div>
+              <ul className="pb-ticks">
+                {points.map((h) => (
+                  <li className="rv" key={h}>
+                    {h}
+                  </li>
                 ))}
-              </dl>
-              {highlights.length > 0 && (
-                <ul className="m-0 mt-8 grid list-none gap-3 p-0 sm:grid-cols-2">
-                  {highlights.map((h) => (
-                    <li className="flex items-start gap-3 text-[15.5px]" key={h}>
-                      <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-ge-gold" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
+              </ul>
+              {units.length > 0 && (
+                <section id="pick">
+                  <h2>Pick your room</h2>
+                  <p>Every room of this type, floor by floor. Tap a free one and it is on your reservation.</p>
+                  <UnitGrid units={units} />
+                </section>
               )}
-            </section>
-
-            {units.length > 0 && (
-              <Section
-                id="pick"
-                note="Every room of this type, floor by floor. Tap a free room to put it on your reservation."
-                title="Pick your room"
-              >
-                <UnitGrid units={units} />
-              </Section>
-            )}
-
-            <Section
-              id="income"
-              note="Change how often the room is booked and the nightly rate."
-              title="What this room can earn"
-            >
-              <IncomeCalculator
-                disclaimer={share.disclaimer}
-                fixedRoomId={card.id}
-                ownerSharePercent={share.ownerSharePercent}
-                rooms={[
-                  {
-                    id: card.id,
-                    title: card.title,
-                    sizeSqft: card.sizeSqft,
-                    price: card.price,
-                    nightlyRate: card.nightlyRate,
-                    shareSplits: card.shareSplits,
-                  },
-                ]}
-              />
-            </Section>
-
-            {bestTier && (
-              <Section
-                id="membership"
-                note="Owners become Club Members. Your level follows the square feet you own."
-                title="Membership that comes with it"
-              >
-                <div className="grid items-center gap-8 rounded-[30px] bg-ge-ink p-6 text-white md:grid-cols-[300px_1fr] md:p-9">
-                  <TierCardArt color={bestTier.color} image={bestTier.cardImage} name={bestTier.name} />
-                  <div>
-                    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-                      {memberRows.map((r) => (
-                        <li className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-2.5" key={r.split}>
-                          <span className="text-white/75">
-                            {SHARE_LABEL[r.split] || `${r.split}%`} · {r.sqft} sft
-                          </span>
-                          <strong className="ge-disp text-[22px] font-normal">
-                            {r.tier ? `${r.tier.name} member` : 'Below membership'}
-                          </strong>
-                        </li>
-                      ))}
-                    </ul>
-                    {bestTier.summary && (
-                      <p className="m-0 mt-5 text-[14.5px] leading-[1.6] text-white/70">{bestTier.summary}</p>
-                    )}
-                    <Link className="mt-5 inline-block font-bold text-ge-gold underline underline-offset-4" href="/membership">
-                      Compare all levels →
-                    </Link>
-                  </div>
-                </div>
-              </Section>
-            )}
-
-            {(amenities.length > 0 || comforts.length > 0) && (
-              <Section id="amenities" title="In every room">
-                <div className="grid gap-8 sm:grid-cols-2">
-                  {[
-                    ['Services & amenities', amenities],
-                    ['Bed & bath comforts', comforts],
-                  ].map(([title, list]) =>
-                    (list as string[]).length ? (
-                      <div key={title as string}>
-                        <h3 className="m-0 mb-4 text-[13px] font-bold uppercase tracking-[.12em] text-ge-muted">
-                          {title as string}
-                        </h3>
-                        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-                          {(list as string[]).map((a) => (
-                            <li className="flex items-start gap-3 text-[15.5px]" key={a}>
-                              <svg aria-hidden="true" className="mt-1 shrink-0 text-ge-ok" fill="none" height="16" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24" width="16">
-                                <path d="m5 12 5 5L20 7" />
-                              </svg>
-                              {a}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null,
-                  )}
-                </div>
-                {(settings.bedSizes || []).length > 0 && (
-                  <p className="m-0 mt-8 text-[14.5px] text-ge-muted">
-                    Bed sizes:{' '}
-                    {(settings.bedSizes || []).map((b) => `${b.label} ${b.size}`).join(' · ')}
-                  </p>
-                )}
-              </Section>
-            )}
-          </div>
-
-          <aside className="order-1 lg:sticky lg:top-6 lg:order-2">
+            </div>
             <ReserveCard
               available={card.available}
               formId={reserveForm}
               holdHours={settings.reserveHours || 48}
+              levels={tiers.map((t) => ({ name: t.name, minSqft: t.minSqft }))}
               phone={header?.contact?.phone}
               price={card.price}
               roomTitle={card.title}
               sizeSqft={card.sizeSqft}
               splits={card.shareSplits}
-            />
-          </aside>
-        </div>
+            >
+              <SampleNote />
+            </ReserveCard>
+          </div>
+        </Shell>
 
-        {/* ---------- Other rooms ---------- */}
-        {others.length > 0 && (
-          <section className="mt-24 bg-ge-paper-2 py-20">
-            <div className="ge-wrap">
-              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-                <h2 className={h2}>
-                  Other <em className={ACCENT}>room types</em>
-                </h2>
-                <Link className="font-bold text-ge-ink underline underline-offset-4" href="/rooms">
-                  All {allRooms.length} room types →
-                </Link>
-              </div>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {others.map((r) => (
-                  <RoomCardView key={r.id} room={r} />
-                ))}
-              </div>
-            </div>
-          </section>
+        <Shell dark name="pb-year-s">
+          <YearRing
+            head={
+              <Head
+                heading={'A year\n*with this room*'}
+                text="Each dot is one night. Move the lines and see what your part could bring."
+              />
+            }
+            note={share.disclaimer}
+            ownerShare={share.ownerSharePercent}
+            rooms={[
+              {
+                title: card.title,
+                sizeSqft: card.sizeSqft,
+                rate: card.nightlyRate,
+                splits: card.shareSplits.length ? card.shareSplits : [100],
+              },
+            ]}
+          />
+        </Shell>
+
+        {inside.length > 0 && <Lists heading={'In every\n*room*'} items={inside} />}
+
+        {photos.length > 1 && (
+          <Shell>
+            <Album images={photos} />
+          </Shell>
         )}
 
-        </div>
+        {others.length > 0 && (
+          <Shell round>
+            <RoomWindow
+              head={<Head heading={`More rooms\n*at ${card.project || 'The Bay Icon'}*`} />}
+              rooms={others.map(toPearlRoom)}
+            >
+              <More label="See all room types" url="/rooms" />
+            </RoomWindow>
+          </Shell>
+        )}
         <MobileReserveBar price={card.price} />
       </RoomSelectionProvider>
-    </article>
+    </Dusk>
   )
 }
 

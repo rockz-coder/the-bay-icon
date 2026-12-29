@@ -8,10 +8,10 @@ import { formatTaka } from '@/lib/format'
 import { tierFor } from '@/lib/hotel/tiers'
 import type { Media as MediaType } from '@/payload-types'
 
-import { SHARE_LABEL } from '../hotel/shared'
+import { SHARE_LABEL } from './labels'
 import { takePearls } from './PearlScene'
 
-/* Bay Icon: the parts of "The pearl of the bay" that react to the visitor. */
+/* Bay Icon: parts of the pages that react to the visitor. */
 
 const num = (n: number) => n.toLocaleString('en-IN')
 /** "৳12 – 15 Lakh" (the unit once when both sides share it) */
@@ -52,6 +52,9 @@ const Line: React.FC<{
   </div>
 )
 
+/** Tells the payment plan which size is chosen on the string of pearls */
+const SQFT = 'bay-sqft'
+
 /* ---------------- one pearl = 50 square feet ---------------- */
 
 export const OwnString: React.FC<{
@@ -75,7 +78,8 @@ export const OwnString: React.FC<{
   const { current, next } = tierFor(tiers, sqft)
   useEffect(() => {
     takePearls(pearls)
-  }, [pearls])
+    window.dispatchEvent(new CustomEvent(SQFT, { detail: sqft }))
+  }, [pearls, sqft])
   return (
     <>
       <p aria-live="polite" className="pb-own-n">
@@ -123,6 +127,61 @@ export const OwnString: React.FC<{
   )
 }
 
+/* ---------------- one large pearl, then a small one every month ---------------- */
+
+export const PayPlan: React.FC<{
+  picks: number[]
+  pricePerSqft: number
+  down: number
+  months: number
+}> = ({ picks, pricePerSqft, down, months }) => {
+  const [sqft, setSqft] = useState(picks[Math.min(3, picks.length - 1)])
+  useEffect(() => {
+    const onPick = (e: Event) => setSqft((e as CustomEvent<number>).detail)
+    window.addEventListener(SQFT, onPick)
+    return () => window.removeEventListener(SQFT, onPick)
+  }, [])
+  const price = sqft * pricePerSqft
+  const first = (price * down) / 100
+  return (
+    <div className="dk-plan">
+      <div aria-label="How much I want to own" className="pb-tabs" role="group">
+        {picks.map((n) => (
+          <button aria-pressed={n === sqft} key={n} onClick={() => setSqft(n)} type="button">
+            {num(n)} sft
+          </button>
+        ))}
+      </div>
+      <ol aria-live="polite">
+        <li>
+          <i />
+          <b>{formatTaka(first)}</b>
+          <span>at the start, {down}% of the price</span>
+        </li>
+        {months > 0 && (
+          <li>
+            <div aria-hidden="true">
+              {Array.from({ length: months }, (_, i) => (
+                <i key={i} />
+              ))}
+            </div>
+            <b>{formatTaka((price - first) / months)}</b>
+            <span>every month, for {months} months</span>
+          </li>
+        )}
+        <li>
+          <i className="gold" />
+          <b>{formatTaka(price)}</b>
+          <span>together, for {num(sqft)} square feet in your name</span>
+        </li>
+      </ol>
+      <Link className="bd-btn" href="/book-a-visit">
+        Talk to an advisor
+      </Link>
+    </div>
+  )
+}
+
 /* ---------------- the rooms: a list of names and a round window ---------------- */
 
 export type PearlRoom = {
@@ -135,6 +194,118 @@ export type PearlRoom = {
   available: number
   image: MediaType | null
   project: string | null
+}
+
+const Window: React.FC<{ room: PearlRoom }> = ({ room }) => (
+  <figure className="pb-window">
+    <div>
+      {room.image && (
+        <Media
+          fill
+          imgClassName="bd-cover"
+          key={room.slug}
+          resource={room.image}
+          size="(max-width: 900px) 92vw, 760px"
+        />
+      )}
+    </div>
+    <figcaption>
+      <b>{room.title}</b>
+      <dl>
+        <div>
+          <dt>Size</dt>
+          <dd>{room.sizeSqft} sft</dd>
+        </div>
+        <div>
+          <dt>Bed</dt>
+          <dd>{room.bed.replace(/ bed$/, '')}</dd>
+        </div>
+        <div>
+          <dt>View</dt>
+          <dd>{room.view.replace(/ view$/i, '')}</dd>
+        </div>
+        <div>
+          <dt>Still free</dt>
+          <dd>{room.available} rooms</dd>
+        </div>
+      </dl>
+    </figcaption>
+  </figure>
+)
+
+const VIEWS = ['Sea view', 'Partial sea view', 'Hill view', 'City view']
+
+/** Page "Rooms": every room type, by hotel and view; the round window shows the one you point at */
+export const RoomFinder: React.FC<{
+  rooms: PearlRoom[]
+  head: React.ReactNode
+  children?: React.ReactNode
+}> = ({ rooms, head, children }) => {
+  const hotels = [...new Set(rooms.map((r) => r.project))]
+  const [hotel, setHotel] = useState(hotels[0])
+  const [view, setView] = useState<string | null>(null)
+  const [slug, setSlug] = useState('')
+  const here = rooms.filter((r) => r.project === hotel)
+  const views = VIEWS.filter((v) => here.some((r) => r.view === v))
+  const list = view ? here.filter((r) => r.view === view) : here
+  const room = list.find((r) => r.slug === slug) || list[0]
+  if (!here.length) return null
+  return (
+    <>
+      {head}
+      <div className="dk-choose">
+        {hotels.length > 1 && (
+          <div aria-label="Hotel" className="pb-tabs big" role="group">
+            {hotels.map((h) => (
+              <button
+                aria-pressed={h === hotel}
+                key={h}
+                onClick={() => {
+                  setHotel(h)
+                  setView(null)
+                }}
+                type="button"
+              >
+                {h}
+              </button>
+            ))}
+          </div>
+        )}
+        <div aria-label="View" className="pb-tabs" role="group">
+          <button aria-pressed={!view} onClick={() => setView(null)} type="button">
+            All views
+          </button>
+          {views.map((v) => (
+            <button aria-pressed={v === view} key={v} onClick={() => setView(v)} type="button">
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="dk-finder">
+        <ul>
+          {list.map((r) => (
+            <li className={r === room ? 'on' : undefined} key={r.slug}>
+              <Link
+                href={`/rooms/${r.slug}`}
+                onFocus={() => setSlug(r.slug)}
+                onPointerEnter={() => setSlug(r.slug)}
+              >
+                <b>{r.title}</b>
+                <span>
+                  {r.sizeSqft} sft, {r.view.toLowerCase()}, {r.bed}
+                </span>
+                <span>{r.available ? `${r.available} still free` : 'Sold out'}</span>
+                <em>{r.price ? formatTaka(r.price) : 'On request'}</em>
+              </Link>
+            </li>
+          ))}
+          {children && <li className="dk-note">{children}</li>}
+        </ul>
+        <div>{room && <Window room={room} />}</div>
+      </div>
+    </>
+  )
 }
 
 export const RoomWindow: React.FC<{
@@ -178,40 +349,7 @@ export const RoomWindow: React.FC<{
         </ul>
         {children}
       </div>
-      <figure className="pb-window">
-        <div>
-          {room.image && (
-            <Media
-              fill
-              imgClassName="bd-cover"
-              key={room.slug}
-              resource={room.image}
-              size="(max-width: 900px) 92vw, 760px"
-            />
-          )}
-        </div>
-        <figcaption>
-          <b>{room.title}</b>
-          <dl>
-            <div>
-              <dt>Size</dt>
-              <dd>{room.sizeSqft} sft</dd>
-            </div>
-            <div>
-              <dt>Bed</dt>
-              <dd>{room.bed.replace(/ bed$/, '')}</dd>
-            </div>
-            <div>
-              <dt>View</dt>
-              <dd>{room.view.replace(/ view$/i, '')}</dd>
-            </div>
-            <div>
-              <dt>Still free</dt>
-              <dd>{room.available} rooms</dd>
-            </div>
-          </dl>
-        </figcaption>
-      </figure>
+      <Window room={room} />
     </div>
   )
 }
@@ -285,7 +423,7 @@ export const YearRing: React.FC<{
       </div>
       <div className="pb-year-f">
         {head}
-        <div className="pb-pick">
+        <div className="pb-pick" hidden={rooms.length < 2}>
           <label htmlFor="pb-room">Room</label>
           <select
             id="pb-room"
@@ -332,6 +470,91 @@ export const YearRing: React.FC<{
         <p className="bd-small">
           Owners receive {ownerShare}% of the room income in this example. {note}
         </p>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- the club: a card you can hold ---------------- */
+
+export type ClubLevel = {
+  name: string
+  minSqft: number
+  color: string | null
+  tagline: string | null
+  image: MediaType | null
+  discount: number | null
+  nights: number | null
+  reward: number | null
+  summary: string | null
+}
+
+export const ClubLevels: React.FC<{
+  levels: ClubLevel[]
+  head: React.ReactNode
+  children?: React.ReactNode
+}> = ({ levels, head, children }) => {
+  const [i, setI] = useState(0)
+  const level = levels[i]
+  return (
+    <div className="dk-club">
+      <div>
+        {head}
+        <div aria-label="Club levels" className="dk-levels" role="group">
+          {levels.map((l, j) => (
+            <button
+              aria-pressed={i === j}
+              key={l.name}
+              onClick={() => setI(j)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setI(j)}
+              type="button"
+            >
+              <b>{l.name}</b>
+              <span>from {num(l.minSqft)} sft</span>
+            </button>
+          ))}
+        </div>
+        {children}
+      </div>
+      <div aria-live="polite">
+        <div
+          className="dk-member"
+          onPointerLeave={(e) => {
+            e.currentTarget.style.setProperty('--x', '0')
+            e.currentTarget.style.setProperty('--y', '0')
+          }}
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return
+            const r = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty('--x', ((e.clientX - r.left) / r.width - 0.5).toFixed(3))
+            e.currentTarget.style.setProperty('--y', ((e.clientY - r.top) / r.height - 0.5).toFixed(3))
+          }}
+        >
+          <div key={level.name} style={{ background: level.color || '#3b2c3c' }}>
+            {level.image ? (
+              <Media fill imgClassName="bd-cover" resource={level.image} size="(max-width: 900px) 92vw, 680px" />
+            ) : (
+              <span>{level.name}</span>
+            )}
+          </div>
+        </div>
+        <dl className="dk-figures">
+          {(
+            [
+              ['free nights a year', level.nights],
+              ['off your room', level.discount == null ? null : `${level.discount}%`],
+              ['reward when you refer a friend', level.reward == null ? null : `${level.reward}%`],
+            ] as const
+          ).map(([label, value]) =>
+            value == null ? null : (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ),
+          )}
+        </dl>
+        <p>{level.summary}</p>
       </div>
     </div>
   )

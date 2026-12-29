@@ -1,6 +1,6 @@
 /* global THREE */
 /*
- * Bay Icon: the 3D of the home design "The pearl of the bay" (three.js r128 from the CDN).
+ * Bay Icon: the pearls of the design "Still water" (three.js r128 from the CDN).
  *
  * One pearl is cut into 14 slices. Every point of a slice knows three places: on the pearl, on
  * Sugandha and on Kolatoli. The graphics card moves the points, so the pearl becomes the hotel.

@@ -16,6 +16,21 @@ export const TOUR_PLACES = [
   { label: 'Kolatoli: the lawn (lawn, terrace, balconies)', value: 'k-lawn' },
 ]
 
+/** Views for "3D place behind the heading" of a page (Pages → Page hero, Closing band) */
+export const PAGE_VIEWS = [
+  { label: 'No 3D', value: 'none' },
+  { label: 'Sugandha: from the water', value: 's-open' },
+  { label: 'Sugandha: from the other side', value: 's-end' },
+  ...TOUR_PLACES.slice(0, 5),
+  { label: 'Kolatoli: from the water', value: 'k-open' },
+  { label: 'Kolatoli: from the other side', value: 'k-end' },
+  ...TOUR_PLACES.slice(5),
+  { label: 'Sabrang City: from the sea', value: 'b-open' },
+  { label: 'Sabrang City: from above', value: 'b-air' },
+  { label: 'Sabrang City: the gate', value: 'b-gate' },
+  { label: 'Sabrang City: in the evening', value: 'b-end' },
+]
+
 type Model = 'sugandha' | 'kolatoli' | 'sabrang' | 'none'
 /** The first and the last view of every 3D model */
 export const VIEWS: Record<Model, { hero: string; open: string; front: string; end: string } | null> = {

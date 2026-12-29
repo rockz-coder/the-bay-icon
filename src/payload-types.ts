@@ -261,9 +261,6 @@ export interface Page {
     description?: string | null;
   };
   publishedAt?: string | null;
-  /**
-   * The sections, texts, photos and prices stay the same; this changes how they look.
-   */
   homeDesign?: ('day' | 'pearl' | 'dusk' | 'standard') | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -1088,6 +1085,33 @@ export interface GeLocationBlock {
  */
 export interface GeHeroBlock {
   breadcrumb?: string | null;
+  /**
+   * Without a 3D place the big image is shown; without an image a quiet evening sea.
+   */
+  cam?:
+    | (
+        | 'none'
+        | 's-open'
+        | 's-end'
+        | 's-front'
+        | 's-fall'
+        | 's-terrace'
+        | 's-roof'
+        | 's-door'
+        | 'k-open'
+        | 'k-end'
+        | 'k-front'
+        | 'k-wave'
+        | 'k-pool'
+        | 'k-dome'
+        | 'k-roof'
+        | 'k-lawn'
+        | 'b-open'
+        | 'b-air'
+        | 'b-gate'
+        | 'b-end'
+      )
+    | null;
   scene?:
     | (
         | 'none'
@@ -1512,6 +1536,30 @@ export interface GeRecognitionBlock {
  * via the `definition` "GeCtaBandBlock".
  */
 export interface GeCtaBandBlock {
+  cam?:
+    | (
+        | 'none'
+        | 's-open'
+        | 's-end'
+        | 's-front'
+        | 's-fall'
+        | 's-terrace'
+        | 's-roof'
+        | 's-door'
+        | 'k-open'
+        | 'k-end'
+        | 'k-front'
+        | 'k-wave'
+        | 'k-pool'
+        | 'k-dome'
+        | 'k-roof'
+        | 'k-lawn'
+        | 'b-open'
+        | 'b-air'
+        | 'b-gate'
+        | 'b-end'
+      )
+    | null;
   style?: ('gold' | 'navy' | 'plain' | 'banner') | null;
   image?: (number | null) | Media;
   eyebrow?: string | null;
@@ -2770,6 +2818,7 @@ export interface GeLocationBlockSelect<T extends boolean = true> {
  */
 export interface GeHeroBlockSelect<T extends boolean = true> {
   breadcrumb?: T;
+  cam?: T;
   scene?: T;
   heading?: T;
   text?: T;
@@ -3094,6 +3143,7 @@ export interface GeRecognitionBlockSelect<T extends boolean = true> {
  * via the `definition` "GeCtaBandBlock_select".
  */
 export interface GeCtaBandBlockSelect<T extends boolean = true> {
+  cam?: T;
   style?: T;
   image?: T;
   eyebrow?: T;
@@ -4131,6 +4181,10 @@ export interface HotelSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Shows a small line next to every price: "Sample price". Take the tick away when the real prices are in.
+   */
+  samplePrices?: boolean | null;
   disclaimer?: string | null;
   /**
    * Shown as "Project highlights" (label + value).
@@ -4328,6 +4382,7 @@ export interface HotelSettingsSelect<T extends boolean = true> {
         sqft?: T;
         id?: T;
       };
+  samplePrices?: T;
   disclaimer?: T;
   facts?:
     | T

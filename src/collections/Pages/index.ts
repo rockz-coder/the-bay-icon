@@ -8,7 +8,7 @@ import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 // Goldeneye: reusable full-width page blocks (About, Contact, …) + demo flag
-import { goldeneyePageBlocks } from '../../blocks/page'
+import { goldeneyePageBlocks, usableBlocks } from '../../blocks/page'
 import { demoField } from '../../fields/demoField'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
@@ -78,6 +78,9 @@ export const Pages: CollectionConfig<'pages'> = {
               type: 'blocks',
               // Goldeneye: our page blocks are added after the template's own blocks
               blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, ...goldeneyePageBlocks],
+              // Bay Icon: only sections with the new design
+              filterOptions: () =>
+                usableBlocks([CallToAction, Content, MediaBlock, Archive, FormBlock, ...goldeneyePageBlocks]),
               required: true,
               admin: {
                 initCollapsed: true,
@@ -123,22 +126,18 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
     {
-      // Bay Icon: a complete other look for the home page (src/components/homeDay)
+      // Bay Icon: every page has the design "Still water" now. The field stays, because taking it away
+      // removes a column from the database.
       name: 'homeDesign',
       type: 'select',
-      label: 'Page design',
-      defaultValue: 'day',
+      defaultValue: 'dusk',
       options: [
         { label: 'New: the 3D coast, sunrise to night', value: 'day' },
         { label: 'Home only: the pearl of the bay (3D)', value: 'pearl' },
         { label: 'Home only: still water, golden dusk (3D)', value: 'dusk' },
         { label: 'Classic sections', value: 'standard' },
       ],
-      admin: {
-        position: 'sidebar',
-        description:
-          'The sections, texts, photos and prices stay the same; this changes how they look.',
-      },
+      admin: { hidden: true },
     },
     slugField(),
     demoField, // Goldeneye: marks pages made by `npm run seed`

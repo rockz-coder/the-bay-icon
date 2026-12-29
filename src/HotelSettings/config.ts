@@ -114,6 +114,16 @@ export const HotelSettings: GlobalConfig = {
               fields: [{ name: 'sqft', type: 'number', required: true, min: 1 }],
             },
             {
+              name: 'samplePrices',
+              type: 'checkbox',
+              label: 'The prices are examples',
+              defaultValue: true,
+              admin: {
+                description:
+                  'Shows a small line next to every price: "Sample price". Take the tick away when the real prices are in.',
+              },
+            },
+            {
               name: 'disclaimer',
               type: 'textarea',
               label: 'Small print under the calculators',

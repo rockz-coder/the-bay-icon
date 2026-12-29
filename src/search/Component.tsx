@@ -5,8 +5,9 @@ import React, { useState, useEffect } from 'react'
 import { useDebounce } from '@/utilities/useDebounce'
 import { useRouter } from 'next/navigation'
 
-export const Search: React.FC = () => {
-  const [value, setValue] = useState('')
+// Bay Icon: "initial" keeps the word of an opened link (/search?q=word)
+export const Search: React.FC<{ initial?: string }> = ({ initial = '' }) => {
+  const [value, setValue] = useState(initial)
   const router = useRouter()
 
   const debouncedValue = useDebounce(value)
@@ -26,6 +27,7 @@ export const Search: React.FC = () => {
           Search
         </Label>
         <Input
+          defaultValue={initial}
           id="search"
           onChange={(event) => {
             setValue(event.target.value)

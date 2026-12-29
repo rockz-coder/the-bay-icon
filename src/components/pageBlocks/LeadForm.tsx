@@ -257,13 +257,13 @@ export const LeadForm: React.FC<LeadFormProps> = ({
       return (
         <fieldset className="m-0 border-0 p-0" key={f.name}>
           <legend className="mb-2.5 text-sm font-semibold">{label}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {days.map((d) => (
               <button
                 aria-pressed={value === d.value}
                 className={cn(
                   chip(value === d.value),
-                  'w-[72px] rounded-[14px] py-2.5 text-center',
+                  'rounded-[14px] py-2.5 text-center',
                 )}
                 key={d.value}
                 onClick={() => set(f.name, d.value)}

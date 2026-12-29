@@ -14,7 +14,7 @@ export const HOURS = 'Saturday to Thursday, 10:00 am to 6:30 pm, by appointment'
 /** Sample price per square foot (Tk). The owner puts the real one in Hotel settings. */
 export const SAMPLE_PRICE = 20000
 export const SMALL_PRINT =
-  'Sample price. The company projects a yearly profit of BDT 4,000 to 5,000 per sft (20% to 25% of the sample price). It is a projection, not a guarantee. The prospectus and your agreement decide.'
+  'The company projects a yearly profit of BDT 4,000 to 5,000 per sft (20% to 25% of the sample price). It is a projection, not a guarantee. The prospectus and your agreement decide.'
 
 /** Every picture: file name (without .webp) and the text for Google and screen readers */
 export const pictures: Record<string, string> = {
@@ -137,10 +137,10 @@ export const projects = [
     place: 'Sugandha Point, Cox’s Bazar',
     heading: 'A waterfall,\na garden, *the sea.*',
     intro:
-      'The Bay Icon Sugandha is a five-star hotel with 522 rooms at Sugandha Point, the busiest beach of Cox’s Bazar. You can own a part of it.',
-    summary: '522 rooms at the busiest beach of Cox’s Bazar. Green terraces, a waterfall and a pool on the roof of the lobby.',
+      'The Bay Icon Sugandha is a five-star hotel with 525 rooms at Sugandha Point, the busiest beach of Cox’s Bazar. You can own a part of it.',
+    summary: '525 rooms at the busiest beach of Cox’s Bazar. Green terraces, a waterfall and a pool on the roof of the lobby.',
     numbers: [
-      { value: '522', label: 'rooms and suites' },
+      { value: '525', label: 'rooms and suites' },
       { value: '150', label: 'decimals of land' },
       { value: 'B+G+13', label: 'floors' },
       { value: '80 ft', label: 'wide front road' },
@@ -176,7 +176,7 @@ export const projects = [
       ['Address', 'Plot 03 & 04, Road 01, Sugandha Point, Cox’s Bazar'],
       ['Land', '150 decimals, government-allotted, facing west'],
       ['Building', 'Basement, ground floor and 13 floors (B+G+13)'],
-      ['Rooms', '522 rooms and suites in 12 types, 352 to 610 sft'],
+      ['Rooms', '525 rooms and suites in 12 types, 352 to 610 sft'],
       ['Front road', '80 feet wide'],
       ['Architect', 'Inter Space Limited'],
       ['Structure', 'Tarifur Rahman Siddique'],
@@ -199,7 +199,7 @@ export const projects = [
     meta: {
       title: 'Bay Icon Sugandha: own a share of a five-star hotel in Cox’s Bazar',
       description:
-        'The Bay Icon Sugandha: 522 rooms at Sugandha Point, Cox’s Bazar, on 150 decimals of land. See the 3D hotel, the room types from 352 sft, facts and how to own a share.',
+        'The Bay Icon Sugandha: 525 rooms at Sugandha Point, Cox’s Bazar, on 150 decimals of land. See the 3D hotel, the room types from 352 sft, facts and how to own a share.',
     },
   },
   {
@@ -285,10 +285,10 @@ export const projects = [
     place: 'Sabrang, at the end of Marine Drive',
     heading: 'A whole city\n*by the sea.*',
     intro:
-      'The Bay Icon Sabrang City is a new town of 200 acres: plots, villas, studio apartments, business, a park and a big wheel over the beach. It is in the planning phase.',
-    summary: 'A new coastal town of 200 acres with five zones. In planning: put your name on the first list.',
+      'The Bay Icon Sabrang City is a new town of 850 acres: plots, villas, studio apartments, business, a park and a big wheel over the beach. It is in the planning phase.',
+    summary: 'A new coastal town of 850 acres with five zones. In planning: put your name on the first list.',
     numbers: [
-      { value: '200', label: 'acres' },
+      { value: '850', label: 'acres' },
       { value: '5', label: 'zones' },
       { value: 'Pre-launch', label: 'you can register now' },
     ],
@@ -315,7 +315,7 @@ export const projects = [
     facts: [
       ['Type', 'Planned coastal town'],
       ['Place', 'Sabrang, Cox’s Bazar'],
-      ['Land', '200 acres'],
+      ['Land', '850 acres'],
       ['Zones', 'Hotels and business, studio apartments, plots and villas, amusement, central park'],
       ['Phase', 'Pre-launch planning'],
       ['Plot sizes and floor plans', 'To be announced at the launch'],
@@ -337,9 +337,9 @@ export const projects = [
     formHeading: 'Be on\n*the first list*',
     formText: 'Leave your name. When the plan is official, you get the brochure, the plot sizes and the prices first.',
     meta: {
-      title: 'Bay Icon Sabrang City: 200-acre coastal town near Cox’s Bazar',
+      title: 'Bay Icon Sabrang City: 850-acre coastal town near Cox’s Bazar',
       description:
-        'The Bay Icon Sabrang City: a planned coastal town of 200 acres with plots, villas, studio apartments, hotels and an amusement park. See the 3D plan and register early.',
+        'The Bay Icon Sabrang City: a planned coastal town of 850 acres with plots, villas, studio apartments, hotels and an amusement park. See the 3D plan and register early.',
     },
   },
 ]
@@ -418,8 +418,8 @@ export const stories: {
     ],
   },
   {
-    slug: 'sugandha-point-522-rooms',
-    title: 'Sugandha Point: 522 rooms and one waterfall',
+    slug: 'sugandha-point-525-rooms',
+    title: 'Sugandha Point: 525 rooms and one waterfall',
     date: '2026-12-06',
     image: 'sugandha-aerial-coast',
     description: 'A look at The Bay Icon Sugandha: green terraces, a pool above the lobby and 12 kinds of rooms.',
@@ -428,10 +428,10 @@ export const stories: {
       { h: 'A garden on every floor' },
       'The building steps back from floor to floor, and every step carries plants. Between the two parts of the house water falls from the pool deck down to the entrance.',
       { h: 'Rooms for different people' },
-      'There are 522 rooms in 12 types. The smallest, the Ocean Lite, has 352 square feet. The Signature Suite has 610. About a third of the rooms are the Coastal Standard, the size that works for most travellers.',
+      'There are 525 rooms in 12 types. The smallest, the Ocean Lite, has 352 square feet. The Signature Suite has 610. About a third of the rooms are the Coastal Standard, the size that works for most travellers.',
       { h: 'Life outside the room' },
       { list: ['An infinity pool with a sun terrace', 'A restaurant and a sunset lounge over the beach', 'A spa and a gym', 'A ballroom for weddings and conferences'] },
-      'On the Sugandha page you can choose a room type and see its windows light up in the 3D hotel.',
+      'On the Sugandha page you can walk around the hotel in 3D and open every room type.',
     ],
   },
   {
@@ -439,9 +439,9 @@ export const stories: {
     title: 'Sabrang City: one plan, five zones',
     date: '2026-12-02',
     image: 'sabrang-master-plan',
-    description: 'How the 200-acre plan for a new coastal town at Sabrang keeps quiet streets quiet and lively places lively.',
+    description: 'How the 850-acre plan for a new coastal town at Sabrang keeps quiet streets quiet and lively places lively.',
     body: [
-      'At the south end of Marine Drive lies Sabrang. Here we plan more than a hotel: a coastal town of 200 acres.',
+      'At the south end of Marine Drive lies Sabrang. Here we plan more than a hotel: a coastal town of 850 acres.',
       { h: 'What goes where' },
       {
         list: [
@@ -567,7 +567,7 @@ export const questions = [
     heading: 'Building and time',
     items: [
       ['When will the hotels be ready?', 'The company expects four years for Kolatoli and five years for Sugandha. These are targets. Ask us for the newest schedule.'],
-      ['How big are the hotels?', 'Both have a basement, a ground floor and 13 floors. Sugandha has 522 rooms on 150 decimals. Kolatoli has 495 rooms on 205 decimals.'],
+      ['How big are the hotels?', 'Both have a basement, a ground floor and 13 floors. Sugandha has 525 rooms on 150 decimals. Kolatoli has 495 rooms on 205 decimals.'],
       ['How much green space is planned?', 'The company wants to keep 55% green space. The approved site plan shows the details.'],
       ['Who designs and builds?', 'The architect is Inter Space Limited. Tarifur Rahman Siddique does the structure, Abdullah Al Hossain Chowdhury (Rizvi) the electrical and mechanical part.'],
       ['Can I visit the site?', 'Yes. Book a visit and we show you the land and the plans.'],

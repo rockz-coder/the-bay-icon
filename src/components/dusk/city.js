@@ -4,7 +4,7 @@
  * streets of villas, the evening park with the wheel, and the park with its lake in the middle.
  */
 /* global THREE */
-import { along, circle, inset, plate, smooth } from '../world/shapes.js'
+import { along, circle, inset, plate, smooth } from './models/shapes.js'
 
 export const city = (W, X) => {
   const { kit, one, many, matte, put, green, water, sign, rnd, cyl, BALL, GROUND: G, SPOT, lights } = W

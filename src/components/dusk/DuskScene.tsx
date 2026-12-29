@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react'
 
-import { loadThree } from '../world/SeaScene'
+import { loadThree } from './three'
 import type { DuskApi } from './dusk'
 import { stage } from './stage'
 
@@ -40,6 +40,7 @@ export const DuskScene: React.FC = () => {
     let canvas: HTMLCanvasElement | null = null
     let stops: Stop[] = []
     let tones: { top: number; hour: number }[] = []
+    let tops: { top: number; bottom: number }[] = []
     let pearls: { top: number; bottom: number }[] = []
     let rails: { el: HTMLElement; i: number }[] = []
     let height = window.innerHeight
@@ -90,10 +91,13 @@ export const DuskScene: React.FC = () => {
         return { top: r.top + s, bottom: r.bottom + s }
       }
       pearls = [...root.querySelectorAll<HTMLElement>('[data-stage]')].map(area)
+      tops = [...root.querySelectorAll<HTMLElement>('.dk-ch')].map(area)
       tones = [...root.querySelectorAll<HTMLElement>('[data-tone]')].map((el) => ({
         top: area(el).top,
         hour: el.dataset.tone === 'dark' ? 21 : 10,
       }))
+      const foot = document.querySelector<HTMLElement>('.bd-ft')
+      if (foot) tones.push({ top: area(foot).top, hour: 21 })
     }
     /** 2.4 = on the way from part 2 to part 3 */
     const placeAt = (y: number) => {
@@ -119,7 +123,7 @@ export const DuskScene: React.FC = () => {
       }
       page?.classList.toggle(
         'pb-open',
-        stops.some((p) => y + 60 >= p.top && y + 96 < p.bottom),
+        tops.some((p) => y + 60 >= p.top && y + 96 < p.bottom),
       )
       root.classList.toggle(
         'pearl-on',
@@ -246,9 +250,19 @@ export const DuskScene: React.FC = () => {
     const ro = new ResizeObserver(measure)
     ro.observe(root)
     raf = requestAnimationFrame(frame)
-    if (stops.length) start().catch(failed)
+    // A page whose first screen has no 3D loads it when the visitor comes near
+    const near = new IntersectionObserver(
+      (list) => {
+        if (!list.some((e) => e.isIntersecting)) return
+        near.disconnect()
+        start().catch(failed)
+      },
+      { rootMargin: '150% 0px' },
+    )
+    stops.forEach((p) => near.observe(p.el))
     return () => {
       stop.abort()
+      near.disconnect()
       cancelAnimationFrame(raf)
       ro.disconnect()
       world?.destroy()

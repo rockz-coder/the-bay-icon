@@ -9,16 +9,15 @@ import React from 'react'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import { DuskScene } from '@/components/dusk/DuskScene'
+import { Dusk } from '@/components/dusk'
 import { HeroStage } from '@/components/dusk/HeroStage'
+import { RoomWindow } from '@/components/dusk/clients'
 import { Chapter, Life, Mosaic, Rail, ringsOf } from '@/components/dusk/parts'
-import { Crumbs, Faq, JsonLd, absolute } from '@/components/homeDay/JsonLd'
-import { FormCard } from '@/components/homeDay/Sections'
-import { HL, Head, More, QuestionList } from '@/components/homeDay/parts'
-import { Shell } from '@/components/homePearl'
-import { RoomWindow } from '@/components/homePearl/PearlClient'
-import { BED_LABEL, VIEW_LABEL } from '@/components/hotel/shared'
+import { Places, SampleNote, Shell, toPearlRoom } from '@/components/dusk/sections'
 import { HeadingText, Paragraphs, asMedia } from '@/components/pageBlocks/text'
+import { Crumbs, Faq, JsonLd, absolute } from '@/components/site/JsonLd'
+import { FormCard } from '@/components/site/cards'
+import { HL, Head, More, QuestionList } from '@/components/site/parts'
 import { getProject, getProjects } from '@/lib/hotel/content'
 import { getRoomCards } from '@/lib/hotel/data'
 import { VIEWS, ZONE_VIEWS } from '@/lib/hotel/tour'
@@ -69,8 +68,7 @@ export default async function ProjectPage({ params }: Args) {
   const next = all[(all.findIndex((x) => x.slug === p.slug) + 1) % all.length]
 
   return (
-    <article className={`pb dk ${views ? '' : 'still'}`}>
-      <DuskScene />
+    <Dusk still={!views}>
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
       <Crumbs items={[['Projects', '/projects'], [p.title, url]]} />
@@ -194,41 +192,16 @@ export default async function ProjectPage({ params }: Args) {
         <Shell round>
           <RoomWindow
             head={<Head heading={'Choose the window\n*you wake up to*'} />}
-            rooms={rooms.map((r) => ({
-              slug: r.slug,
-              title: r.title,
-              sizeSqft: r.sizeSqft,
-              view: VIEW_LABEL[r.view],
-              bed: BED_LABEL[r.bedType].toLowerCase(),
-              price: r.price,
-              available: r.available,
-              image: r.image,
-              project: r.project,
-            }))}
+            rooms={rooms.map(toPearlRoom)}
           >
+            <SampleNote />
             <More label="See all room types" url="/rooms" />
           </RoomWindow>
         </Shell>
       )}
 
       {places.length > 0 && (
-        <Shell dark name="dk-place">
-          <Head heading={p.placeHeading} text={p.placeText}>
-            {p.mapUrl && (
-              <a className="bd-link" href={p.mapUrl} rel="noopener noreferrer" target="_blank">
-                Open in Google Maps
-              </a>
-            )}
-          </Head>
-          <ul className="rv">
-            {places.map((x, i) => (
-              <li key={x.id || i}>
-                <b>{x.name}</b>
-                <span>{x.distance}</span>
-              </li>
-            ))}
-          </ul>
-        </Shell>
+        <Places heading={p.placeHeading} mapUrl={p.mapUrl} places={places} text={p.placeText} />
       )}
 
       {facts.length > 0 && (
@@ -289,7 +262,7 @@ export default async function ProjectPage({ params }: Args) {
           </div>
         </Chapter>
       )}
-    </article>
+    </Dusk>
   )
 }
 

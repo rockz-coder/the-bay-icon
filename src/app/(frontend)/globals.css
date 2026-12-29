@@ -44,8 +44,8 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
   --font-mono: var(--font-geist-mono);
-  /* Bay Icon: body font first (Manrope), Bangla falls back to Hind Siliguri */
-  --font-sans: var(--font-manrope), var(--font-geist-sans), var(--font-hind), sans-serif;
+  /* Bay Icon: body font first (Albert Sans), Bangla falls back to Hind Siliguri */
+  --font-sans: var(--font-albert), var(--font-geist-sans), var(--font-hind), sans-serif;
 }
 
 @layer utilities {
@@ -213,7 +213,7 @@
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col;
   }
-  /* Bay Icon: page background is the warm "foam" colour */
+  /* Bay Icon: page background */
   html[data-theme='light'] body {
     background: var(--color-ge-paper);
     color: var(--color-ge-ink);
@@ -230,42 +230,42 @@ html[data-theme='light'] {
 }
 
 /* ------------------------------------------------------------------
-   Bay Icon design tokens (hotel design: teal ink, sand, coral).
+   Bay Icon design tokens (night plum, mother-of-pearl, gold).
    The class names stay "ge-*" (shared with the main site's blocks), e.g.
    bg-ge-ink, text-ge-gold, border-ge-line. Change the colours here only.
-     ge-ink / ge-navy  = deep teal        ge-gold = coral (buttons, highlights)
-     ge-paper = foam background            ge-paper-2 = sand
+     ge-ink / ge-navy  = night plum       ge-gold = gold
+     ge-paper = pearl white                 ge-paper-2 = a little darker
 ------------------------------------------------------------------- */
 @theme {
-  --color-ge-ink: #1f2263;
-  --color-ge-navy: #161940;
-  --color-ge-navy-2: #2b2e78;
-  --color-ge-gold: #c9a24f;
+  --color-ge-ink: #221a24;
+  --color-ge-navy: #15101a;
+  --color-ge-navy-2: #3b2c3c;
+  --color-ge-gold: #b98a50;
   --color-ge-gold-soft: #f3ead3;
-  --color-ge-gold-ink: #8c6b1d;
-  --color-ge-gold-light: #d6b66a; /* Bay Icon: gold on dark backgrounds */
-  --color-ge-paper: #fbf8f1;
-  --color-ge-paper-2: #f2ece0;
-  --color-ge-line: #e4dccb;
-  --color-ge-muted: #5b5f80;
-  --color-ge-sea: #dcdcec;
-  --color-ge-brass: #a8822c;
-  /* deeper coral for buttons with white text (readable) */
-  --color-ge-cta: #8f6d1d;
+  --color-ge-gold-ink: #86552a;
+  --color-ge-gold-light: #efc592; /* Bay Icon: gold on dark backgrounds */
+  --color-ge-paper: #f5f0ef;
+  --color-ge-paper-2: #ece3e0;
+  --color-ge-line: #d9ccc8;
+  --color-ge-muted: #67585f;
+  --color-ge-sea: #dccbc6;
+  --color-ge-brass: #86552a;
+  /* buttons with white text */
+  --color-ge-cta: #221a24;
   --color-ge-ok: #1f6b4a;
   --color-ge-ok-bg: #e3f1e9;
   --color-ge-warn: #8f4e10;
   --color-ge-warn-bg: #f8ead9;
   --color-ge-sold: #6b6f7e;
   --color-ge-sold-bg: #e6e6ea;
-  --font-display: var(--font-serif-display), Georgia, var(--font-hind), serif;
-  --font-body: var(--font-manrope), system-ui, var(--font-hind), sans-serif;
+  --font-display: var(--font-marcellus), Georgia, var(--font-hind), serif;
+  --font-body: var(--font-albert), system-ui, var(--font-hind), sans-serif;
   --font-bangla: var(--font-hind), sans-serif;
   --ease-ge: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer components {
-  /* Display headings (DM Serif Display has one weight: no fake bold) */
+  /* Display headings (Marcellus has one weight: no fake bold) */
   .ge-disp {
     font-family: var(--font-display);
     letter-spacing: -0.012em;
@@ -438,9 +438,4 @@ html[data-theme='light'] {
   .ge-marquee {
     animation: none !important;
   }
-}
-
-/* Bay Icon: gold buttons get a soft metallic gradient (white text stays readable) */
-.bg-ge-cta {
-  background-image: linear-gradient(180deg, #a07c28 0%, #86651a 100%);
 }

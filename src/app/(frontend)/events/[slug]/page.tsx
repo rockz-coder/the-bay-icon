@@ -7,11 +7,15 @@ import React from 'react'
 
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import { Crumbs, JsonLd, absolute } from '@/components/homeDay/JsonLd'
-import { Video } from '@/components/homeDay/PageClient'
-import { FormCard, Tickets } from '@/components/homeDay/Sections'
-import { Head, Opening, Sheet, Shot } from '@/components/homeDay/parts'
+import { Dusk } from '@/components/dusk'
+import { Top } from '@/components/dusk/parts'
+import { EventRows, Shell } from '@/components/dusk/sections'
+import { Media } from '@/components/Media'
 import { Paragraphs, asMedia } from '@/components/pageBlocks/text'
+import { Crumbs, JsonLd, absolute } from '@/components/site/JsonLd'
+import { Video } from '@/components/site/Video'
+import { FormCard } from '@/components/site/cards'
+import { Head } from '@/components/site/parts'
 import { eventDate, getEvent, getEvents, isPast } from '@/lib/hotel/content'
 import { generateMeta } from '@/utilities/generateMeta'
 
@@ -44,7 +48,7 @@ export default async function EventPage({ params }: Args) {
   const over = isPast(e)
 
   return (
-    <article>
+    <Dusk>
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
       <Crumbs items={[['Investor events', '/events'], [e.title, url]]} />
@@ -64,65 +68,57 @@ export default async function EventPage({ params }: Args) {
         />
       )}
 
-      <Shot flight={false} hour={20} name="first" shot="k-lawn">
-        <div className="bd-top bd-wrap">
-          <h1>{e.title}</h1>
-          <div>
-            <Paragraphs text={e.excerpt} />
-          </div>
-          <dl className="bd-when">
-            <div>
-              <dt>Date</dt>
-              <dd>{over ? `${eventDate(e)} (over)` : eventDate(e)}</dd>
-            </div>
-            {e.time && (
-              <div>
-                <dt>Time</dt>
-                <dd>{e.time}</dd>
-              </div>
-            )}
-            {e.venue && (
-              <div>
-                <dt>Venue</dt>
-                <dd>{e.venue}</dd>
-              </div>
-            )}
-          </dl>
-        </div>
-        {cover && <Opening image={cover} />}
-      </Shot>
+      <Top
+        cam="k-dome"
+        facts={[
+          ['Date', over ? `${eventDate(e)} (over)` : eventDate(e)],
+          ...(e.time ? ([['Time', e.time]] as [string, string][]) : []),
+          ...(e.venue ? ([['Venue', e.venue]] as [string, string][]) : []),
+        ]}
+        heading={e.title}
+        image={cover}
+        text={e.excerpt}
+      />
 
-      <Sheet>
-        <div className="bd-two">
-          <div className="bd-text bd-stick">
-            <Paragraphs text={e.text} />
+      <Shell round>
+        <div className="dk-event">
+          <div>
+            {cover && (
+              <div className="dk-story-p rv">
+                <Media fill imgClassName="bd-cover" resource={cover} size="(max-width: 900px) 92vw, 700px" />
+              </div>
+            )}
+            <div className="dk-more-text rv">
+              <Paragraphs text={e.text} />
+            </div>
             {e.videoUrl && <Video title={e.title} url={e.videoUrl} />}
           </div>
           {(e.programme || []).length > 0 && (
-            <ol className="bd-day">
-              {(e.programme || []).map((s, i) => (
-                <li className="rv" key={s.id || i}>
-                  <b>{s.time}</b>
-                  <div>
-                    <h3>{s.title}</h3>
-                    <Paragraphs text={s.text} />
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div>
+              <h2>The programme</h2>
+              <ol className="dk-programme">
+                {(e.programme || []).map((s, i) => (
+                  <li className="rv" key={s.id || i}>
+                    <b>{s.time}</b>
+                    <div>
+                      <h3>{s.title}</h3>
+                      <Paragraphs text={s.text} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
         </div>
-      </Sheet>
+      </Shell>
 
       {!over && e.form && (
-        <Shot hour={21.5} name="wish" shot="lanterns">
-          <div className="bd-wrap bd-two form">
-            <div className="bd-ask">
-              <Head
-                heading={'Keep a chair\n*for me.*'}
-                text="Write your name and number. We call you with the date, the place and your invitation. It is free."
-              />
-            </div>
+        <section className="dk-ask dark" data-cam="k-end" data-tone="dark" id="seat">
+          <div className="bd-wrap">
+            <Head
+              heading={'Keep a seat\n*for me*'}
+              text="Write your name and number. We call you with the date, the place and your invitation. It is free."
+            />
             <FormCard
               fixed={{ event: e.title }}
               form={e.form}
@@ -131,16 +127,16 @@ export default async function EventPage({ params }: Args) {
               successTitle="Your seat is noted, {name}."
             />
           </div>
-        </Shot>
+        </section>
       )}
 
       {others.length > 0 && (
-        <Sheet look="navy" name="bd-lights">
+        <Shell round>
           <Head heading="Other events" />
-          <Tickets events={others} />
-        </Sheet>
+          <EventRows events={others} />
+        </Shell>
       )}
-    </article>
+    </Dusk>
   )
 }
 

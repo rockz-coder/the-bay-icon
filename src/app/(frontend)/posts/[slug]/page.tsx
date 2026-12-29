@@ -9,10 +9,13 @@ import RichText from '@/components/RichText'
 
 import type { Post } from '@/payload-types'
 
-import { Crumbs, JsonLd, absolute } from '@/components/homeDay/JsonLd'
-import { StoryGrid } from '@/components/homeDay/Sections'
-import { Head, Opening, Sheet } from '@/components/homeDay/parts'
+import { Dusk } from '@/components/dusk'
+import { Top } from '@/components/dusk/parts'
+import { Shell } from '@/components/dusk/sections'
 import { asMedia } from '@/components/pageBlocks/text'
+import { Crumbs, JsonLd, absolute } from '@/components/site/JsonLd'
+import { StoryGrid } from '@/components/site/cards'
+import { Head } from '@/components/site/parts'
 import { getStories } from '@/lib/hotel/content'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -59,7 +62,7 @@ export default async function Post({ params: paramsPromise }: Args) {
   const more = (await getStories(4)).filter((x) => x.id !== post.id).slice(0, 3)
 
   return (
-    <article>
+    <Dusk>
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -80,25 +83,19 @@ export default async function Post({ params: paramsPromise }: Args) {
         }}
       />
 
-      <Sheet name="bd-first" wide>
-        <div className="bd-top bd-wrap">
-          <h1>{post.title}</h1>
-          <div>
-            {post.meta?.description && <p>{post.meta.description}</p>}
-          </div>
-        </div>
-        {image && <Opening image={image} />}
-        <div className="bd-prose bd-wrap">
+      <Top heading={post.title} image={image} text={post.meta?.description} />
+      <Shell round>
+        <div className="bd-prose">
           <RichText data={post.content} enableGutter={false} enableProse={false} />
         </div>
-      </Sheet>
+      </Shell>
       {more.length > 0 && (
-        <Sheet look="sand">
+        <Shell>
           <Head heading="More from the journal" />
           <StoryGrid stories={more} />
-        </Sheet>
+        </Shell>
       )}
-    </article>
+    </Dusk>
   )
 }
 

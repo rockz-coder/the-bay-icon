@@ -7,10 +7,7 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
-import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { DayPage } from '@/components/homeDay' // Bay Icon: page design
-import { DuskPage } from '@/components/dusk' // Bay Icon: third home design
-import { PearlPage } from '@/components/homePearl' // Bay Icon: second home design
+import { Dusk, DuskBlocks } from '@/components/dusk' // Bay Icon: the design of all pages
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -68,42 +65,23 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const { hero, layout } = page
-  // Goldeneye: a page made only of our blocks gets the site look (cream background, no extra padding)
-  const goldeneyeOnly =
-    hero?.type === 'none' &&
-    layout.length > 0 &&
-    layout.every((b) => typeof b.blockType === 'string' && b.blockType.startsWith('ge'))
-
-  // Bay Icon: the design "One day at the hotel" (with the 3D coast)
-  const day = goldeneyeOnly && page.homeDesign !== 'standard'
+  // Bay Icon: without one of our first screens (Page hero, Hotel hero) the page starts under the header
+  const first = layout?.[0]?.blockType
+  const low = hero?.type !== 'none' || (first !== 'geHero' && first !== 'geHotelHero')
 
   return (
-    <article
-      className={
-        day
-          ? undefined
-          : goldeneyeOnly
-            ? 'bd-plain bg-ge-paper font-body text-ge-ink'
-            : 'bd-plain pt-28 pb-24'
-      }
-    >
+    <Dusk>
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}
 
-      <RenderHero {...hero} />
-      {day && page.homeDesign === 'dusk' ? (
-        <DuskPage blocks={layout} />
-      ) : day && page.homeDesign === 'pearl' ? (
-        <PearlPage blocks={layout} />
-      ) : day ? (
-        <DayPage blocks={layout} />
-      ) : (
-        <RenderBlocks blocks={layout} />
-      )}
-    </article>
+      <div className={low ? 'bd-low' : undefined} data-tone={low ? 'light' : undefined}>
+        <RenderHero {...hero} />
+        <DuskBlocks blocks={layout || []} home={decodedSlug === 'home'} />
+      </div>
+    </Dusk>
   )
 }
 
@@ -115,11 +93,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     slug: decodedSlug,
   })
 
-  const meta = await generateMeta({ doc: page })
-  // Bay Icon: a second home page to compare designs is not for Google
-  return (page?.homeDesign === 'pearl' || page?.homeDesign === 'dusk') && decodedSlug !== 'home'
-    ? { ...meta, robots: { index: false } }
-    : meta
+  return generateMeta({ doc: page })
 }
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {

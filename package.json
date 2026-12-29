@@ -22,12 +22,8 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "seed": "node --env-file=.env --import tsx scripts/seed.ts",
     "seed:remove": "node --env-file=.env --import tsx scripts/seed-remove.ts",
-    "home:day": "node --env-file=.env --import tsx scripts/home-day.ts",
     "home:dusk": "node --env-file=.env --import tsx scripts/home-dusk.ts",
-    "home:pearl": "node --env-file=.env --import tsx scripts/home-pearl.ts",
-    "home:switch": "node --env-file=.env --import tsx scripts/home-switch.ts",
     "site:full": "node --env-file=.env --import tsx scripts/site-full.ts",
-    "hero:new": "node --env-file=.env --import tsx scripts/new-hero.ts",
     "media:to-blob": "node --env-file=.env --import tsx scripts/media-to-blob.ts"
   },
   "dependencies": {

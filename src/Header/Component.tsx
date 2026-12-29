@@ -1,10 +1,10 @@
 import React from 'react'
 
-import { DayHeader } from '@/components/homeDay/DayHeader'
+import { SiteHeader } from '@/components/site/SiteHeader'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { linkHref } from '@/utilities/linkHref'
 
-/** Bay Icon: the header of the design "One day at the hotel" on every page (Globals → Header). */
+/** Bay Icon: the header of every page (Globals → Header). */
 export async function Header() {
   const header = await getCachedGlobal('header', 1)()
   const links = (header?.navItems || []).flatMap(({ link, subLinks }) => {
@@ -13,5 +13,5 @@ export async function Header() {
       ? [{ label: link.label, url, subs: (subLinks || []).map(({ label, url, note }) => ({ label, url, note })) }]
       : []
   })
-  return <DayHeader cta={header?.cta} links={links} phone={header?.contact?.phone} />
+  return <SiteHeader cta={header?.cta} links={links} phone={header?.contact?.phone} />
 }

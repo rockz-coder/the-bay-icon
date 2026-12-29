@@ -1,18 +1,22 @@
 import Link from 'next/link'
 import React from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Dusk } from '@/components/dusk'
+import { Top } from '@/components/dusk/parts'
 
 export default function NotFound() {
   return (
-    <div className="container py-28">
-      <div className="prose max-w-none">
-        <h1 style={{ marginBottom: 0 }}>404</h1>
-        <p className="mb-4">This page could not be found.</p>
-      </div>
-      <Button asChild variant="default">
-        <Link href="/">Go home</Link>
-      </Button>
-    </div>
+    <Dusk>
+      <Top heading={'This page\n*is not here*'} text="It may have moved. The hotels are still where they were.">
+        <div className="bd-row">
+          <Link className="bd-btn" href="/">
+            Go to the home page
+          </Link>
+          <Link className="bd-link" href="/contact">
+            Contact us
+          </Link>
+        </div>
+      </Top>
+    </Dusk>
   )
 }

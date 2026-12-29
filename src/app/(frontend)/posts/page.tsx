@@ -2,8 +2,10 @@ import type { Metadata } from 'next/types'
 
 import React from 'react'
 
-import { StoryGrid } from '@/components/homeDay/Sections'
-import { Sheet, Shot } from '@/components/homeDay/parts'
+import { Dusk } from '@/components/dusk'
+import { Top } from '@/components/dusk/parts'
+import { Shell } from '@/components/dusk/sections'
+import { StoryGrid } from '@/components/site/cards'
 import { getStories } from '@/lib/hotel/content'
 
 export const dynamic = 'force-static'
@@ -13,23 +15,15 @@ export const revalidate = 600
 export default async function Page() {
   const stories = await getStories(200)
   return (
-    <article>
-      <Shot flight={false} hour={16} name="first" shot="kites">
-        <div className="bd-top bd-wrap">
-          <h1>
-            The Bay Icon
-            <br />
-            <em className="bd-hl">Journal</em>
-          </h1>
-          <div>
-            <p>Stories about the coast, the hotels we build and how owning a part of a hotel works.</p>
-          </div>
-        </div>
-      </Shot>
-      <Sheet>
+    <Dusk>
+      <Top
+        heading={'The Bay Icon\n*Journal*'}
+        text="Stories about the coast, the hotels we build and how owning a part of a hotel works."
+      />
+      <Shell round>
         <StoryGrid stories={stories} />
-      </Sheet>
-    </article>
+      </Shell>
+    </Dusk>
   )
 }
 

@@ -1,6 +1,6 @@
 /*
  * Bay Icon: the design "Still water" (src/components/dusk): home page and project pages.
- * It stands on the design "The pearl" (home-pearl.css: colours, header, buttons, sheets).
+ * It stands on site.css (colours, header, buttons, sheets).
  * One golden dusk behind the words, no boxes around them.
  */
 .dk-bg {
@@ -869,6 +869,10 @@
     grid-column: 1 / -1;
     height: 66vw;
   }
+  .dk-mosaic li:nth-child(3n + 2):last-child {
+    grid-column: 1 / -1;
+    height: 66vw;
+  }
   .dk-mosaic figcaption,
   .dk-mosaic li:nth-child(2) figcaption {
     right: 14px;
@@ -891,7 +895,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* --p is always 1 here (day-pages.css) */
+  /* --p is always 1 here (pages.css) */
   .dk-hold,
   .dk-first .dk-hold,
   .dk-long .dk-hold,

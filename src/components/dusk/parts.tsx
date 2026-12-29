@@ -3,12 +3,12 @@ import React from 'react'
 import { Media } from '@/components/Media'
 import type { Media as MediaType, Project } from '@/payload-types'
 
-import { Head } from '../homeDay/parts'
-import { Shell } from '../homePearl'
-import { Paragraphs, asMedia } from '../pageBlocks/text'
+import { HeadingText, Paragraphs, asMedia } from '../pageBlocks/text'
+import { HL, Head } from '../site/parts'
 import type { HeroPlace } from './HeroStage'
+import { Shell } from './sections'
 
-/* Bay Icon: pieces of the design "Still water" (home page and project pages). Styles: dusk.css. */
+/* Bay Icon: pieces of the design "Still water" (all pages). Styles: dusk.css. */
 
 /** One stop of the camera. The words stand still on the screen and fade, the 3D goes on behind. */
 export const Chapter: React.FC<{
@@ -50,6 +50,57 @@ export const Chapter: React.FC<{
           ))}
         </ul>
       )}
+    </div>
+  </section>
+)
+
+/** The first screen of an inner page: a quiet 3D view, one large picture, or only the evening sea */
+export const Top: React.FC<{
+  cam?: string | null
+  image?: MediaType | null
+  heading?: string | null
+  text?: string | null
+  /** facts under the heading */
+  facts?: [label: string, value: string][]
+  children?: React.ReactNode
+}> = ({ cam, image, heading, text, facts = [], children }) => (
+  <section
+    className={`dk-ch dk-first dk-top ${cam ? '' : image ? 'dk-photo' : 'dk-quiet'}`}
+    data-cam={cam || undefined}
+    data-p
+    data-tone="dark"
+  >
+    {image && (
+      <div className="dk-alt">
+        <Media fill imgClassName="bd-cover" priority={!cam} resource={image} size="100vw" />
+      </div>
+    )}
+    <div className="dk-hold">
+      <div className="dk-open">
+        <h1>
+          <HeadingText goldClass={HL} text={heading} />
+        </h1>
+        {(text || facts.length > 0 || children) && (
+          <div className="dk-low">
+            {text && (
+              <div>
+                <Paragraphs text={text} />
+              </div>
+            )}
+            {facts.length > 0 && (
+              <dl className="dk-figures">
+                {facts.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {children}
+          </div>
+        )}
+      </div>
     </div>
   </section>
 )

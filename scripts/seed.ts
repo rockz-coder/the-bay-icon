@@ -7,7 +7,7 @@
  *   have alt text starting with "Demo ·". Remove them with  npm run seed:remove
  * - Forms are created once (by title) and never overwritten. They are NOT demo content.
  * - Hotel settings are filled only when they are still empty (price per sft not set).
- * - Pages are created once: a page whose slug already exists is never changed.
+ * - Pages: npm run site:full, then npm run home:dusk
  * - It never changes or deletes your own (non-demo) documents.
  */
 import config from '@payload-config'
@@ -26,7 +26,6 @@ import {
   demoTiers,
   projectFacts,
 } from './seed-data'
-import { type FormIds, demoPages } from './seed-pages'
 
 type Doc = Record<string, unknown> & { id: number }
 
@@ -223,7 +222,7 @@ const run = async () => {
   console.log('The Bay Icon demo seed')
 
   // 1. Forms (created once, never overwritten)
-  const formIds = {} as FormIds
+  const formIds = {} as Record<(typeof forms)[number]['key'], number>
   for (const form of forms) {
     const found = await payload.find({
       collection: 'forms',
@@ -342,35 +341,7 @@ const run = async () => {
     log('hotel settings: already saved by someone — not changed')
   }
 
-  // 6. Pages (created once)
-  for (const { slug, ...tree } of demoPages(images, formIds)) {
-    const own = await payload.find({
-      collection: 'pages',
-      where: { slug: { equals: slug } },
-      limit: 1,
-      depth: 0,
-      draft: true,
-    })
-    if (own.docs[0]) {
-      log(`page /${slug}: already exists — not changed`)
-      continue
-    }
-    await payload.create({
-      collection: 'pages',
-      locale: 'en',
-      depth: 0,
-      context,
-      data: {
-        ...tree,
-        slug,
-        hero: { type: 'none' },
-        demo: true,
-        _status: 'published',
-        publishedAt: new Date().toISOString(),
-      } as never,
-    })
-    log(`page: /${slug === 'home' ? '' : slug}`)
-  }
+  // 6. Pages, projects, events, journal: npm run site:full, then npm run home:dusk
 
   console.log('Done. In the admin use Filters → "Demo content" is true to find demo documents.')
   process.exit(0)

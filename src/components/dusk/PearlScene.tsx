@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react'
 
-import { loadThree } from '../world/SeaScene'
+import { loadThree } from './three'
 import type { PearlApi } from './pearl'
 
 /** Tells the string how many pearls are taken (one pearl = 50 square feet). */
@@ -12,34 +12,27 @@ export const takePearls = (count: number) =>
 type Stop = { stage: number; from: number; to: number; top: number; bottom: number }
 
 /**
- * Bay Icon: the 3D behind the home design "The pearl of the bay".
- * <section data-stage="2"> says what the pearl is while this part is read (stages: pearl.js);
- * data-tone="dark | light" gives the header its colour.
+ * Bay Icon: the second 3D of a page: <section data-stage="5"> = the string of pearls (one pearl =
+ * 50 square feet), data-stage="6" = one pearl on the water. It is loaded when the visitor comes near.
  */
-export const PearlScene: React.FC<{
-  /** Second 3D of a page (design "Still water"): starts late, leaves header and classes alone */
-  second?: boolean
-}> = ({ second }) => {
+export const PearlScene: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const box = ref.current
     const root = box?.closest<HTMLElement>('.pb')
     if (!box || !root) return
-    const page = root.closest('.bd')
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
     const stop = new AbortController()
     const { signal } = stop
     let world: PearlApi | null = null
     let canvas: HTMLCanvasElement | null = null
     let stops: Stop[] = []
-    let tones: { top: number; hour: number }[] = []
     let height = window.innerHeight
     let width = window.innerWidth
     let own = 6
     let now = -1
-    let tone = 0
-    const [LIVE, STILL] = second ? ['pearl-live', 'pearl-still'] : ['live', 'still']
+    const [LIVE, STILL] = ['pearl-live', 'pearl-still']
     let raf = 0
     let before = 0
 
@@ -57,10 +50,6 @@ export const PearlScene: React.FC<{
           to: Math.max(top, top + r.height - height),
         }
       })
-      tones = [...root.querySelectorAll<HTMLElement>('[data-tone]')].map((el) => ({
-        top: el.getBoundingClientRect().top + s,
-        hour: el.dataset.tone === 'dark' ? 21 : 10,
-      }))
     }
     /** 1.4 = on the way from stage 1 to stage 2 */
     const stageAt = (y: number) => {
@@ -82,15 +71,7 @@ export const PearlScene: React.FC<{
       const dt = Math.min(0.1, (t - before) / 1000)
       before = t
       const y = window.scrollY
-      let hour = 21
-      for (const x of tones) if (y + 42 >= x.top) hour = x.hour
-      if (!second && hour !== tone) {
-        tone = hour
-        window.dispatchEvent(new CustomEvent('bd-tone', { detail: hour }))
-      }
       const at = stageAt(y)
-      const last = stops.filter((p) => p.stage < 5).pop()
-      if (!second) page?.classList.toggle('pb-open', !!last && y + 96 < last.to + height * 0.6)
       if (!world || !at) return
       if (at.stage >= 5) now = -1
       else if (now < 0 || calm || Math.abs(at.stage - now) > 2.2) now = at.stage
@@ -162,9 +143,7 @@ export const PearlScene: React.FC<{
       },
       { rootMargin: '150% 0px' },
     )
-    const first = second && root.querySelector('[data-stage]')
-    if (first) near.observe(first)
-    else start().catch(failed)
+    root.querySelectorAll('[data-stage]').forEach((el) => near.observe(el))
     return () => {
       stop.abort()
       near.disconnect()
@@ -174,11 +153,8 @@ export const PearlScene: React.FC<{
       world = null
       canvas?.remove()
       root.classList.remove(LIVE, STILL)
-      if (second) return
-      page?.classList.remove('pb-open')
-      window.dispatchEvent(new CustomEvent('bd-tone', { detail: null }))
     }
-  }, [second])
+  }, [])
 
   return <div aria-hidden="true" className="pb-bg" ref={ref} />
 }

@@ -487,7 +487,7 @@ export const projectFacts: { label: string; value: string }[] = [
   { label: 'EME consultant', value: 'Abdullah Al Hossain Chowdhury (Rizvi)' },
   { label: 'Front road', value: '80 feet wide — the starting point of Marine Drive' },
   { label: 'Number of floors', value: 'B+G+13' },
-  { label: 'Total rooms', value: '522' },
+  { label: 'Total rooms', value: '525' },
 ]
 
 export const amenities = [

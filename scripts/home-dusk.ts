@@ -1,10 +1,11 @@
 /**
  * Bay Icon: the design "Still water" (one golden dusk).
  *
- *   npm run home:dusk                makes the page /home-3 and fills the new parts of the projects
+ *   npm run home:dusk                makes the Home page and fills the new parts of the projects
  *   npm run home:dusk -- --refresh   writes the page and the new parts again
  *
- * The Home page "/" is not changed. In the projects only new fields are filled (3D tour, short facts,
+ * Home pages of older designs (home-old, home-2 and an old "home") are deleted with their versions.
+ * Run "npm run site:full" first. In the projects only new fields are filled (3D tour, short facts,
  * small round pictures) and one heading; texts you wrote yourself stay.
  * mood-*.webp are free stock photos (Unsplash licence): food, spa, linen, pearls. No other hotel.
  */
@@ -16,7 +17,7 @@ import { getPayload } from 'payload'
 
 import type { Page, Project } from '../src/payload-types'
 
-const SLUG = 'home-3'
+const SLUG = 'home'
 const refresh = process.argv.includes('--refresh')
 const context = { disableRevalidate: true }
 const IMAGES = path.resolve(process.cwd(), 'scripts/seed-images/site')
@@ -73,7 +74,7 @@ const TOUR: Record<string, Stop[]> = {
   sugandha: [
     stop('s-front', 'Facing west', 'The hotel looks straight at the Bay of Bengal, so every evening ends with a sunset over the water.', [
       ['Building', 'Basement, ground floor and 13 floors'],
-      ['Rooms', '522 rooms and suites in 12 types'],
+      ['Rooms', '525 rooms and suites in 12 types'],
       ['Waterfall', 'Above the entrance'],
     ]),
     stop('s-fall', 'The waterfall', 'Water falls from the pool in the middle of the building. You hear it before you see the lobby.', [
@@ -247,9 +248,24 @@ const run = async () => {
   }
 
   /* ---- the home page ---- */
-  const there = await page(SLUG)
-  if (there && (!refresh || there.homeDesign !== 'dusk')) {
-    console.log(`The page /${SLUG} is there already (${there.title}). Not changed.`)
+  // the owner decided (29 Dec 2026): the home pages of the older designs are not kept
+  const { docs: homes } = await payload.find({
+    collection: 'pages',
+    where: { slug: { in: ['home', 'home-old', 'home-2', 'home-3'] } },
+    limit: 10,
+    depth: 0,
+    draft: true,
+  })
+  const there = homes.find((x) => x.homeDesign === 'dusk' && (x.slug === SLUG || x.slug === 'home-3'))
+  const removeOld = async () => {
+    for (const x of homes.filter((h) => h.id !== there?.id)) {
+      await payload.delete({ collection: 'pages', id: x.id, context })
+      console.log(`Deleted the old page "${x.title}" (/${x.slug})`)
+    }
+  }
+  if (there?.slug === SLUG && !refresh) {
+    await removeOld()
+    console.log('The Home page is there already. Not changed.')
     process.exit(0)
   }
   const inside: [key: string, caption: string, text: string, details: string[], small: string][] = [
@@ -369,7 +385,7 @@ const run = async () => {
     { ...visit, heading: 'Come and hold it\n*in your hand*' },
   ]
   const data = {
-    title: 'Home 3 (still water)',
+    title: 'Home',
     slug: SLUG,
     generateSlug: false,
     homeDesign: 'dusk' as const,
@@ -383,9 +399,10 @@ const run = async () => {
       image: await pic('sugandha-dusk-from-sea'),
     },
   }
+  await removeOld()
   if (there) await payload.update({ collection: 'pages', id: there.id, context, data })
   else await payload.create({ collection: 'pages', context, data })
-  console.log(`Page /${SLUG} is ${there ? 'written again' : 'ready'}.`)
+  console.log(`The Home page is ${there ? 'written again' : 'ready'}.`)
   process.exit(0)
 }
 

@@ -2,9 +2,10 @@
  * Bay Icon: fills the complete website with the content and pictures of the company's old website.
  *
  *   npm run site:full                 projects, rooms, events, journal, pages, menu, footer, levels
+ *                                     (then: npm run home:dusk makes the Home page)
  *   npm run site:full -- --refresh    also write the pages again that this script made before
  *
- * Every page that exists is changed only once (while it still has the classic design); the version
+ * Every page that exists is changed only once (while it still has an older design); the version
  * before stays in the admin under Pages → the page → Versions. Things you edit later are left alone.
  * Prices, nightly rates, views and room numbers are samples. Texts: site-content.ts, site-legal.ts.
  */
@@ -266,9 +267,10 @@ type NewPage = {
   layout: Page['layout']
 }
 
-const visit = (heading: string, text: string): Page['layout'][number] => ({
+type Cam = Extract<Page['layout'][number], { blockType: 'geCtaBand' }>['cam']
+const last = (cam: Cam, heading: string, text: string): Page['layout'][number] => ({
   blockType: 'geCtaBand',
-  style: 'banner',
+  cam,
   heading,
   text,
   links: [
@@ -285,123 +287,19 @@ const makePages = (
     list.map(([image, caption]) => ({ image: pic(image), caption }))
   return [
     {
-      slug: 'home',
-      title: 'Home',
-      seo: [
-        'The Bay Icon: own a share of a five-star hotel in Cox’s Bazar',
-        'Own a room, a share or some square feet of a five-star hotel at Sugandha Point or Kolatoli, Cox’s Bazar. Yearly profit share, free nights and club membership.',
-        'sugandha-hotel-front',
-      ],
-      layout: [
-        {
-          blockType: 'geHotelHero',
-          heading: 'Own a piece of the\n*sea front.*',
-          text: 'Two five-star hotels on the longest beach in the world. Buy from 50 square feet. The hotel runs it, you share the income.',
-          buttons: [
-            { label: 'See the rooms', url: '/rooms', style: 'gold' },
-            { label: 'Own by square feet', url: '/own-by-sqft', style: 'white' },
-          ],
-          image: pic('sugandha-hotel-front'),
-          card: { show: true, title: 'Shares open', linkLabel: 'See the rooms', linkUrl: '/rooms' },
-        },
-        {
-          blockType: 'geProjects',
-          heading: 'One coast.\n*Three places to own.*',
-          text: 'A hotel in the middle of the beach life, a hotel where Marine Drive begins, and a new city at its end.',
-        },
-        {
-          blockType: 'geRoomTypes',
-          heading: 'Good morning.\n*Which room is yours?*',
-          text: 'Choose a hotel, then open the balcony doors.',
-          layout: 'slider',
-          linkLabel: 'See all room types',
-          linkUrl: '/rooms',
-        },
-        {
-          blockType: 'geSqftShare',
-          heading: 'One room.\n*Your part of it.*',
-          text: 'Take the whole room, half of it, a quarter, or only 50 square feet. You see the price and the monthly payment at once.',
-          startSqft: 300,
-          buttonLabel: 'Send me the details',
-        },
-        {
-          blockType: 'geImageText',
-          image: pic('kolatoli-reception-lounge'),
-          image2: pic('sugandha-sunset-dining'),
-          imagePosition: 'left',
-          heading: 'What we promise\n*every guest and owner*',
-          text: 'Thoughtful design, a warm welcome and clear words. That is how we want to build a place people come back to.',
-          checklist: [
-            { text: 'Quality in every detail, from the mattress to the marble' },
-            { text: 'Guests first: somebody always has time for you' },
-            { text: 'Made for the coast, with wind, light and green on every floor' },
-            { text: 'Clear papers and open answers before you decide' },
-          ],
-          link: { label: 'About The Bay Icon', url: '/about' },
-        },
-        {
-          blockType: 'geIncome',
-          heading: 'A year of nights,\n*working for you.*',
-          text: 'Move the sliders and see a simple example. The real income depends on the bookings and on your agreement.',
-        },
-        {
-          blockType: 'geMembership',
-          heading: 'Own more,\n*stay more.*',
-          text: 'From 300 square feet you are a club member: free nights every year, up to 80% off your room, and 40% off for your guests.',
-          layout: 'cards',
-          linkLabel: 'Compare all levels',
-          linkUrl: '/membership',
-        },
-        {
-          blockType: 'geGallery',
-          heading: 'Come in,\n*the lights are on.*',
-          images: shots([
-            ['sugandha-lobby-reception', 'The lobby at Sugandha'],
-            ['kolatoli-restaurant', 'The restaurant at Kolatoli'],
-            ['sugandha-infinity-pool', 'The infinity pool'],
-            ['kolatoli-corner-suite', 'A corner suite'],
-            ['kolatoli-rooftop-night', 'The rooftop'],
-            ['sugandha-ballroom', 'The ballroom'],
-          ]),
-        },
-        {
-          blockType: 'geNews',
-          heading: 'Stories from\n*the coast*',
-          count: 3,
-          link: { label: 'Read the journal', url: '/posts' },
-        },
-        {
-          blockType: 'geLocation',
-          heading: 'All along\n*Marine Drive*',
-          text: 'Our places follow the most beautiful road of Bangladesh, from the first beach to the last.',
-          places: [
-            { name: 'Our hotel in the centre', distance: 'Sugandha Point' },
-            { name: 'Our hotel at kilometre zero', distance: 'Kolatoli' },
-            { name: 'Green hills and a waterfall', distance: 'Himchari' },
-            { name: 'The quiet coral beach', distance: 'Inani' },
-            { name: 'Our new city', distance: 'Sabrang' },
-          ],
-        },
-        visit(
-          'Send your wish\n*up into the sky.*',
-          'Then come and see us. We show you the plans, the rooms and the papers.',
-        ),
-      ],
-    },
-    {
       slug: 'projects',
       title: 'Projects',
       seo: [
         'Hotel and city projects in Cox’s Bazar',
-        'Compare The Bay Icon projects: two five-star hotels at Sugandha Point and Kolatoli, and the planned 200-acre Sabrang City. Walk around each one in 3D.',
+        'Compare The Bay Icon projects: two five-star hotels at Sugandha Point and Kolatoli, and the planned 850-acre Sabrang City. Walk around each one in 3D.',
         'kolatoli-hotel-day',
       ],
       layout: [
         {
           blockType: 'geHero',
-          scene: 'sunrise',
-          heading: 'Follow the coast.\n*We are already there.*',
-          text: 'Two hotels where you can own a room or a part of one, and a new city in the making. Open a door and look around in 3D.',
+          cam: 'k-open',
+          heading: 'Three places\n*on one coast*',
+          text: 'Two hotels where you can own a room or a part of one, and a new city in the making. Scroll, and look at each one from the sea.',
         },
         {
           blockType: 'geProjects',
@@ -410,7 +308,7 @@ const makePages = (
         },
         {
           blockType: 'geSteps',
-          heading: 'Four steps\n*down to the beach*',
+          heading: 'Four steps\n*to your share*',
           text: 'This is how you become an owner.',
           steps: [
             {
@@ -428,8 +326,9 @@ const makePages = (
             },
           ],
         },
-        visit(
-          'See the land\n*with your own eyes.*',
+        last(
+          'b-end',
+          'See the land\n*with your own eyes*',
           'We take you to the site and show you on the plan where everything will stand.',
         ),
       ],
@@ -445,20 +344,19 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 's-front',
-          heading: 'Every window\n*looks for an owner.*',
+          cam: 's-terrace',
+          heading: 'A room by the sea\n*in your name*',
           text: '24 room types in two hotels, from 350 to 620 square feet. Take a whole room, a half or a quarter.',
-          image: pic('kolatoli-corner-suite'),
         },
         {
           blockType: 'geRoomTypes',
-          heading: 'Try the view\n*before you choose.*',
-          text: 'Every room type has its own balcony. Pick one and look out.',
+          heading: 'All room types\n*in two hotels*',
+          text: 'Choose a hotel and a view, then open the room you like.',
           layout: 'browse',
         },
         {
           blockType: 'geFeaturePanel',
-          heading: 'In every room',
+          heading: 'In every\n*room*',
           features: [
             {
               title: 'The bed',
@@ -490,7 +388,7 @@ const makePages = (
             { title: 'We call you', text: 'We hold the room for 48 hours and explain everything.' },
           ],
         },
-        visit('Good night.\n*Sleep on it.*', 'And when you wake up, come and see the room plans.'),
+        last('k-end', 'Come and see\n*the room plans*', 'We show you the floors, the views and the papers, in Dhaka or on the site.'),
       ],
     },
     {
@@ -504,16 +402,16 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'balcony',
-          heading: 'Start small.\n*Own the sea anyway.*',
+          cam: 's-end',
+          heading: 'Start small,\n*own by the sea*',
           text: 'You do not need a whole room. Take the square feet you want and earn with the hotel.',
         },
         {
           blockType: 'geSqftShare',
-          heading: 'How much of it\n*do you want?*',
-          text: 'You see the price, the down payment and the monthly payment at once.',
+          heading: 'One pearl is\n*50 square feet*',
+          text: 'Move the line and put your string together. The price and your club level follow.',
           startSqft: 300,
-          buttonLabel: 'Send me the details',
+          buttonLabel: 'See the payment plan',
         },
         {
           blockType: 'geSteps',
@@ -534,7 +432,8 @@ const makePages = (
         },
         {
           blockType: 'geMembership',
-          heading: 'Your square feet\n*are your level.*',
+          heading: 'Your square feet\n*are your level*',
+          text: 'From 300 square feet you are a member of the club.',
           layout: 'table',
           linkLabel: 'All about the club',
           linkUrl: '/membership',
@@ -563,8 +462,9 @@ const makePages = (
             },
           ],
         },
-        visit(
-          'Still counting?\n*Let us help.*',
+        last(
+          's-open',
+          'Let us count\n*together*',
           'An advisor makes the calculation with you, in the office or on the phone.',
         ),
       ],
@@ -580,14 +480,13 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'k-roof',
-          heading: 'The hotel knows\n*its owners.*',
+          cam: 'k-roof',
+          heading: 'A hotel that\n*knows its owners*',
           text: 'From 300 square feet you belong to the club. Your room is cheaper, your nights are free, and your friends save too.',
-          image: pic('kolatoli-rooftop-night'),
         },
         {
           blockType: 'geMembership',
-          heading: 'Six levels.\n*Which card is yours?*',
+          heading: 'Six levels,\n*one of them yours*',
           text: 'The square feet you own decide your level.',
           layout: 'both',
         },
@@ -654,8 +553,8 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'k-lawn',
-          heading: 'Come for the numbers.\n*Stay for the lunch.*',
+          cam: 'k-dome',
+          heading: 'Meet us\n*in person*',
           text: 'We meet future owners in Dhaka and in Cox’s Bazar. It is free, and you may ask everything.',
         },
         {
@@ -664,8 +563,9 @@ const makePages = (
           text: 'Choose an event and keep your seat. We call you when the date is fixed.',
           count: 12,
         },
-        visit(
-          'No date fits?\n*Come alone.*',
+        last(
+          's-end',
+          'No date fits?\n*Choose your own*',
           'Book your own visit and have the whole team for yourself.',
         ),
       ],
@@ -681,10 +581,9 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'k-front',
-          heading: 'We build hotels\n*you can belong to.*',
+          cam: 's-front',
+          heading: 'Hotels you\n*can belong to*',
           text: 'The Bay Icon – Hotel & Resort Ltd. builds on the coast of Cox’s Bazar, and shares it with the people who believe in it.',
-          image: pic('kolatoli-hotel-day'),
         },
         {
           blockType: 'geImageText',
@@ -703,9 +602,9 @@ const makePages = (
           blockType: 'geStats',
           style: 'dark',
           items: [
-            { value: '522', label: 'rooms planned at Sugandha' },
+            { value: '525', label: 'rooms planned at Sugandha' },
             { value: '495', label: 'rooms planned at Kolatoli' },
-            { value: '200', label: 'acres planned at Sabrang' },
+            { value: '850', label: 'acres planned at Sabrang' },
           ],
         },
         {
@@ -755,9 +654,10 @@ const makePages = (
             },
           ],
         },
-        visit(
-          'Come and\n*meet us.*',
-          'The tea is ready in Gulshan, the sea is ready in Cox’s Bazar.',
+        last(
+          'k-end',
+          'Come and\n*meet us*',
+          'In our office in Gulshan, or on the site in Cox’s Bazar.',
         ),
       ],
     },
@@ -772,8 +672,8 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'k-night',
-          heading: 'The people\n*behind the lights*',
+          cam: 'k-end',
+          heading: 'The people\n*behind the hotels*',
           text: 'Eight people lead The Bay Icon. Here is what they say about it.',
         },
         {
@@ -831,8 +731,9 @@ const makePages = (
             },
           ],
         },
-        visit(
-          'Ask them\n*yourself.*',
+        last(
+          's-end',
+          'Ask them\n*yourself*',
           'You meet the board at our investor events, or in the Dhaka office by appointment.',
         ),
       ],
@@ -848,9 +749,9 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'sunset',
-          heading: 'Walk in.\n*Look around.*',
-          text: 'Scroll, and you fly through the hotels, from the beach to the rooftop.',
+          cam: 's-roof',
+          heading: 'Walk in\n*and look around*',
+          text: 'Rooms, water, food and evenings: how the two hotels are planned.',
         },
         {
           blockType: 'geGallery',
@@ -878,7 +779,7 @@ const makePages = (
             ['kolatoli-night-beach', 'A fire on the beach'],
           ]),
         },
-        visit('Now see it\n*for real.*', 'The land, the sea and the wind are already there.'),
+        last('b-end', 'Now see\n*the place itself*', 'The land, the sea and the wind are already there.'),
       ],
     },
     {
@@ -892,8 +793,7 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'coast3',
-          heading: 'Ask everything\n*before you sign.*',
+          heading: 'Ask everything\n*before you sign*',
           text: 'These are the questions we hear most. If yours is missing, call us.',
         },
         ...C.questions.map((g, i): Page['layout'][number] => ({
@@ -903,7 +803,7 @@ const makePages = (
           openFirst: i === 0,
           items: g.items.map(([title, text]) => ({ title, text })),
         })),
-        visit('One question\n*left?*', 'Our team answers it on the phone or over a cup of tea.'),
+        last('s-end', 'One question\n*left?*', 'Our team answers it on the phone or over a cup of tea.'),
       ],
     },
     {
@@ -917,8 +817,8 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 's-door',
-          heading: 'We are here.\n*Say hello.*',
+          cam: 's-door',
+          heading: 'Talk to\n*our team*',
           text: `${C.HOURS}.`,
         },
         {
@@ -973,8 +873,8 @@ const makePages = (
       layout: [
         {
           blockType: 'geHero',
-          scene: 'k-front',
-          heading: 'Take off your shoes.\n*See the land.*',
+          cam: 'k-open',
+          heading: 'Come and\n*see the land*',
           text: 'Meet us in Dhaka, or walk with us over the sites in Cox’s Bazar.',
         },
         {
@@ -1282,6 +1182,18 @@ const run = async () => {
     })
     log('hotel settings: sample price and yearly profit fit the company’s numbers')
   }
+  // The number of rooms from the company's website (the first demo content said 522)
+  if ((settings.facts || []).some((f) => f.label === 'Total rooms' && f.value === '522')) {
+    await payload.updateGlobal({
+      slug: 'hotel-settings',
+      context,
+      depth: 0,
+      data: {
+        facts: (settings.facts || []).map((f) => (f.label === 'Total rooms' && f.value === '522' ? { ...f, value: '525' } : f)),
+      },
+    })
+    log('hotel settings: 525 rooms')
+  }
 
   // Pages
   for (const p of makePages(pic, { ...forms, membership })) {
@@ -1294,16 +1206,14 @@ const run = async () => {
         draft: true,
       })
     ).docs[0]
-    const done =
-      old?.homeDesign === 'day' &&
-      (p.slug !== 'home' || old.layout.some((b) => b.blockType === 'geProjects'))
+    const done = old?.homeDesign === 'dusk'
     if (done && !refresh) {
       log(`page /${p.slug}: already there, not changed`)
       continue
     }
     const data = {
       title: p.title,
-      homeDesign: 'day' as const,
+      homeDesign: 'dusk' as const,
       layout: p.layout,
       meta: { title: p.seo[0], description: p.seo[1], image: pic(p.seo[2]) },
       _status: 'published' as const,
@@ -1344,7 +1254,7 @@ const run = async () => {
         contact: { phone: C.PHONE, email: C.EMAIL, whatsapp: '' },
         navItems: [
           item('Projects', '/projects', [
-            { label: 'Sugandha', url: '/projects/sugandha', note: 'Hotel, 522 rooms' },
+            { label: 'Sugandha', url: '/projects/sugandha', note: 'Hotel, 525 rooms' },
             { label: 'Kolatoli', url: '/projects/kolatoli', note: 'Hotel, 495 rooms' },
             { label: 'Sabrang City', url: '/projects/sabrang', note: 'New town, pre-launch' },
           ]),

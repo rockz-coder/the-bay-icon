@@ -15,6 +15,7 @@ import {
 import { goldeneyeHomeBlocks } from './home'
 import { bayIconHotelBlocks } from './hotel'
 import { sceneOptions } from '../../lib/hotel/scenes'
+import { PAGE_VIEWS } from '../../lib/hotel/tour'
 
 /*
  * Goldeneye: reusable page blocks (Pages → Content → Add Block).
@@ -31,12 +32,21 @@ export const GeHeroBlock: Block = {
   fields: [
     plainText('breadcrumb', 'Breadcrumb (current page name)', { placeholder: 'About' }),
     {
-      // Bay Icon: the 3D coast behind the heading
-      name: 'scene',
+      // Bay Icon: the 3D behind the heading (camera places: src/components/dusk/places.js)
+      name: 'cam',
       type: 'select',
       label: '3D place behind the heading',
       defaultValue: 'none',
+      options: PAGE_VIEWS,
+      admin: { description: 'Without a 3D place the big image is shown; without an image a quiet evening sea.' },
+    },
+    {
+      // Bay Icon: old design, not used any more
+      name: 'scene',
+      type: 'select',
+      defaultValue: 'none',
       options: sceneOptions,
+      admin: { hidden: true },
     },
     headingField('Seventeen years\nearning one word:\n*trust.*', true),
     textField('text', 'Text', undefined, 4),
@@ -723,6 +733,14 @@ export const GeCtaBandBlock: Block = {
   labels: { singular: 'Call-to-action band', plural: 'Call-to-action bands' },
   fields: [
     {
+      // Bay Icon: the last view of a page
+      name: 'cam',
+      type: 'select',
+      label: '3D place behind the words',
+      defaultValue: 's-end',
+      options: PAGE_VIEWS,
+    },
+    {
       name: 'style',
       type: 'select',
       label: 'Style',
@@ -733,6 +751,7 @@ export const GeCtaBandBlock: Block = {
         { label: 'No box (on the page)', value: 'plain' },
         { label: 'Full-width navy band with image', value: 'banner' },
       ],
+      admin: { hidden: true }, // Bay Icon: old designs only
     },
     {
       name: 'image',
@@ -949,6 +968,10 @@ export const GeTextBlock: Block = {
 }
 
 /** Goldeneye: blocks offered in Pages → Content (after the template's own blocks). */
+/** Bay Icon: sections of the old real estate website. They have no new design, so they cannot be added */
+const OLD = ['geBento', 'geVideo', 'geEmi', 'geCompare', 'geTestimonials', 'geMarquee', 'gePortfolio', 'geRecognition', 'geDesks', 'geTimeline']
+export const usableBlocks = (blocks: Block[]) => blocks.map((b) => b.slug).filter((s) => !OLD.includes(s))
+
 export const goldeneyePageBlocks: Block[] = [
   // Bay Icon: hotel blocks first
   ...bayIconHotelBlocks,
