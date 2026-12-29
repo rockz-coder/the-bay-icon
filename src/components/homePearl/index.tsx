@@ -106,7 +106,7 @@ const Story: P<'geProjects'> = async ({ block }) => {
 }
 
 /** A light part of the page; its upper edge is a piece of a very large pearl */
-const Shell: React.FC<{
+export const Shell: React.FC<{
   name?: string
   dark?: boolean
   round?: boolean
@@ -122,7 +122,7 @@ const Shell: React.FC<{
   </section>
 )
 
-const Promise_: P<'geImageText'> = ({ block }) => {
+export const Promise_: P<'geImageText'> = ({ block }) => {
   const [a, b] = [asMedia(block.image), asMedia(block.image2)]
   return (
     <Shell name="pb-promise" round>
@@ -159,7 +159,7 @@ const Promise_: P<'geImageText'> = ({ block }) => {
   )
 }
 
-const Own: P<'geSqftShare'> = async ({ block }) => {
+export const Own: P<'geSqftShare'> = async ({ block }) => {
   const [share, tiers] = await Promise.all([getShareSettings(), getTierCards()])
   const picks = [
     ...new Set([share.minSqft, ...share.quickPicks, ...tiers.map((t) => t.minSqft), share.maxSqft]),
@@ -191,7 +191,7 @@ const Own: P<'geSqftShare'> = async ({ block }) => {
   )
 }
 
-const Rooms: P<'geRoomTypes'> = async ({ block }) => {
+export const Rooms: P<'geRoomTypes'> = async ({ block }) => {
   const rooms = await getRoomCards()
   return (
     <Shell round>
@@ -244,7 +244,7 @@ const Inside: P<'geGallery'> = ({ block }) => {
   ) : null
 }
 
-const Year: P<'geIncome'> = async ({ block }) => {
+export const Year: P<'geIncome'> = async ({ block }) => {
   const [rooms, share] = await Promise.all([getRoomCards(), getShareSettings()])
   return (
     <Shell dark name="pb-year-s">
@@ -263,7 +263,7 @@ const Year: P<'geIncome'> = async ({ block }) => {
   )
 }
 
-const Steps: P<'geSteps'> = ({ block }) => (
+export const Steps: P<'geSteps'> = ({ block }) => (
   <Shell name="pb-steps-s" round>
     <Head heading={block.heading} text={block.text} />
     <ol
@@ -282,7 +282,7 @@ const Steps: P<'geSteps'> = ({ block }) => (
   </Shell>
 )
 
-const Voice: P<'geTeam'> = ({ block }) => {
+export const Voice: P<'geTeam'> = ({ block }) => {
   const photo = asMedia(block.leader?.photo)
   if (!block.leader?.quote) return null
   return (
@@ -304,7 +304,7 @@ const Voice: P<'geTeam'> = ({ block }) => {
   )
 }
 
-const News: P<'geNews'> = async ({ block }) => {
+export const News: P<'geNews'> = async ({ block }) => {
   const stories = await getStories(block.count || 3)
   return stories.length ? (
     <Shell>
@@ -316,7 +316,7 @@ const News: P<'geNews'> = async ({ block }) => {
   ) : null
 }
 
-const Questions: P<'geAccordion'> = ({ block }) => (
+export const Questions: P<'geAccordion'> = ({ block }) => (
   <Shell>
     <div className="pb-two">
       <Head heading={block.heading}>
@@ -327,7 +327,7 @@ const Questions: P<'geAccordion'> = ({ block }) => (
   </Shell>
 )
 
-const Visit: P<'geVisitForm'> = ({ block }) => (
+export const Visit: P<'geVisitForm'> = ({ block }) => (
   <section className="pb-visit dark" data-stage="6" data-tone="dark" id={block.anchor || 'visit'}>
     <div className="bd-wrap">
       <div>

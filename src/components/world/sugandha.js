@@ -33,6 +33,7 @@ export const sugandha = (W, X) => {
   }
   const storey = (line, i, { deep = 2.1, plants = 1, roof = false } = {}) => {
     k.add(plate(at(line), roof ? 1.15 : 0.92), WHITE, { at: [0, Y(i) - 0.42, 0] })
+    W.edge?.(at(line), Y(i) - 0.42, { band: roof ? 1.15 : 0.92 }) // glass rail and gold line (dusk.js)
     if (plants) for (const p of along(at(inset(line, 0.75)), 1.55 / plants, rnd())) bushes.push([p.x, Y(i) + (roof ? 0.85 : 0.6), p.z, rnd(0.55, 1.05)])
     if (roof) return
     const core = inset(line, deep)
@@ -78,6 +79,7 @@ export const sugandha = (W, X) => {
       windows.push({ x: p.x + Math.sin(p.turn) * 0.09, y: G + y, z: p.z + Math.cos(p.turn) * 0.09, turn: p.turn, w: 2.7, h: y < 3 ? 4.6 : 3.2, face: 2 })
   const canopy = smooth([[-20, 14], [-8, 17], [6, 20], [22, 27], [36, 25], [43, 16], [42, -6], [20, -8], [-16, -4]], 96)
   k.add(plate(at(canopy), 1.05), WHITE, { at: [0, Y(2) - 0.5, 0] })
+  W.edge?.(at(canopy), Y(2) - 0.5, { band: 1.05 })
   for (const p of along(at(inset(canopy, 0.8)), 1.5)) bushes.push([p.x, Y(2) + 0.7, p.z, rnd(0.6, 1.1)])
   k.add(plate(at(inset(canopy, 1.7)), 0.12), '#c39562', { at: [0, Y(2) + 0.52, 0] })
   for (const [x, z, c] of [[16, 19.5, '#ffffff'], [22, 23.4, '#e8c98a'], [29, 23.6, '#ffffff'], [36, 20.6, '#e8c98a'], [39, 12, '#ffffff'], [-10, 13.4, '#e8c98a']]) {

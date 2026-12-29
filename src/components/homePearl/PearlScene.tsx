@@ -16,7 +16,10 @@ type Stop = { stage: number; from: number; to: number; top: number; bottom: numb
  * <section data-stage="2"> says what the pearl is while this part is read (stages: pearl.js);
  * data-tone="dark | light" gives the header its colour.
  */
-export const PearlScene: React.FC = () => {
+export const PearlScene: React.FC<{
+  /** Second 3D of a page (design "Still water"): starts late, leaves header and classes alone */
+  second?: boolean
+}> = ({ second }) => {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -36,6 +39,7 @@ export const PearlScene: React.FC = () => {
     let own = 6
     let now = -1
     let tone = 0
+    const [LIVE, STILL] = second ? ['pearl-live', 'pearl-still'] : ['live', 'still']
     let raf = 0
     let before = 0
 
@@ -80,13 +84,13 @@ export const PearlScene: React.FC = () => {
       const y = window.scrollY
       let hour = 21
       for (const x of tones) if (y + 42 >= x.top) hour = x.hour
-      if (hour !== tone) {
+      if (!second && hour !== tone) {
         tone = hour
         window.dispatchEvent(new CustomEvent('bd-tone', { detail: hour }))
       }
       const at = stageAt(y)
       const last = stops.filter((p) => p.stage < 5).pop()
-      page?.classList.toggle('pb-open', !!last && y + 96 < last.to + height * 0.6)
+      if (!second) page?.classList.toggle('pb-open', !!last && y + 96 < last.to + height * 0.6)
       if (!world || !at) return
       if (at.stage >= 5) now = -1
       else if (now < 0 || calm || Math.abs(at.stage - now) > 2.2) now = at.stage
@@ -128,7 +132,7 @@ export const PearlScene: React.FC = () => {
       if (signal.aborted) return
       canvas?.remove()
       world = null
-      root.classList.add('still')
+      root.classList.add(STILL)
       console.info('The 3D pearl is not shown, the pictures stay:', e.message)
     }
     const start = async () => {
@@ -142,26 +146,39 @@ export const PearlScene: React.FC = () => {
       box.append(canvas)
       world = Pearl(canvas, { small: window.innerWidth < 760, calm })
       canvas.addEventListener('webglcontextlost', () => failed(new Error('context lost')))
-      root.classList.add('live')
+      root.classList.add(LIVE)
     }
 
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(root)
     raf = requestAnimationFrame(frame)
-    start().catch(failed)
+    // As the second 3D it waits until the visitor comes near
+    const near = new IntersectionObserver(
+      (list) => {
+        if (!list.some((e) => e.isIntersecting)) return
+        near.disconnect()
+        start().catch(failed)
+      },
+      { rootMargin: '150% 0px' },
+    )
+    const first = second && root.querySelector('[data-stage]')
+    if (first) near.observe(first)
+    else start().catch(failed)
     return () => {
       stop.abort()
+      near.disconnect()
       cancelAnimationFrame(raf)
       ro.disconnect()
       world?.destroy()
       world = null
       canvas?.remove()
-      root.classList.remove('live', 'still')
+      root.classList.remove(LIVE, STILL)
+      if (second) return
       page?.classList.remove('pb-open')
       window.dispatchEvent(new CustomEvent('bd-tone', { detail: null }))
     }
-  }, [])
+  }, [second])
 
   return <div aria-hidden="true" className="pb-bg" ref={ref} />
 }

@@ -9,6 +9,7 @@ import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { DayPage } from '@/components/homeDay' // Bay Icon: page design
+import { DuskPage } from '@/components/dusk' // Bay Icon: third home design
 import { PearlPage } from '@/components/homePearl' // Bay Icon: second home design
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -93,7 +94,9 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderHero {...hero} />
-      {day && page.homeDesign === 'pearl' ? (
+      {day && page.homeDesign === 'dusk' ? (
+        <DuskPage blocks={layout} />
+      ) : day && page.homeDesign === 'pearl' ? (
         <PearlPage blocks={layout} />
       ) : day ? (
         <DayPage blocks={layout} />
@@ -114,7 +117,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 
   const meta = await generateMeta({ doc: page })
   // Bay Icon: a second home page to compare designs is not for Google
-  return page?.homeDesign === 'pearl' && decodedSlug !== 'home'
+  return (page?.homeDesign === 'pearl' || page?.homeDesign === 'dusk') && decodedSlug !== 'home'
     ? { ...meta, robots: { index: false } }
     : meta
 }

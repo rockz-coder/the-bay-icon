@@ -1,0 +1,913 @@
+/*
+ * Bay Icon: the design "Still water" (src/components/dusk): home page and project pages.
+ * It stands on the design "The pearl" (home-pearl.css: colours, header, buttons, sheets).
+ * One golden dusk behind the words, no boxes around them.
+ */
+.dk-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/brand/dusk-sea.webp') center / cover #191229;
+}
+.dk-bg canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+.dk.live .dk-bg canvas {
+  opacity: 1;
+}
+/* the string of pearls and the closed pearl at the form have their own 3D */
+.dk .pb-bg {
+  visibility: hidden;
+}
+.dk.pearl-on .pb-bg {
+  visibility: visible;
+}
+.dk.pearl-on .dk-bg {
+  visibility: hidden;
+}
+.dk.pearl-live .pb-bg {
+  background: radial-gradient(120% 90% at 50% 105%, #4a2f38 0%, #241822 42%, var(--plum) 78%);
+}
+
+/* ---- one stop of the camera ---- */
+.dk-ch {
+  --text: #fdf6f1;
+  --accent: #f6cd9b;
+  --line: rgb(253 246 241 / 0.3);
+  position: relative;
+  height: 200svh;
+  margin-top: -50svh;
+  color: var(--text);
+  pointer-events: none;
+  /* a click on a name goes to the middle of the stop, where the words are open */
+  scroll-margin-top: -48svh;
+}
+.dk-first {
+  height: 150svh;
+  margin-top: 0;
+}
+.dk-long {
+  height: 420svh;
+}
+.dk-tour {
+  position: relative;
+  margin-top: -50svh;
+}
+.dk-tour > .dk-ch:first-child {
+  margin-top: 0;
+}
+.dk-hold {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+  padding: 110px clamp(22px, 5.4vw, 104px) 90px;
+  opacity: clamp(0, min(var(--p, 0) * 8, (1 - var(--p, 0)) * 8), 1);
+}
+.dk-long .dk-hold {
+  opacity: clamp(0, min(var(--p, 0) * 24, (1 - var(--p, 0)) * 24), 1);
+}
+.dk-first .dk-hold {
+  justify-content: flex-end;
+  opacity: clamp(0, (1 - var(--p, 0)) * 3.4, 1);
+}
+.dk-hold:has(:focus-visible) {
+  opacity: 1;
+}
+/* a quiet shade under the words, not a box */
+.dk-hold::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: min(64vw, 1100px);
+  background: linear-gradient(90deg, rgb(24 16 34 / 0.74), rgb(24 16 34 / 0.44) 48%, transparent);
+}
+.dk-first .dk-hold::before {
+  inset: auto 0 0;
+  width: auto;
+  height: 72%;
+  background: linear-gradient(transparent, rgb(20 13 28 / 0.62) 45%, rgb(20 13 28 / 0.86));
+}
+.dk-card,
+.dk-open {
+  pointer-events: auto;
+}
+.dk.live .dk-ch:not(.on) .dk-card,
+.dk.live .dk-ch:not(.on) .dk-open {
+  pointer-events: none;
+}
+.dk-card {
+  max-width: min(480px, 36vw);
+  text-wrap: pretty;
+  font-size: 1.06em;
+}
+.bd .dk-card h2 {
+  margin-bottom: 20px;
+  font-size: clamp(44px, 4.9vw, 88px);
+  line-height: 1;
+}
+.dk-card .bd-btn {
+  margin-top: 32px;
+}
+.bd .dk-open h1 {
+  max-width: 9em;
+  font-size: clamp(52px, 6.8vw, 126px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.dk-open {
+  display: grid;
+  gap: 34px;
+}
+/* one line under the heading: numbers or buttons on one side, the sentence on the other */
+.dk-low {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px clamp(36px, 6vw, 110px);
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.dk-low > div {
+  max-width: 470px;
+  text-wrap: pretty;
+}
+.dk-low .bd-row {
+  flex: none;
+  max-width: none;
+  margin: 0;
+}
+
+.dk .dk-ch .bd-btn {
+  background: var(--pearl) 0 0 / 220% 100%;
+  color: #221a24 !important;
+  box-shadow:
+    inset 0 -3px 8px rgb(150 96 84 / 0.28),
+    inset 0 2px 3px #fff;
+}
+.dk .dk-ch .bd-btn:hover {
+  background: var(--pearl) 100% 0 / 220% 100%;
+}
+/* the next part lies over this one with its round edge: keep room for the last lines */
+.dk .pb-sheet:has(+ .pb-sheet.round) {
+  padding-bottom: calc(clamp(90px, 15vh, 170px) + 8vw);
+}
+
+/* ---- numbers ---- */
+.dk-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px clamp(24px, 2.6vw, 46px);
+  margin-top: 30px !important;
+}
+.dk-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.dk-figures dd {
+  margin: 0;
+  font-family: var(--disp);
+  font-size: clamp(30px, 2.7vw, 48px);
+  line-height: 1.1;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.dk-figures dt {
+  max-width: 130px;
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+.dk-low .dk-figures {
+  flex-wrap: nowrap;
+  gap: 18px clamp(26px, 3.4vw, 64px);
+  margin: 0 !important;
+}
+
+/* ---- notes: a gold ring on the building, a thin line, a name ---- */
+.dk-notes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.dk-notes li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.5s calc(var(--i) * 0.22s);
+}
+.dk-notes li:not(.on) {
+  transition: opacity 0.15s;
+}
+.dk-notes li.on {
+  opacity: 1;
+}
+.dk-notes li::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #ffdcae;
+  border-radius: 50%;
+  background: radial-gradient(#ffe9cd 0 2.5px, transparent 3.5px);
+  box-shadow: 0 0 18px rgb(255 205 143 / 0.6);
+}
+.dk-notes li::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: -0.5px;
+  width: 1px;
+  height: 84px;
+  background: linear-gradient(#ffdcae, rgb(255 220 174 / 0.55));
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.7s calc(0.25s + var(--i) * 0.22s) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dk-notes li.on::after {
+  transform: none;
+}
+.dk-notes span {
+  position: absolute;
+  bottom: 60px;
+  left: 14px;
+  width: max-content;
+  max-width: 270px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  text-shadow:
+    0 0 14px rgb(20 13 28 / 0.95),
+    0 1px 4px rgb(20 13 28 / 0.9);
+}
+/* a soft shadow behind the words, so they stay clear in front of lit windows */
+.dk-notes span::before {
+  content: '';
+  position: absolute;
+  inset: -26px -44px -26px -64px;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgb(30 20 40 / 0.86),
+    rgb(30 20 40 / 0.76) 50%,
+    rgb(30 20 40 / 0.24) 80%,
+    transparent
+  );
+}
+.dk-notes li.down::after {
+  top: 8px;
+  bottom: auto;
+  height: 62px;
+  transform-origin: top;
+}
+.dk-notes li.down span {
+  top: 38px;
+  bottom: auto;
+}
+.dk-notes li.left span {
+  right: 14px;
+  left: auto;
+  text-align: right;
+}
+.dk-notes b {
+  display: block;
+  font-family: var(--disp);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: #ffe3bf;
+}
+
+/* ---- names of the stops ---- */
+.dk-rail {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.dk-rail:has(.on) {
+  opacity: 1;
+}
+.dk-rail ol {
+  position: absolute;
+  right: clamp(22px, 5.4vw, 104px);
+  bottom: 30px;
+  left: clamp(22px, 5.4vw, 104px);
+  display: flex;
+  gap: clamp(20px, 2.4vw, 44px);
+  color: #fdf6f1;
+}
+.dk-rail:not(:has(.on)) a {
+  pointer-events: none;
+}
+.dk-rail a {
+  position: relative;
+  display: block;
+  padding: 12px 0;
+  font-size: 16px;
+  text-decoration: none;
+  opacity: 0.78;
+  transition: opacity 0.3s;
+}
+.dk-rail a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  height: 1px;
+  background: #ffdcae;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s;
+}
+.dk-rail a:hover,
+.dk-rail .on a {
+  opacity: 1;
+}
+.dk-rail .on a::after {
+  transform: none;
+}
+
+/* ---- zones of the city ---- */
+.dk-zones {
+  margin-top: 28px !important;
+}
+.dk-zones li {
+  padding: 9px 0;
+  font-family: var(--disp);
+  font-size: clamp(22px, 1.9vw, 32px);
+  line-height: 1.15;
+  opacity: 0.55;
+  transition: 0.5s;
+}
+.dk-zones li.on {
+  color: var(--accent);
+  opacity: 1;
+  transform: translateX(16px);
+}
+.dk-zone-p {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 28px;
+  border-radius: 150px 14px 14px 14px;
+}
+
+/* ---- picture and words ---- */
+.dk-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 110px);
+}
+.dk-scene + .dk-scene {
+  margin-top: clamp(80px, 13vh, 150px);
+}
+.dk-shell {
+  position: relative;
+  padding-bottom: 5%;
+}
+.dk-shell > div:first-child {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 34% 12px 12px 12px / 51% 12px 12px 12px;
+}
+.dk-shell > div:first-child img {
+  transform: scale(calc(1.09 - 0.09 * var(--p, 1)));
+}
+.dk-detail {
+  position: absolute;
+  right: -4%;
+  bottom: 0;
+  overflow: hidden;
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px var(--ivory);
+}
+.dk-scene:nth-of-type(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+.dk-scene:nth-of-type(even) .dk-shell {
+  order: 1;
+}
+.dk-scene:nth-of-type(even) .dk-shell > div:first-child {
+  border-radius: 12px 34% 12px 12px / 12px 51% 12px 12px;
+}
+.dk-scene:nth-of-type(even) .dk-detail {
+  right: auto;
+  left: -4%;
+}
+.bd .dk-words h3 {
+  margin-bottom: 18px;
+  font-size: clamp(34px, 3.4vw, 60px);
+  line-height: 1.05;
+}
+.dk-words {
+  text-wrap: pretty;
+  font-size: 1.06em;
+}
+.dk-words ul {
+  margin-top: 28px !important;
+}
+.dk-words li {
+  position: relative;
+  padding: 14px 0 14px 32px;
+  border-top: 1px solid var(--line);
+}
+.dk-words li::before,
+.dk-pillars h3::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 8%, #f5e2dd 34%, #cfb0ab 72%, #93716f);
+  box-shadow: 0 3px 6px rgb(90 60 60 / 0.3);
+}
+
+/* ---- facts under the round window of a room ---- */
+.pb-window figcaption dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px clamp(20px, 2.4vw, 40px);
+  margin-top: 14px;
+}
+.pb-window figcaption dt {
+  font-size: 15px;
+}
+.pb-window figcaption dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---- story of a hotel ---- */
+.dk-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 110px);
+}
+.dk-story .bd-head {
+  margin-bottom: 26px;
+}
+.dk-story-p {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 12px 12px 34% 12px / 12px 12px 51% 12px;
+}
+.dk-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px clamp(24px, 3vw, 56px);
+  margin-top: clamp(60px, 10vh, 110px);
+}
+.dk-pillars li {
+  position: relative;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.bd .dk-pillars h3 {
+  padding-left: 28px;
+  margin-bottom: 10px;
+  font-size: clamp(23px, 1.8vw, 30px);
+  line-height: 1.15;
+}
+.dk-pillars h3::before {
+  top: 31px;
+}
+
+/* ---- facts and the way there ---- */
+.dk-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: clamp(36px, 6vw, 110px);
+}
+.dk-facts .pb-round {
+  width: min(100%, 400px);
+}
+.dk-place {
+  position: relative;
+  isolation: isolate;
+}
+.dk .dk-place {
+  background:
+    linear-gradient(90deg, rgb(24 16 34 / 0.84), rgb(24 16 34 / 0.4)),
+    url('/brand/dusk-sea.webp') center / cover;
+}
+.dk-place .bd-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 7vw, 130px);
+}
+.dk-place .bd-head {
+  margin: 0;
+}
+.dk-place li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dk-place li b {
+  font-family: var(--disp);
+  font-size: clamp(23px, 2vw, 34px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.dk-place li span {
+  text-align: right;
+}
+
+/* ---- pictures of different sizes ---- */
+.dk-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 14px;
+}
+.dk-mosaic li {
+  grid-column: span 4;
+  height: clamp(220px, 23vw, 430px);
+}
+.dk-mosaic li:nth-child(1) {
+  grid-column: span 7;
+  height: clamp(300px, 34vw, 640px);
+}
+.dk-mosaic li:nth-child(2) {
+  grid-column: span 5;
+  height: clamp(300px, 34vw, 640px);
+}
+.dk-mosaic li:nth-child(7):nth-last-child(2) {
+  grid-column: span 6;
+}
+.dk-mosaic li:nth-child(6):nth-last-child(3),
+.dk-mosaic li:nth-child(8):last-child {
+  grid-column: span 3;
+}
+.dk-mosaic figure {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  margin: 0;
+  border-radius: 12px;
+}
+.dk-mosaic li:nth-child(1) figure {
+  border-radius: 180px 12px 12px 12px;
+}
+.dk-mosaic li:nth-child(2) figure {
+  border-radius: 12px 12px 180px 12px;
+}
+.dk-mosaic figure::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(20 13 28 / 0.78));
+}
+.dk-mosaic img {
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dk-mosaic li:hover img {
+  transform: scale(1.05);
+}
+.dk-mosaic figcaption {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  left: 22px;
+  z-index: 1;
+  font-family: var(--disp);
+  font-size: clamp(20px, 1.6vw, 27px);
+  line-height: 1.2;
+  color: #fdf6f1;
+}
+.dk-mosaic li:nth-child(2) figcaption {
+  right: 150px;
+}
+
+/* ---- ask, then on to the next project ---- */
+.dk-ask {
+  position: relative;
+  padding: clamp(120px, 17vh, 180px) 0;
+  background: linear-gradient(90deg, rgb(24 16 34 / 0.66), rgb(24 16 34 / 0.2) 70%);
+}
+.dk-ask .bd-wrap {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px);
+  align-items: start;
+  gap: 50px clamp(36px, 7vw, 130px);
+}
+.dk-ask .bd-wrap > div:first-child {
+  position: sticky;
+  top: 130px;
+}
+.dk-arrive {
+  height: 210svh;
+  margin-top: 0;
+}
+.dk-arrive .dk-hold {
+  opacity: clamp(0, var(--p, 0) * 5 - 1, 1);
+}
+
+/* ---- without 3D: the pictures ---- */
+.dk-alt {
+  display: none;
+}
+.dk.still .dk-alt {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  display: block;
+  height: 100svh;
+  margin-bottom: -100svh;
+}
+.dk.still .dk-alt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(24 16 34 / 0.34);
+}
+.dk.still .dk-zone-p {
+  display: none;
+}
+.dk.still .dk-ch {
+  height: 150svh;
+  margin-top: 0;
+}
+.dk.still .dk-tour {
+  margin-top: 0;
+}
+.dk.still .dk-hold {
+  opacity: 1;
+}
+.dk.still .dk-notes,
+.dk:not(.live) .dk-notes {
+  position: static;
+  margin-top: 26px;
+}
+.dk.still .dk-notes li {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 4px 0;
+  opacity: 1;
+}
+.dk.still .dk-notes li::before,
+.dk.still .dk-notes li::after,
+.dk.still .dk-notes span::before {
+  display: none;
+}
+.dk.still .dk-notes span {
+  position: static;
+  max-width: none;
+}
+
+/* ---- smaller screens ---- */
+@media (max-width: 899px) {
+  .dk-hold,
+  .dk-first .dk-hold {
+    justify-content: flex-end;
+    padding: 90px 22px 74px;
+  }
+  .dk-first .dk-hold {
+    padding-bottom: 34px;
+  }
+  .dk-hold::before,
+  .dk-first .dk-hold::before {
+    inset: auto 0 0;
+    width: auto;
+    height: 74%;
+    background: linear-gradient(transparent, rgb(20 13 28 / 0.86) 50%);
+  }
+  .dk-card {
+    max-width: none;
+    font-size: 1em;
+  }
+  .bd .dk-card h2 {
+    margin-bottom: 12px;
+    font-size: clamp(40px, 11.4vw, 72px);
+  }
+  .bd .dk-open h1 {
+    font-size: clamp(46px, 13.4vw, 88px);
+  }
+  .dk-open {
+    gap: 18px;
+  }
+  .dk-low {
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 18px;
+  }
+  /* the sentence first, then the numbers */
+  .dk-low .dk-figures {
+    order: 1;
+    gap: 26px;
+  }
+  .dk-figures {
+    gap: 12px 26px;
+    margin-top: 18px !important;
+  }
+  .dk-figures dt {
+    max-width: 104px;
+    font-size: 14.5px;
+  }
+  .dk-low .dk-figures > div:nth-child(n + 4) {
+    display: none;
+  }
+  .dk-card .bd-btn {
+    margin-top: 20px;
+  }
+  /* the names stand under the words, the rings stay on the building */
+  .dk-notes li::after,
+  .dk-notes li::before,
+  .dk-notes span::before {
+    display: none;
+  }
+  .dk-notes,
+  .dk:not(.live) .dk-notes {
+    position: static;
+    margin-top: 16px !important;
+  }
+  .dk-notes li,
+  .dk.still .dk-notes li {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 8px 0;
+    border-top: 1px solid rgb(253 246 241 / 0.24);
+    opacity: 1;
+    transform: none !important;
+  }
+  .dk-notes span,
+  .dk-notes li.down span,
+  .dk-notes li.left span {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    width: auto;
+    max-width: none;
+    text-align: right;
+  }
+  .dk-notes b {
+    flex: none;
+    font-size: 19px;
+    text-align: left;
+  }
+  /* home page: the numbers say the same, and the building needs the room */
+  .dk-card:has(.dk-figures) ~ .dk-notes,
+  .dk.still .dk-card:has(.dk-figures) ~ .dk-notes {
+    display: none;
+  }
+  .dk-card .dk-figures {
+    flex-wrap: nowrap;
+  }
+  .dk-rail ol {
+    right: 22px;
+    bottom: 12px;
+    left: 22px;
+    gap: 8px;
+  }
+  /* on a phone: small lines, only the open name is written */
+  .dk-rail li {
+    flex: 1;
+  }
+  .dk-rail a {
+    height: 44px;
+    font-size: 0;
+  }
+  .dk-rail a::after {
+    bottom: 20px;
+    height: 2px;
+  }
+  .dk-rail a::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 20px;
+    left: 0;
+    height: 2px;
+    background: rgb(253 246 241 / 0.3);
+  }
+  .dk-zone-p {
+    width: 62%;
+    margin-bottom: 18px;
+    border-radius: 80px 10px 10px 10px;
+  }
+  .dk-zones {
+    margin-top: 14px !important;
+  }
+  .dk-zones li {
+    padding: 5px 0;
+  }
+  .dk-scene,
+  .dk-scene:nth-of-type(even),
+  .dk-story,
+  .dk-facts,
+  .dk-place .bd-wrap,
+  .dk-ask .bd-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-scene {
+    gap: 26px;
+  }
+  .dk-scene:nth-of-type(even) .dk-shell {
+    order: 0;
+  }
+  .dk-shell > div:first-child {
+    aspect-ratio: 5 / 4;
+  }
+  .dk-detail {
+    right: 0;
+    width: 32%;
+    box-shadow: 0 0 0 7px var(--ivory);
+  }
+  .dk-scene:nth-of-type(even) .dk-detail {
+    left: 0;
+  }
+  .dk-story-p {
+    order: -1;
+  }
+  .dk-pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-facts .pb-round {
+    display: none;
+  }
+  .dk-mosaic {
+    gap: 10px;
+  }
+  .dk-mosaic li,
+  .dk-mosaic li:nth-child(n) {
+    grid-column: span 6;
+    height: 44vw;
+  }
+  .dk-mosaic li:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+    height: 66vw;
+  }
+  .dk-mosaic figcaption,
+  .dk-mosaic li:nth-child(2) figcaption {
+    right: 14px;
+    bottom: 12px;
+    left: 14px;
+    font-size: 18px;
+  }
+  .dk-mosaic li:nth-child(1) figure {
+    border-radius: 90px 12px 12px 12px;
+  }
+  .dk-mosaic li:nth-child(2) figure {
+    border-radius: 12px;
+  }
+  .dk-ask {
+    padding-top: 46svh;
+    background: linear-gradient(transparent, rgb(24 16 34 / 0.82) 52svh);
+  }
+  .dk-ask .bd-wrap > div:first-child {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* --p is always 1 here (day-pages.css) */
+  .dk-hold,
+  .dk-first .dk-hold,
+  .dk-long .dk-hold,
+  .dk-arrive .dk-hold {
+    opacity: 1;
+  }
+  .dk-ch,
+  .dk-tour {
+    margin-top: 0;
+  }
+  .dk-ch,
+  .dk-long,
+  .dk-arrive {
+    height: 160svh;
+  }
+  .dk-zones li {
+    opacity: 1;
+  }
+}

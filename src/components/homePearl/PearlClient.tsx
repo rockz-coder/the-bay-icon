@@ -192,7 +192,24 @@ export const RoomWindow: React.FC<{
         </div>
         <figcaption>
           <b>{room.title}</b>
-          {room.view}, {room.bed}. {room.available} rooms still free.
+          <dl>
+            <div>
+              <dt>Size</dt>
+              <dd>{room.sizeSqft} sft</dd>
+            </div>
+            <div>
+              <dt>Bed</dt>
+              <dd>{room.bed.replace(/ bed$/, '')}</dd>
+            </div>
+            <div>
+              <dt>View</dt>
+              <dd>{room.view.replace(/ view$/i, '')}</dd>
+            </div>
+            <div>
+              <dt>Still free</dt>
+              <dd>{room.available} rooms</dd>
+            </div>
+          </dl>
         </figcaption>
       </figure>
     </div>

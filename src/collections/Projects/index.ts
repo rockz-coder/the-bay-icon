@@ -8,6 +8,7 @@ import { plainText, textField } from '../../blocks/page/fields'
 import { demoField } from '../../fields/demoField'
 import { metaTab } from '../../fields/metaTab'
 import { HOTEL_GROUP } from '../../lib/hotel/constants'
+import { TOUR_PLACES } from '../../lib/hotel/tour'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateProject, revalidateProjectDelete } from './hooks'
 
@@ -127,17 +128,69 @@ export const Projects: CollectionConfig<'projects'> = {
           ],
         },
         {
+          label: '3D tour',
+          fields: [
+            {
+              name: 'tour',
+              type: 'array',
+              label: 'Stops of the camera',
+              maxRows: 7,
+              admin: {
+                initCollapsed: true,
+                description:
+                  'The camera goes round the building from stop to stop. Every stop has its own words and up to three notes with a thin line to the building. Sabrang City uses its zones instead.',
+              },
+              fields: [
+                {
+                  name: 'place',
+                  type: 'select',
+                  label: 'Camera place',
+                  required: true,
+                  options: TOUR_PLACES,
+                },
+                plainText('title', 'Title', { required: true }),
+                textField('text', 'Text', undefined, 3),
+                {
+                  name: 'notes',
+                  type: 'array',
+                  label: 'Notes on the building',
+                  maxRows: 3,
+                  admin: {
+                    description: 'Which part a note points to depends on the camera place (first, second, third).',
+                  },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        plainText('label', 'Name', { required: true, width: '45%' }),
+                        plainText('value', 'Small text', { width: '55%' }),
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: 'Places & zones',
           fields: [
             {
               name: 'spaces',
               type: 'array',
               label: 'Places in the hotel',
-              admin: { initCollapsed: true, description: 'Big pictures that come one after the other.' },
+              admin: { initCollapsed: true, description: 'Picture and words side by side.' },
               fields: [
                 plainText('title', 'Title', { required: true }),
                 textField('text', 'Text', undefined, 2),
+                textField('details', 'Short facts, one per line', undefined, 3),
                 { name: 'image', type: 'upload', relationTo: 'media', label: 'Picture', required: true },
+                {
+                  name: 'image2',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Small round picture (a detail)',
+                },
               ],
             },
             {

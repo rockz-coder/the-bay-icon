@@ -264,7 +264,7 @@ export interface Page {
   /**
    * The sections, texts, photos and prices stay the same; this changes how they look.
    */
-  homeDesign?: ('day' | 'pearl' | 'standard') | null;
+  homeDesign?: ('day' | 'pearl' | 'dusk' | 'standard') | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -1018,6 +1018,15 @@ export interface GeGalleryBlock {
     | {
         image: number | Media;
         caption?: string | null;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        details?: string | null;
+        image2?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -1801,7 +1810,42 @@ export interface Project {
       }[]
     | null;
   /**
-   * Big pictures that come one after the other.
+   * The camera goes round the building from stop to stop. Every stop has its own words and up to three notes with a thin line to the building. Sabrang City uses its zones instead.
+   */
+  tour?:
+    | {
+        place:
+          | 's-front'
+          | 's-fall'
+          | 's-terrace'
+          | 's-roof'
+          | 's-door'
+          | 'k-front'
+          | 'k-wave'
+          | 'k-pool'
+          | 'k-dome'
+          | 'k-roof'
+          | 'k-lawn';
+        title: string;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        text?: string | null;
+        /**
+         * Which part a note points to depends on the camera place (first, second, third).
+         */
+        notes?:
+          | {
+              label: string;
+              value?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Picture and words side by side.
    */
   spaces?:
     | {
@@ -1810,7 +1854,12 @@ export interface Project {
          * Put words between **two stars** to make them bold.
          */
         text?: string | null;
+        /**
+         * Put words between **two stars** to make them bold.
+         */
+        details?: string | null;
         image: number | Media;
+        image2?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -2667,6 +2716,9 @@ export interface GeGalleryBlockSelect<T extends boolean = true> {
     | {
         image?: T;
         caption?: T;
+        text?: T;
+        details?: T;
+        image2?: T;
         id?: T;
       };
   background?: T;
@@ -3423,12 +3475,29 @@ export interface ProjectsSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  tour?:
+    | T
+    | {
+        place?: T;
+        title?: T;
+        text?: T;
+        notes?:
+          | T
+          | {
+              label?: T;
+              value?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   spaces?:
     | T
     | {
         title?: T;
         text?: T;
+        details?: T;
         image?: T;
+        image2?: T;
         id?: T;
       };
   zones?:

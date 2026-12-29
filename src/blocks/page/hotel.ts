@@ -225,6 +225,15 @@ export const GeGalleryBlock: Block = {
       fields: [
         { name: 'image', type: 'upload', relationTo: 'media', required: true },
         plainText('caption', 'Caption'),
+        // Bay Icon: more about the picture, only shown by the home design "Still water"
+        textField('text', 'Text next to the picture (design "Still water")', undefined, 2),
+        textField('details', 'Short facts, one per line (design "Still water")', undefined, 3),
+        {
+          name: 'image2',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Small round picture (design "Still water")',
+        },
       ],
     },
     backgroundField('paper', ['paper', 'white', 'grey']),

@@ -131,6 +131,7 @@ export const Pages: CollectionConfig<'pages'> = {
       options: [
         { label: 'New: the 3D coast, sunrise to night', value: 'day' },
         { label: 'Home only: the pearl of the bay (3D)', value: 'pearl' },
+        { label: 'Home only: still water, golden dusk (3D)', value: 'dusk' },
         { label: 'Classic sections', value: 'standard' },
       ],
       admin: {

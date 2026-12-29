@@ -48,6 +48,7 @@ export const kolatoli = (W, X) => {
   const D = 9
   for (let i = 1; i <= 13; i++) {
     k.add(plate(at(wave(D)), 0.8), WHITE, { at: [0, Y(i) - 0.38, 0] })
+    W.edge?.(at(wave(D)), Y(i) - 0.38, { band: 0.8 }) // glass rail and gold line (dusk.js)
     k.add(plate(at(wave(D - 2)), H - 0.4), '#c3a37e', { at: [0, Y(i) + 0.4, 0] })
     for (const p of along(at(wave(D - 0.7)), i % 2 ? 2 : 2.3, rnd())) if (rnd() < 0.86) bushes.push([p.x, Y(i) + 0.52, p.z, rnd(0.5, 0.95)])
     for (const p of along(at(wave(D - 2)), 3.72, 0.4))
@@ -61,6 +62,7 @@ export const kolatoli = (W, X) => {
   /* the roof: a wide white ring around the sky restaurant */
   const R = Y(14)
   k.add(plate(at(wave(D)), 1.1), WHITE, { at: [0, R - 0.4, 0] })
+  W.edge?.(at(wave(D)), R - 0.4, { band: 1.1 })
   k.add(plate(at(wave(D - 1.4)), 0.2), '#b27c4a', { at: [0, R + 0.72, 0] })
   k.add(plate(at(wave(D + 0.7)), 0.75, at(wave(D - 4.2))), '#fffaf1', { at: [0, R + 4.1, 0] })
   for (const p of along(at(wave(D - 1)), 7)) k.add(cyl(0.2, 0.2, 3.6, 8), WHITE, { at: [p.x, R + 2.4, p.z] })
@@ -82,6 +84,7 @@ export const kolatoli = (W, X) => {
   for (const i of [1, 2]) {
     const line = i === 1 ? deck : inset(deck, 0.6)
     k.add(plate(at(line), 0.95), WHITE, { at: [0, Y(i) - 0.45, 0] })
+    W.edge?.(at(line), Y(i) - 0.45, { band: 0.95 })
     for (const p of along(at(inset(line, 0.7)), 1.8)) bushes.push([p.x, Y(i) + 0.62, p.z, rnd(0.5, 0.95)])
   }
   k.add(plate(at(inset(deck, 2.6)), H - 0.4), '#c3a37e', { at: [0, Y(1) + 0.4, 0] })
