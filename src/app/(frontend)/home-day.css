@@ -331,13 +331,48 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 7px;
 }
+/* the opening stands still for a moment and fades (--o: SeaScene.tsx), the next part comes over it */
 .bd-geHotelHero {
+  z-index: 1;
+  margin-bottom: -40svh;
+  padding: 0;
+}
+.bd-geHotelHero::after {
+  content: '';
+  display: block;
+  height: 40svh;
+}
+.bd-hold {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 40px;
   min-height: 100svh;
   padding: 128px var(--pad) 28px;
+}
+.bd-fade {
+  opacity: calc(1 - var(--o));
+  translate: 0 calc(var(--o) * 9svh);
+}
+.bd-hold.bd-fade {
+  opacity: 1;
+  translate: none;
+}
+.bd-hold.bd-fade > * {
+  opacity: calc(1 - var(--o));
+  translate: 0 calc(var(--o) * -18px);
+}
+.bd-hold.bd-fade > .bd-own {
+  translate: 0 calc(var(--o) * 90px);
+}
+.bd-gone {
+  pointer-events: none;
+}
+.bd-fade:has(:focus-visible),
+.bd-hold.bd-fade:has(:focus-visible) > * {
+  opacity: 1;
 }
 .bd-hero-t {
   max-width: min(720px, 52vw);
@@ -422,8 +457,8 @@
   height: 34px;
   margin: 0;
   appearance: none;
-  background: linear-gradient(90deg, var(--gold) var(--f), rgb(130 130 160 / 0.4) var(--f)) center / 100%
-    6px no-repeat;
+  background: linear-gradient(90deg, var(--gold) var(--f), rgb(130 130 160 / 0.4) var(--f)) center /
+    100% 6px no-repeat;
   cursor: pointer;
 }
 .bd-slide input::-webkit-slider-thumb {
@@ -589,8 +624,14 @@
   position: relative;
   padding: clamp(14px, 1.6vw, 26px) clamp(20px, 2.2vw, 36px);
   background:
-    repeating-linear-gradient(90deg, #1d7fd1 0 14px, transparent 14px 28px, #1d7fd1 28px 34px, transparent 34px 40px) 0 0 /
-      40px 100% repeat-x,
+    repeating-linear-gradient(
+        90deg,
+        #1d7fd1 0 14px,
+        transparent 14px 28px,
+        #1d7fd1 28px 34px,
+        transparent 34px 40px
+      )
+      0 0 / 40px 100% repeat-x,
     #fffdf6;
   background-clip: padding-box;
   box-shadow: 16px 22px 26px -6px rgb(90 55 10 / 0.5);
@@ -829,7 +870,8 @@
 .bd-fan button[aria-pressed='true'] {
   z-index: 3;
   filter: drop-shadow(0 22px 26px rgb(40 10 40 / 0.55));
-  transform: translateX(calc(var(--i) * 13%)) rotate(calc(var(--i) * 7deg)) translateY(-72px) scale(1.07);
+  transform: translateX(calc(var(--i) * 13%)) rotate(calc(var(--i) * 7deg)) translateY(-72px)
+    scale(1.07);
 }
 .bd-fan [class*='aspect'] span {
   position: absolute;
@@ -1011,7 +1053,8 @@
   right: 0;
   height: 18px;
   background:
-    repeating-linear-gradient(90deg, #f0d28c 0 26px, transparent 26px 52px) 0 50% / 104px 2px repeat-x,
+    repeating-linear-gradient(90deg, #f0d28c 0 26px, transparent 26px 52px) 0 50% / 104px 2px
+      repeat-x,
     #4a4d92;
   animation: bd-drive 3s linear infinite;
 }
@@ -1315,7 +1358,7 @@
     height: 42px !important;
     width: 64px !important;
   }
-  .bd-geHotelHero {
+  .bd-hold {
     justify-content: flex-end;
     gap: 16px;
     padding: 84px 14px 14px;
@@ -1395,7 +1438,8 @@
     transform: translateX(calc(var(--i) * 6%)) rotate(calc(var(--i) * 6deg));
   }
   .bd-fan button[aria-pressed='true'] {
-    transform: translateX(calc(var(--i) * 6%)) rotate(calc(var(--i) * 6deg)) translateY(-34px) scale(1.05);
+    transform: translateX(calc(var(--i) * 6%)) rotate(calc(var(--i) * 6deg)) translateY(-34px)
+      scale(1.05);
   }
   .bd-levels {
     grid-template-columns: repeat(3, 1fr);
@@ -1440,6 +1484,11 @@
   .bd-ft-in > div,
   .bd-ft address {
     grid-column: 1 / -1;
+  }
+}
+@media (max-height: 560px) {
+  .bd-hold {
+    position: relative;
   }
 }
 @media (prefers-reduced-motion: reduce) {

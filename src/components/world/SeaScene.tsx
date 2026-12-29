@@ -9,9 +9,11 @@ import type { ViewKind, WorldApi } from './world'
 export const lightWindows = (count: number) =>
   window.dispatchEvent(new CustomEvent('bd-lit', { detail: count }))
 /** Turns the balcony to what a room looks at. */
-export const showView = (view: string) => window.dispatchEvent(new CustomEvent('bd-view', { detail: view }))
+export const showView = (view: string) =>
+  window.dispatchEvent(new CustomEvent('bd-view', { detail: view }))
 /** Puts one zone of Sabrang City (0 … 4) in the light; -1 = all. */
-export const lightZone = (i: number) => window.dispatchEvent(new CustomEvent('bd-zone', { detail: i }))
+export const lightZone = (i: number) =>
+  window.dispatchEvent(new CustomEvent('bd-zone', { detail: i }))
 /** Sends one more lantern into the night. */
 export const sendLantern = () => window.dispatchEvent(new CustomEvent('bd-wish'))
 
@@ -59,7 +61,15 @@ const clock = (hour: number) => {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
 }
 
-type Stop = { shot: string; hour: number; from: number; to: number; top: number; bottom: number; grows: boolean }
+type Stop = {
+  shot: string
+  hour: number
+  from: number
+  to: number
+  top: number
+  bottom: number
+  grows: boolean
+}
 
 /**
  * Bay Icon: the 3D world behind every page. It lives in the site layout, so it stays when the
@@ -84,6 +94,7 @@ export const SeaScene: React.FC = () => {
     let begun = false
     let stops: Stop[] = []
     let moving: { el: HTMLElement; from: number; way: number; p: number }[] = []
+    let fading: { el: HTMLElement; from: number; way: number; o: number }[] = []
     let tone: number | null = null // set by a page with its own 3D (homePearl)
     let plain = 10 // hour of a page without the 3D world
     let width = 0
@@ -102,12 +113,20 @@ export const SeaScene: React.FC = () => {
       const s = window.scrollY
       height = window.innerHeight
       const parts = [...root.querySelectorAll<HTMLElement>('[data-shot]')]
+      // Home page: the opening stands still and fades, the other parts fade when they are read
+      const pinned = root.querySelector<HTMLElement>('.bd-hold')
       stops = parts.map((p, i) => {
         const r = p.getBoundingClientRect()
         const top = r.top + s
         // The camera arrives a little after the section begins and leaves when it is read
         const from = i === 0 ? 0 : top + height * 0.08
-        const to = i === parts.length - 1 ? 1e9 : Math.max(from, top + r.height - height * (i === 0 ? 0.9 : 0.5))
+        const to =
+          i === parts.length - 1
+            ? 1e9
+            : Math.max(
+                from,
+                top + r.height - height * (i > 0 ? 0.5 : pinned ? r.height / height - 0.1 : 0.9),
+              )
         return {
           shot: p.dataset.shot || 'sunrise',
           hour: Number(p.dataset.hour) || 10,
@@ -124,7 +143,31 @@ export const SeaScene: React.FC = () => {
         // Taller than the screen = a pinned part: it runs while the part stands still
         return r.height > height * 1.3
           ? { el, from: top, way: r.height - height, p: -1 }
-          : { el, from: top - height * 0.86, way: Math.max(1, height * 0.5 + r.height * 0.4), p: -1 }
+          : {
+              el,
+              from: top - height * 0.86,
+              way: Math.max(1, height * 0.5 + r.height * 0.4),
+              p: -1,
+            }
+      })
+      fading = (pinned ? parts.slice(0, -1) : []).flatMap((p) => {
+        const top = p.getBoundingClientRect().top + s
+        return [...p.children].flatMap((c) => {
+          if (!(c instanceof HTMLElement) || c.matches('.bd-flight')) return []
+          return c === pinned
+            ? {
+                el: c,
+                from: Math.max(0, c.offsetHeight - height) + height * 0.04,
+                way: height * 0.2,
+                o: -1,
+              }
+            : {
+                el: c,
+                from: top + c.offsetTop + c.offsetHeight - height * 0.74,
+                way: height * 0.26,
+                o: -1,
+              }
+        })
       })
       plain = tone ?? (Number(root.querySelector<HTMLElement>('[data-hour]')?.dataset.hour) || 10)
       root.classList.toggle('flat', !stops.length)
@@ -149,7 +192,10 @@ export const SeaScene: React.FC = () => {
       const p = stops.find((x) => x.grows)
       if (!p || calm) return 1
       if (y < p.top) return Math.min(1, Math.max(0, (p.top - y) / (height * 0.5)))
-      return Math.min(1, Math.max(0, (y - p.top - height * 0.1) / Math.max(1, p.bottom - p.top - height * 1.45)))
+      return Math.min(
+        1,
+        Math.max(0, (y - p.top - height * 0.1) / Math.max(1, p.bottom - p.top - height * 1.45)),
+      )
     }
 
     let want = 6
@@ -171,7 +217,9 @@ export const SeaScene: React.FC = () => {
       { signal },
     )
     window.addEventListener('bd-lit', (e) => (want = (e as CustomEvent<number>).detail), { signal })
-    window.addEventListener('bd-zone', (e) => world?.zone((e as CustomEvent<number>).detail), { signal })
+    window.addEventListener('bd-zone', (e) => world?.zone((e as CustomEvent<number>).detail), {
+      signal,
+    })
     window.addEventListener(
       'bd-view',
       (e) => {
@@ -185,7 +233,10 @@ export const SeaScene: React.FC = () => {
       'pointermove',
       (e) => {
         if (e.pointerType === 'mouse')
-          world?.point((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1)
+          world?.point(
+            (e.clientX / window.innerWidth) * 2 - 1,
+            (e.clientY / window.innerHeight) * 2 - 1,
+          )
       },
       { signal, passive: true },
     )
@@ -197,7 +248,10 @@ export const SeaScene: React.FC = () => {
       before = t
       const y = window.scrollY
       const goal = placeAt(y)
-      const [a, b] = [stops[Math.floor(goal)], stops[Math.min(stops.length - 1, Math.floor(goal) + 1)]]
+      const [a, b] = [
+        stops[Math.floor(goal)],
+        stops[Math.min(stops.length - 1, Math.floor(goal) + 1)],
+      ]
       let toHour = a && b ? a.hour + (b.hour - a.hour) * (goal % 1) : plain
       // The home page opens before sunrise; then the sun comes up
       if (world && !calm && began >= 0 && stops[0]?.shot === 'sunrise') {
@@ -231,6 +285,14 @@ export const SeaScene: React.FC = () => {
         m.p = p
         m.el.style.setProperty('--p', p.toFixed(4))
       }
+      for (const m of fading) {
+        const o = Math.min(1, Math.max(0, (y - m.from) / m.way))
+        if (o === m.o) continue
+        m.o = o
+        m.el.style.setProperty('--o', o.toFixed(3))
+        m.el.classList.toggle('bd-fade', o > 0)
+        m.el.classList.toggle('bd-gone', o > 0.7)
+      }
       // Nothing is drawn while the page covers the world
       if (!world || !stops.some((p) => y + height > p.top && y < p.bottom)) return
       const i = Math.min(stops.length - 1, Math.floor(v))
@@ -241,13 +303,24 @@ export const SeaScene: React.FC = () => {
         rise = Math.min(1, Math.max(0, (t - born) / 5200))
       }
       world.draw({
-        time: t / 1000, dt, hour, a: stops[i].shot, b: stops[j].shot, u: v - i, mine: lit, grow: growAt(y), rise,
+        time: t / 1000,
+        dt,
+        hour,
+        a: stops[i].shot,
+        b: stops[j].shot,
+        u: v - i,
+        mine: lit,
+        grow: growAt(y),
+        rise,
       })
     }
     const resized = () => {
       measure()
       // Phones change the height while scrolling; only a new width needs a new picture size
-      if (window.innerWidth !== width || Math.abs((canvas?.clientHeight || height) - height) > 160) {
+      if (
+        window.innerWidth !== width ||
+        Math.abs((canvas?.clientHeight || height) - height) > 160
+      ) {
         width = window.innerWidth
         world?.size()
       }
@@ -263,7 +336,11 @@ export const SeaScene: React.FC = () => {
       const probe = document.createElement('canvas').getContext('webgl2')
       if (!probe) throw new Error('no WebGL 2')
       probe.getExtension('WEBGL_lose_context')?.loseContext()
-      const [{ World }] = await Promise.all([import('./world.js'), loadThree(), document.fonts.ready])
+      const [{ World }] = await Promise.all([
+        import('./world.js'),
+        loadThree(),
+        document.fonts.ready,
+      ])
       if (signal.aborted || !box || !root) return
       canvas = document.createElement('canvas')
       canvas.setAttribute('aria-hidden', 'true')

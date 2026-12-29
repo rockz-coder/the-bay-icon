@@ -2,12 +2,7 @@ import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { Media } from '@/components/Media'
-import {
-  getHotelSettings,
-  getRoomCards,
-  getShareSettings,
-  getTierCards,
-} from '@/lib/hotel/data'
+import { getHotelSettings, getRoomCards, getShareSettings, getTierCards } from '@/lib/hotel/data'
 import type { Page } from '@/payload-types'
 
 import { BED_LABEL, VIEW_LABEL } from '../hotel/shared'
@@ -48,9 +43,11 @@ type LayoutBlock = Page['layout'][number]
 
 const Morning: React.FC<{ block: Block<'geHotelHero'> }> = async ({ block }) => {
   const [share, tiers] = await Promise.all([getShareSettings(), getTierCards()])
-  const picks = [...new Set([share.minSqft, ...share.quickPicks, share.maxSqft])].sort((a, b) => a - b)
+  const picks = [...new Set([share.minSqft, ...share.quickPicks, share.maxSqft])].sort(
+    (a, b) => a - b,
+  )
   return (
-    <>
+    <div className="bd-hold">
       <div className="bd-hero-t">
         <h1>
           <HeadingText goldClass={HL} text={block.heading} />
@@ -66,7 +63,7 @@ const Morning: React.FC<{ block: Block<'geHotelHero'> }> = async ({ block }) => 
         returnMin={share.returnMin}
         tiers={tiers.map((t) => ({ minSqft: t.minSqft, name: t.name, freeNights: t.freeNights }))}
       />
-    </>
+    </div>
   )
 }
 
@@ -94,7 +91,8 @@ const Rooms: React.FC<{ block: Block<'geRoomTypes'> }> = async ({ block }) => {
 }
 
 /** Both hotels have e.g. an "Ocean Lite": the hotel is part of the name */
-const roomName = (r: { title: string; project: string | null }) => (r.project ? `${r.project}: ${r.title}` : r.title)
+const roomName = (r: { title: string; project: string | null }) =>
+  r.project ? `${r.project}: ${r.title}` : r.title
 
 const Share: React.FC<{ block: Block<'geSqftShare'> }> = async ({ block }) => {
   const [rooms, share] = await Promise.all([getRoomCards(), getShareSettings()])
@@ -174,7 +172,11 @@ const Evening: React.FC<{ block: Block<'geGallery'> }> = ({ block }) => (
         const image = asMedia(x.image)
         return image ? (
           <li className="rv" key={x.id || i}>
-            <Media imgClassName="bd-strip-img" resource={image} size="(max-width: 700px) 84vw, 760px" />
+            <Media
+              imgClassName="bd-strip-img"
+              resource={image}
+              size="(max-width: 700px) 84vw, 760px"
+            />
             {x.caption && <p>{x.caption}</p>}
           </li>
         ) : null
@@ -191,7 +193,12 @@ const Hotel: React.FC<{ block: Block<'geHighlights'> }> = async ({ block }) => {
       <div className="bd-card rv">
         {image && (
           <div className="bd-hotel-p">
-            <Media fill imgClassName="bd-cover" resource={image} size="(max-width: 900px) 100vw, 620px" />
+            <Media
+              fill
+              imgClassName="bd-cover"
+              resource={image}
+              size="(max-width: 900px) 100vw, 620px"
+            />
           </div>
         )}
         <Head heading={block.heading} text={block.text} />
@@ -320,7 +327,11 @@ const onSheet = (block: LayoutBlock) => {
 
 export const DayPage: React.FC<{ blocks: LayoutBlock[] }> = ({ blocks }) => (
   <>
-    <Faq items={blocks.flatMap((b) => (b.blockType === 'geAccordion' && !b.numbered ? b.items || [] : []))} />
+    <Faq
+      items={blocks.flatMap((b) =>
+        b.blockType === 'geAccordion' && !b.numbered ? b.items || [] : [],
+      )}
+    />
     {blocks.map((block, i) => {
       const key = block.id || i
       const sheet = onSheet(block)
