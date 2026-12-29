@@ -22,6 +22,7 @@ import * as C from './site-content'
 import { type LegalPart, privacy, privacyNote, terms, termsNote } from './site-legal'
 
 const refresh = process.argv.includes('--refresh')
+// Always pass a copy ({ ...context }): the storage plugin leaves a "skip upload" mark on the object it gets
 const context = { disableRevalidate: true }
 const IMAGES = path.resolve(process.cwd(), 'scripts/seed-images/site')
 const log = (m: string) => console.log(`  ${m}`)
@@ -89,7 +90,7 @@ const addPictures = async (payload: Payload) => {
     const data = fs.readFileSync(path.join(IMAGES, `${key}.webp`))
     const doc = await payload.create({
       collection: 'media',
-      context,
+      context: { ...context },
       data: { alt },
       file: { data, mimetype: 'image/webp', name, size: data.length },
     })
@@ -207,7 +208,7 @@ const addForm = async (payload: Payload, key: keyof typeof FORMS) => {
   if (old) return old
   const doc = await payload.create({
     collection: 'forms',
-    context,
+    context: { ...context },
     data: {
       title: f.title,
       fields: f.fields as unknown as Form['fields'],
@@ -975,8 +976,8 @@ const run = async () => {
       _status: 'published' as const,
     }
     const doc = old
-      ? await payload.update({ collection: 'projects', id: old.id, context, depth: 0, data })
-      : await payload.create({ collection: 'projects', context, depth: 0, data })
+      ? await payload.update({ collection: 'projects', id: old.id, context: { ...context }, depth: 0, data })
+      : await payload.create({ collection: 'projects', context: { ...context }, depth: 0, data })
     projectIds[p.slug] = doc.id
     log(`project: ${p.title}`)
   }
@@ -1012,7 +1013,7 @@ const run = async () => {
     await payload.update({
       collection: 'room-types',
       id: r.id,
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         project: projectIds.sugandha,
@@ -1036,7 +1037,7 @@ const run = async () => {
     const photo = sizeSqft > 540 ? 'kolatoli-corner-suite' : 'kolatoli-family-room'
     await payload.create({
       collection: 'room-types',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         title,
@@ -1089,7 +1090,7 @@ const run = async () => {
     if (old) continue
     await payload.create({
       collection: 'events',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         ...e,
@@ -1117,7 +1118,7 @@ const run = async () => {
     if (old) continue
     await payload.create({
       collection: 'posts',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         title: s.title,
@@ -1151,7 +1152,7 @@ const run = async () => {
     await payload.update({
       collection: 'membership-tiers',
       id: tier.id,
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         freeNights: l[0],
@@ -1169,7 +1170,7 @@ const run = async () => {
   if (!settings.pricePerSqft || settings.pricePerSqft === 15000) {
     await payload.updateGlobal({
       slug: 'hotel-settings',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         pricePerSqft: C.SAMPLE_PRICE,
@@ -1186,7 +1187,7 @@ const run = async () => {
   if ((settings.facts || []).some((f) => f.label === 'Total rooms' && f.value === '522')) {
     await payload.updateGlobal({
       slug: 'hotel-settings',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         facts: (settings.facts || []).map((f) => (f.label === 'Total rooms' && f.value === '522' ? { ...f, value: '525' } : f)),
@@ -1218,11 +1219,11 @@ const run = async () => {
       meta: { title: p.seo[0], description: p.seo[1], image: pic(p.seo[2]) },
       _status: 'published' as const,
     }
-    if (old) await payload.update({ collection: 'pages', id: old.id, context, depth: 0, data })
+    if (old) await payload.update({ collection: 'pages', id: old.id, context: { ...context }, depth: 0, data })
     else
       await payload.create({
         collection: 'pages',
-        context,
+        context: { ...context },
         depth: 0,
         data: {
           ...data,
@@ -1248,7 +1249,7 @@ const run = async () => {
   if (refresh || !(header.navItems || []).some((n) => n.subLinks?.length)) {
     await payload.updateGlobal({
       slug: 'header',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         contact: { phone: C.PHONE, email: C.EMAIL, whatsapp: '' },
@@ -1287,7 +1288,7 @@ const run = async () => {
       list.map(([label, url]) => ({ link: { type: 'custom' as const, label, url } }))
     await payload.updateGlobal({
       slug: 'footer',
-      context,
+      context: { ...context },
       depth: 0,
       data: {
         about:

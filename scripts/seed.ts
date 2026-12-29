@@ -29,6 +29,7 @@ import {
 
 type Doc = Record<string, unknown> & { id: number }
 
+// Always pass a copy ({ ...context }): the storage plugin leaves a "skip upload" mark on the object it gets
 const context = { disableRevalidate: true } // no website cache to refresh from a script
 const IMAGES = path.resolve(process.cwd(), 'scripts/seed-images')
 
@@ -243,7 +244,7 @@ const run = async () => {
         confirmationType: 'message',
         confirmationMessage: richText(form.confirmation),
       } as never,
-      context,
+      context: { ...context },
     })
     formIds[form.key] = doc.id as number
   }
@@ -262,7 +263,7 @@ const run = async () => {
       collection: 'media',
       data: { alt },
       file: { data, mimetype: 'image/jpeg', name: `demo-${file}`, size: data.length },
-      context,
+      context: { ...context },
     })
     images[key] = media.id as number
   }
@@ -310,7 +311,7 @@ const run = async () => {
     await payload.updateGlobal({
       slug: 'hotel-settings',
       locale: 'en',
-      context,
+      context: { ...context },
       data: {
         pricePerSqft: DEMO_PRICE_PER_SQFT,
         minSqft: 50,

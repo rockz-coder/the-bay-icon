@@ -38,6 +38,7 @@ Next.js 16 + Payload CMS 3 + PostgreSQL (Neon). Copied from the GCL Property web
 - Block `dbName` must include the parent table (e.g. ``dbName: ({ tableName }) => `${tableName}_blocks_x` ``).
 
 ## Content scripts (safe to run again; the live site needs a redeploy afterwards)
+- In a content script give every call its own options: `context: { ...context }`. The storage plugin marks a shared object with "skip upload" and later pictures never reach Blob, without an error.
 - `npm run seed` (rooms, club levels, settings, forms) → `npm run site:full` (all pages, projects, events, stories, menu, footer; texts in `site-content.ts`, `site-legal.ts`; `-- --refresh` writes its pages again) → `npm run home:dusk` (Home page + 3D tours of the projects; removes home pages of older designs). Remove demo data: `npm run seed:remove` (`-- --all`, `-- --dry-run`).
 - `.env` and the live site share one database. Rehearse on a copy first.
 - **Samples the owner must replace:** price per sft, nightly rates, room views, room numbers / status, event dates. Hotel settings → "The prices are examples" shows the small line "Sample prices…" next to every price; untick it when the prices are real.

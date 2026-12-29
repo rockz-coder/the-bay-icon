@@ -19,6 +19,7 @@ import type { Page, Project } from '../src/payload-types'
 
 const SLUG = 'home'
 const refresh = process.argv.includes('--refresh')
+// Always pass a copy ({ ...context }): the storage plugin leaves a "skip upload" mark on the object it gets
 const context = { disableRevalidate: true }
 const IMAGES = path.resolve(process.cwd(), 'scripts/seed-images/site')
 type Section = Page['layout'][number]
@@ -205,7 +206,7 @@ const run = async () => {
     const data = fs.readFileSync(path.join(IMAGES, `${key}.webp`))
     const doc = await payload.create({
       collection: 'media',
-      context,
+      context: { ...context },
       data: { alt },
       file: { data, mimetype: 'image/webp', name: `bay-icon-${key}.webp`, size: data.length },
     })
@@ -243,7 +244,7 @@ const run = async () => {
     if (p.story?.includes('Scroll on: the city shows you one zone after the other.'))
       data.story = p.story.replace('Scroll on: the city shows you one zone after the other.', 'Scroll on, and one zone after the other lights up.')
     if (!Object.keys(data).length) continue
-    await payload.update({ collection: 'projects', id: p.id, context, data })
+    await payload.update({ collection: 'projects', id: p.id, context: { ...context }, data })
     console.log(`Project ${p.title}: ${Object.keys(data).join(', ')}`)
   }
 
@@ -400,8 +401,8 @@ const run = async () => {
     },
   }
   await removeOld()
-  if (there) await payload.update({ collection: 'pages', id: there.id, context, data })
-  else await payload.create({ collection: 'pages', context, data })
+  if (there) await payload.update({ collection: 'pages', id: there.id, context: { ...context }, data })
+  else await payload.create({ collection: 'pages', context: { ...context }, data })
   console.log(`The Home page is ${there ? 'written again' : 'ready'}.`)
   process.exit(0)
 }
